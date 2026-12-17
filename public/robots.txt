@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /admin
+Disallow: /client-gallery/
+Disallow: /client-gallery
+Disallow: /api/
+
+Sitemap: https://dominikphotofficial.lt/sitemap.xml

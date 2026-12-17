@@ -1,0 +1,15 @@
+{
+  "name": "dp-portfolio",
+  "version": "1.0.0",
+  "description": "Fotografija Kaune ir Lietuvoje. Asmeninės fotosesijos, renginiai ir ilgesnio formato vaizdo įrašai su baziniu montažu.",
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "echo 'Build complete'",
+    "lint": "node -c server.js worker.js email-templates.js public/google-sheets-service.js public/firebase-config.js public/reviews-manager.js public/script.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

@@ -1,0 +1,80 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // ============================================================================
+    // 🛡️ PAGALBINĖS SAUGUMO IR TAPATYBĖS TIKRINIMO FUNKCIJOS
+    // ============================================================================
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isNotAnonymous() {
+      return isSignedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+    // Savininko el. pašto adresai
+    function isOwnerEmail() {
+      return isNotAnonymous() && request.auth.token.email_verified == true && (
+        request.auth.token.email.lower() == 'dominikphotofficial.lt@gmail.com' ||
+        request.auth.token.email.lower() == 'dominik.suskevic@gmail.com' ||
+        request.auth.token.email.lower() == 'info@dominikphotofficial.lt'
+      );
+    }
+
+    // Administratoriaus statusas
+    function isAdmin() {
+      return isOwnerEmail() || (isSignedIn() && request.auth.token.admin == true);
+    }
+
+    // Failų tipo ir dydžio validacija (Nuotraukos iki 15MB)
+    function isImageUnder15MB() {
+      return request.resource.size > 0 && request.resource.size < 15 * 1024 * 1024
+          && request.resource.contentType.matches('image/(jpeg|png|webp|gif|heic|heif)');
+    }
+
+    // Dokumentų ar nuotraukų validacija (Kvitai/Sąskaitos iki 20MB)
+    function isReceiptFileUnder20MB() {
+      return request.resource.size < 20 * 1024 * 1024
+          && (request.resource.contentType.matches('image/(jpeg|png|webp|gif|heic|heif)') || request.resource.contentType == 'application/pdf');
+    }
+
+    // ============================================================================
+    // 📂 SAUGYKLOS KATALOGŲ TAISYKLĖS
+    // ============================================================================
+
+    // 1. TFP Fotosesijų pavyzdinės nuotraukos (įkelia klientai pildydami TFP formą)
+    match /tfp_references/{fileName} {
+      allow read: if isAdmin();
+      allow create: if isImageUnder15MB();
+      allow update: if isAdmin() && isImageUnder15MB();
+      allow delete: if isAdmin();
+    }
+
+    // 2. Mokamų paslaugų užsakymų pavyzdžiai ir nuorodos
+    match /service_references/{fileName} {
+      allow read: if isAdmin();
+      allow create: if isImageUnder15MB();
+      allow update: if isAdmin() && isImageUnder15MB();
+      allow delete: if isAdmin();
+    }
+
+    // 3. VMI kvitai, čekiai, sąskaitos-faktūros (įkelia administratoriai / buhalteris)
+    match /receipts/{fileName} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && isReceiptFileUnder20MB();
+      allow delete: if isAdmin();
+    }
+
+    match /client_delivery/{token}/{photo} {
+      allow read, delete: if isAdmin();
+      allow create: if isAdmin() && isImageUnder15MB();
+    }
+
+    // 4. Bendras katalogas ir numatytos taisyklės
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

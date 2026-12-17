@@ -1,0 +1,110 @@
+// ==============================================================================
+// DP.PORTFOLIO - Cloudflare Worker Entry (Static Assets + Clean Redirects + Auth Proxy)
+// Canonical domain: https://dominikphotofficial.lt (no www, no .html, LT at root)
+// ==============================================================================
+
+const CANONICAL_HOST = 'dominikphotofficial.lt';
+const CANONICAL_ORIGIN = `https://${CANONICAL_HOST}`;
+const LANG_SUBDOMAIN_RE = /^(en|pl|ru|kr)\.dominikphotofficial\.lt$/i;
+const LANG_PREFIX_RE = /^\/(en|pl|ru|kr)(\/.*)?$/i;
+
+function toCleanUrlPath(pathname) {
+    let p = pathname || '/';
+    if (/^\/lt(\/|$)/i.test(p)) {
+        p = p.replace(/^\/lt(?=\/|$)/i, '') || '/';
+    }
+    if (/\/index\.html$/i.test(p)) {
+        p = p.slice(0, -10) || '/';
+    } else if (/\.html$/i.test(p)) {
+        p = p.slice(0, -5) + '/';
+    }
+    return p.replace(/\/{2,}/g, '/');
+}
+
+function mapLegacyAlias(pathname) {
+    const langMatch = pathname.match(LANG_PREFIX_RE);
+    const prefix = langMatch ? `/${langMatch[1].toLowerCase()}` : '';
+    const rest = langMatch ? (langMatch[2] || '/') : pathname;
+    const lower = rest.replace(/\/+$/, '').toLowerCase();
+
+    if (lower === '/service' || lower === '/service.html') return `${prefix}/services/`;
+    if (lower === '/tfp' || lower === '/tfp.booking' || lower === '/tfp.booking.html') return `${prefix}/tfp-booking/`;
+    if (lower === '/albums/frozen-time' || lower === '/album/frozen-time') return `${prefix}/frozen-time/`;
+    if (lower.startsWith('/album/')) return `${prefix}/albums/${rest.slice('/album/'.length).replace(/\/+$/, '')}/`;
+    return null;
+}
+
+export default {
+    async fetch(request, env) {
+        const url = new URL(request.url);
+        const host = url.hostname.toLowerCase();
+        const pathname = url.pathname;
+
+        // 1. Proxy Firebase Auth endpoints (/__/auth/* and /_/auth/*)
+        if (pathname.startsWith('/__/auth/') || pathname.startsWith('/_/auth/')) {
+            const targetPath = pathname.startsWith('/_/auth/') ? '/__' + pathname.slice(2) : pathname;
+            const targetUrl = `https://tfp-form.firebaseapp.com${targetPath}${url.search}`;
+            const proxyHeaders = new Headers(request.headers);
+            proxyHeaders.set('host', 'tfp-form.firebaseapp.com');
+            proxyHeaders.set('x-forwarded-host', host.includes(CANONICAL_HOST) ? CANONICAL_HOST : 'tfp-form.firebaseapp.com');
+            proxyHeaders.set('x-forwarded-proto', 'https');
+            return fetch(targetUrl, {
+                method: request.method,
+                headers: proxyHeaders,
+                body: ['GET', 'HEAD'].includes(request.method) ? undefined : request.body
+            });
+        }
+
+        // 2. Canonical host enforcement: www / portfolio / lang subdomains -> https://dominikphotofficial.lt (301)
+        if (host.endsWith(CANONICAL_HOST) && host !== CANONICAL_HOST) {
+            const langSub = host.match(LANG_SUBDOMAIN_RE);
+            let targetPath = toCleanUrlPath(pathname);
+            if (langSub && !LANG_PREFIX_RE.test(targetPath)) {
+                const langCode = langSub[1].toLowerCase();
+                targetPath = `/${langCode}${targetPath === '/' ? '/' : targetPath}`;
+            }
+            return Response.redirect(`${CANONICAL_ORIGIN}${targetPath}${url.search}`, 301);
+        }
+
+        // 3. Block private local files if requested directly
+        if (pathname === '/reviews.json' || pathname === '/reviews-visibility.json' || pathname.startsWith('/assets/aistudio')) {
+            return new Response('Not Found', { status: 404 });
+        }
+
+        // 4. Redirect /lt/* -> root without /lt/ prefix (301)
+        if (pathname === '/lt' || pathname === '/lt/' || pathname.startsWith('/lt/')) {
+            const clean = toCleanUrlPath(pathname);
+            return Response.redirect(`${url.origin}${clean}${url.search}`, 301);
+        }
+
+        // 5. Redirect legacy shorthand aliases (301)
+        const aliasTarget = mapLegacyAlias(pathname);
+        if (aliasTarget) {
+            return Response.redirect(`${url.origin}${aliasTarget}${url.search}`, 301);
+        }
+
+        // 6. Redirect legacy .html URLs -> clean directory trailing-slash URLs (301)
+        if (/\.html$/i.test(pathname)) {
+            const clean = toCleanUrlPath(pathname);
+            return Response.redirect(`${url.origin}${clean}${url.search}`, 301);
+        }
+
+        // 7. Handle bare /albums/ and /<lang>/albums/ cleanly
+        const bareAlbumsMatch = pathname.match(/^(?:\/(en|pl|ru|kr))?\/albums?\/?$/i);
+        if (bareAlbumsMatch) {
+            const langPart = bareAlbumsMatch[1] ? `/${bareAlbumsMatch[1].toLowerCase()}/` : '/';
+            return Response.redirect(`${url.origin}${langPart}#work-showcase`, 302);
+        }
+
+        // 8. Delegate to Cloudflare Static Assets (handles /<page>/ -> /<page>/index.html cleanly)
+        const assetRes = await env.ASSETS.fetch(request);
+        if (assetRes.status !== 404) {
+            return assetRes;
+        }
+
+        return new Response('Puslapis nerastas (404)', {
+            status: 404,
+            headers: { 'content-type': 'text/plain; charset=utf-8' }
+        });
+    }
+};

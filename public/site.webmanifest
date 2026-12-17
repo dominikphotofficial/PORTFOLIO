@@ -1,0 +1,26 @@
+{
+  "name": "DP.PORTFOLIO – Fotografas Kaune",
+  "short_name": "DP.PORTFOLIO",
+  "description": "Asmeninė, automobilių ir renginių fotografija bei vaizdo įrašai Kaune ir Švenčionėliuose.",
+  "id": "https://dominikphotofficial.lt/",
+  "start_url": "https://dominikphotofficial.lt/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#113939",
+  "lang": "lt",
+  "icons": [
+    {
+      "src": "https://iili.io/fjNLbs4.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://iili.io/fjNLbs4.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

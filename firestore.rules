@@ -1,0 +1,553 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ============================================================================
+    // PAGALBINES SAUGUMO IR TAPATYBES TIKRINIMO FUNKCIJOS
+    // ============================================================================
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isNotAnonymous() {
+      return isSignedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+    function isVerifiedEmail() {
+      return isNotAnonymous()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email is string
+        && request.auth.token.email.size() <= 120;
+    }
+
+    // Savininko patvirtinti el. pasto adresai
+    function isOwnerEmail() {
+      return isVerifiedEmail() && (
+        request.auth.token.email.lower() == 'dominikphotofficial.lt@gmail.com' ||
+        request.auth.token.email.lower() == 'dominik.suskevic@gmail.com' ||
+        request.auth.token.email.lower() == 'info@dominikphotofficial.lt'
+      );
+    }
+
+    // Komandos nario patikra pagal UID dokumenta admin_team kolekcijoje
+    function isTeamMember() {
+      return isOwnerEmail() || (
+        isVerifiedEmail() &&
+        exists(/databases/$(database)/documents/admin_team/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/admin_team/$(request.auth.uid)).data.active == true
+      );
+    }
+
+    function hasPermission(perm) {
+      return isOwnerEmail() || (
+        isTeamMember() &&
+        exists(/databases/$(database)/documents/admin_team/$(request.auth.uid)) &&
+        (
+          ('all' in get(/databases/$(database)/documents/admin_team/$(request.auth.uid)).data.permissions) ||
+          (perm in get(/databases/$(database)/documents/admin_team/$(request.auth.uid)).data.permissions)
+        )
+      );
+    }
+
+    // ============================================================================
+    // VALIDACIJOS SCHEMA PAGALVEY (ANTI-UPDATE-GAP)
+    // ============================================================================
+
+    function isValidTFPRequest(data) {
+      return data.keys().hasAll(['name', 'email', 'date_time', 'location', 'idea', 'status'])
+        && data.keys().hasOnly([
+          'name', 'email', 'phone', 'instagram', 'tiktok', 'social', 'socialProfile',
+          'date_time', 'location', 'idea', 'photos', 'reference_photos',
+          'extra_info', 'contractAgreed', 'adminNotes', 'language',
+          'publicationConsent', 'status', 'galleryUrl', 'contract_pdf_url', 'createdAt'
+        ])
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 100
+        && data.email is string && data.email.size() > 3 && data.email.size() <= 120
+        && data.date_time is string && data.date_time.size() <= 80
+        && data.location is string && data.location.size() <= 150
+        && data.idea is string && data.idea.size() <= 1000
+        && data.status is string && data.status in ['New', 'Pending', 'Confirmed', 'Rescheduled', 'Completed', 'Cancelled']
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 30))
+        && (!('instagram' in data) || (data.instagram is string && data.instagram.size() <= 150))
+        && (!('tiktok' in data) || (data.tiktok is string && data.tiktok.size() <= 150))
+        && (!('social' in data) || (data.social is string && data.social.size() <= 150))
+        && (!('socialProfile' in data) || (data.socialProfile is string && data.socialProfile.size() <= 200))
+        && (!('extra_info' in data) || (data.extra_info is string && data.extra_info.size() <= 1500))
+        && (!('contractAgreed' in data) || data.contractAgreed is bool)
+        && (!('adminNotes' in data) || (data.adminNotes is string && data.adminNotes.size() <= 2000))
+        && (!('language' in data) || (data.language is string && data.language.size() <= 10))
+        && (!('publicationConsent' in data) || data.publicationConsent is bool)
+        && (!('galleryUrl' in data) || (data.galleryUrl is string && data.galleryUrl.size() <= 500))
+        && (!('contract_pdf_url' in data) || (data.contract_pdf_url is string && data.contract_pdf_url.size() <= 500))
+        && (!('photos' in data) || (data.photos is list && data.photos.size() <= 10 && (data.photos.size() == 0 || data.photos[0] is string)))
+        && (!('reference_photos' in data) || (data.reference_photos is list && data.reference_photos.size() <= 10 && (data.reference_photos.size() == 0 || data.reference_photos[0] is string)))
+        && (!('createdAt' in data) || data.createdAt is timestamp);
+    }
+
+    function isValidServiceRequest(data) {
+      return data.keys().hasAll(['clientName', 'email', 'serviceId', 'serviceName', 'preferredDate', 'status'])
+        && data.keys().hasOnly([
+          'clientName', 'email', 'phone', 'clientCode', 'clientAddress', 'socialProfile',
+          'serviceId', 'serviceName', 'originalPrice', 'finalPrice', 'depositPercentage',
+          'depositAmount', 'remainingAmount', 'paymentMethod', 'receiptNeeded',
+          'preferredDate', 'preferredTime', 'location', 'additionalInformation',
+          'adminNotes', 'reference_photos', 'language', 'status',
+          'publicationConsent', 'galleryUrl', 'receiptUrl', 'createdAt'
+        ])
+        && data.clientName is string && data.clientName.size() > 0 && data.clientName.size() <= 100
+        && data.email is string && data.email.size() > 3 && data.email.size() <= 120
+        && data.serviceId is string && data.serviceId.size() <= 60
+        && data.serviceName is string && data.serviceName.size() <= 120
+        && data.preferredDate is string && data.preferredDate.size() <= 50
+        && data.status is string && data.status in ['Pending', 'Confirmed', 'Deposit Paid', 'In Progress', 'Fully Paid', 'Completed', 'Cancelled']
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 30))
+        && (!('clientCode' in data) || (data.clientCode is string && data.clientCode.size() <= 40))
+        && (!('clientAddress' in data) || (data.clientAddress is string && data.clientAddress.size() <= 200))
+        && (!('socialProfile' in data) || (data.socialProfile is string && data.socialProfile.size() <= 200))
+        && (!('originalPrice' in data) || data.originalPrice is number)
+        && (!('finalPrice' in data) || data.finalPrice is number)
+        && (!('depositPercentage' in data) || data.depositPercentage is number)
+        && (!('depositAmount' in data) || data.depositAmount is number)
+        && (!('remainingAmount' in data) || data.remainingAmount is number)
+        && (!('paymentMethod' in data) || (data.paymentMethod is string && data.paymentMethod.size() <= 50))
+        && (!('receiptNeeded' in data) || (data.receiptNeeded is string && data.receiptNeeded.size() <= 10))
+        && (!('preferredTime' in data) || (data.preferredTime is string && data.preferredTime.size() <= 50))
+        && (!('location' in data) || (data.location is string && data.location.size() <= 150))
+        && (!('additionalInformation' in data) || (data.additionalInformation is string && data.additionalInformation.size() <= 1500))
+        && (!('adminNotes' in data) || (data.adminNotes is string && data.adminNotes.size() <= 2000))
+        && (!('language' in data) || (data.language is string && data.language.size() <= 10))
+        && (!('publicationConsent' in data) || data.publicationConsent is bool)
+        && (!('galleryUrl' in data) || (data.galleryUrl is string && data.galleryUrl.size() <= 500))
+        && (!('receiptUrl' in data) || (data.receiptUrl is string && data.receiptUrl.size() <= 500))
+        && (!('reference_photos' in data) || (data.reference_photos is list && data.reference_photos.size() <= 10 && (data.reference_photos.size() == 0 || data.reference_photos[0] is string)))
+        && (!('createdAt' in data) || data.createdAt is timestamp);
+    }
+
+    function isValidContactMessage(data) {
+      return data.keys().hasAll(['name', 'email', 'message', 'status'])
+        && data.keys().hasOnly(['name', 'email', 'subject', 'message', 'status', 'createdAt'])
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 100
+        && data.email is string && data.email.size() > 3 && data.email.size() <= 120
+        && data.message is string && data.message.size() > 0 && data.message.size() <= 3000
+        && data.status is string && data.status in ['New', 'Answered', 'Replied', 'Archived']
+        && (!('subject' in data) || (data.subject is string && data.subject.size() <= 150))
+        && (!('createdAt' in data) || data.createdAt is timestamp);
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll(['clientName', 'comment', 'visible'])
+        && data.keys().hasOnly([
+          'clientName', 'type', 'sessionTag', 'rating', 'date',
+          'reviewLink', 'comment', 'status', 'visible', 'orderId', 'token', 'createdAt'
+        ])
+        && data.clientName is string && data.clientName.size() > 0 && data.clientName.size() <= 100
+        && data.comment is string && data.comment.size() > 0 && data.comment.size() <= 2000
+        && data.visible is bool
+        && (!('type' in data) || (data.type is string && data.type in ['service', 'tfp']))
+        && (!('sessionTag' in data) || (data.sessionTag is string && data.sessionTag.size() <= 150))
+        && (!('rating' in data) || (data.rating is number && data.rating >= 1 && data.rating <= 5))
+        && (!('date' in data) || (data.date is string && data.date.size() <= 30))
+        && (!('reviewLink' in data) || (data.reviewLink is string && data.reviewLink.size() <= 500))
+        && (!('status' in data) || (data.status is string && data.status in ['pending', 'published', 'hidden']))
+        && (!('orderId' in data) || (data.orderId is string && data.orderId.size() <= 128))
+        && (!('token' in data) || (data.token is string && data.token.size() <= 120))
+        && (!('createdAt' in data) || data.createdAt is timestamp);
+    }
+
+    function isValidReviewToken(data) {
+      return data.keys().hasAll(['token', 'clientName', 'type', 'used'])
+        && data.keys().hasOnly([
+          'token', 'clientName', 'type', 'sessionTag', 'sessionDate',
+          'orderId', 'orderCollection', 'language', 'used', 'reviewId',
+          'createdAt', 'usedAt'
+        ])
+        && data.token is string && data.token.size() >= 8 && data.token.size() <= 128
+        && data.clientName is string && data.clientName.size() > 0 && data.clientName.size() <= 100
+        && data.type is string && data.type in ['service', 'tfp']
+        && data.used is bool
+        && (!('sessionTag' in data) || (data.sessionTag is string && data.sessionTag.size() <= 150))
+        && (!('sessionDate' in data) || (data.sessionDate is string && data.sessionDate.size() <= 50))
+        && (!('orderId' in data) || (data.orderId is string && data.orderId.size() <= 128))
+        && (!('orderCollection' in data) || (data.orderCollection is string && data.orderCollection in ['service_requests', 'tfp_requests', 'manual']))
+        && (!('language' in data) || (data.language is string && data.language.size() <= 10))
+        && (!('reviewId' in data) || (data.reviewId is string && data.reviewId.size() <= 128))
+        && (!('createdAt' in data) || data.createdAt is timestamp)
+        && (!('usedAt' in data) || data.usedAt is timestamp);
+    }
+
+    function isValidSetting(data) {
+      return data.keys().hasOnly(['visible', 'showSection', 'serviceVisible','tfpVisible','updatedAt'])
+        && (!('visible' in data) || data.visible is bool)
+        && (!('serviceVisible' in data) || data.serviceVisible is bool) && (!('tfpVisible' in data) || data.tfpVisible is bool)
+        && (!('showSection' in data) || data.showSection is bool)
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidAdminSetting(data) {
+      return data.keys().hasOnly([
+          'spreadsheetId', 'title', 'url', 'lastSync', 'lastSyncBy', 'createdBy',
+          'recipient', 'iban', 'bank', 'paypal', 'createdAt', 'updatedAt'
+        ])
+        && (!('spreadsheetId' in data) || (data.spreadsheetId is string && data.spreadsheetId.size() <= 150))
+        && (!('title' in data) || (data.title is string && data.title.size() <= 200))
+        && (!('url' in data) || (data.url is string && data.url.size() <= 500))
+        && (!('lastSync' in data) || (data.lastSync is string && data.lastSync.size() <= 80))
+        && (!('lastSyncBy' in data) || (data.lastSyncBy is string && data.lastSyncBy.size() <= 120))
+        && (!('createdBy' in data) || (data.createdBy is string && data.createdBy.size() <= 120))
+        && (!('recipient' in data) || (data.recipient is string && data.recipient.size() <= 150))
+        && (!('iban' in data) || (data.iban is string && data.iban.size() <= 60))
+        && (!('bank' in data) || (data.bank is string && data.bank.size() <= 100))
+        && (!('paypal' in data) || (data.paypal is string && data.paypal.size() <= 150))
+        && (!('createdAt' in data) || data.createdAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidReviewsVisibility(data) {
+      return data.keys().hasOnly(['showReviews', 'visible', 'updatedAt'])
+        && (!('showReviews' in data) || data.showReviews is bool)
+        && (!('visible' in data) || data.visible is bool)
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidMail(data) {
+      return data.keys().hasAll(['to', 'message'])
+        && data.keys().hasOnly(['to', 'from', 'replyTo', 'message', 'createdAt', 'delivery'])
+        && data.to is string && data.to.size() > 3 && data.to.size() <= 120
+        && data.message is map
+        && data.message.keys().hasAll(['subject'])
+        && data.message.keys().hasOnly(['from', 'replyTo', 'subject', 'text', 'html', 'attachments'])
+        && data.message.subject is string && data.message.subject.size() > 0 && data.message.subject.size() <= 250
+        && (!('from' in data) || (data.from is string && data.from.size() <= 150))
+        && (!('replyTo' in data) || (data.replyTo is string && data.replyTo.size() <= 150))
+        && (!('from' in data.message) || (data.message.from is string && data.message.from.size() <= 150))
+        && (!('replyTo' in data.message) || (data.message.replyTo is string && data.message.replyTo.size() <= 150))
+        && (!('text' in data.message) || (data.message.text is string && data.message.text.size() <= 30000))
+        && (!('html' in data.message) || (data.message.html is string && data.message.html.size() <= 120000))
+        && (!('attachments' in data.message) || (data.message.attachments is list && data.message.attachments.size() <= 10))
+        && (!('createdAt' in data) || data.createdAt is timestamp);
+    }
+
+    function isValidAdminTeamMember(data) {
+      return data.keys().hasAll(['name', 'email', 'role'])
+        && data.keys().hasOnly([
+          'name', 'email', 'uid', 'role', 'inviteId', 'permissions', 'customPermissions',
+          'active', 'status', 'lastInviteSentAt', 'lastLoginAt', 'updatedAt', 'createdAt'
+        ])
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 100
+        && data.email is string && data.email.size() > 3 && data.email.size() <= 120
+        && (!('uid' in data) || (data.uid is string && data.uid.size() <= 128))
+        && data.role is string && data.role in ['superadmin', 'manager', 'photographer', 'accountant']
+        && (!('permissions' in data) || (data.permissions is list && data.permissions.size() <= 15 && (data.permissions.size() == 0 || data.permissions[0] is string)))
+        && (!('customPermissions' in data) || data.customPermissions is bool)
+        && (!('active' in data) || data.active is bool)
+        && (!('status' in data) || (data.status is string && data.status in ['invited', 'active', 'suspended']))
+        && (!('lastInviteSentAt' in data) || data.lastInviteSentAt is timestamp)
+        && (!('lastLoginAt' in data) || data.lastLoginAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt is timestamp)
+        && (!('createdAt' in data) || data.createdAt is timestamp);
+    }
+
+    function isValidVmiExpense(data) {
+      return data.keys().hasAll(['title', 'amount', 'date'])
+        && data.keys().hasOnly(['title', 'amount', 'category', 'date', 'invoiceNumber', 'notes', 'createdAt'])
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 150
+        && data.amount is number && data.amount >= 0 && data.amount <= 1000000
+        && data.date is string && data.date.size() > 0 && data.date.size() <= 30
+        && (!('category' in data) || (data.category is string && data.category.size() <= 60))
+        && (!('invoiceNumber' in data) || (data.invoiceNumber is string && data.invoiceNumber.size() <= 60))
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 500))
+        && (!('createdAt' in data) || data.createdAt is timestamp);
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['actionType', 'description', 'timestamp'])
+        && data.keys().hasOnly(['userEmail', 'userName', 'actionType', 'description', 'details', 'timestamp'])
+        && data.actionType is string && data.actionType.size() > 0 && data.actionType.size() <= 60
+        && data.description is string && data.description.size() > 0 && data.description.size() <= 500
+        && data.timestamp is timestamp
+        && (!('userEmail' in data) || (data.userEmail is string && data.userEmail.size() <= 120))
+        && (!('userName' in data) || (data.userName is string && data.userName.size() <= 100))
+        && (!('details' in data) || data.details is map);
+    }
+
+    // Numatytas draudimas visiems neaprasytiems keliams
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ============================================================================
+    // KOLEKCIJU TAISYKLES
+    // ============================================================================
+
+    // 1. TFP Uzsakymu / bendradarbiavimo uzklausos
+    match /tfp_requests/{requestId} {
+      allow create: if isValidId(requestId)
+        && isValidTFPRequest(incoming())
+        && !incoming().keys().hasAny(['adminNotes','galleryUrl','contract_pdf_url'])
+        && incoming().contractAgreed == true
+        && incoming().status in ['New', 'Pending']
+        && (!('createdAt' in incoming()) || incoming().createdAt == request.time);
+      allow get: if isValidId(requestId) && hasPermission('Užsakymai');
+      allow list: if isOwnerEmail() || hasPermission('Užsakymai');
+      allow update: if isValidId(requestId)
+        && !incoming().diff(existing()).affectedKeys().hasAny(['publicationConsent'])
+        && isTeamMember()
+        && isValidTFPRequest(incoming())
+        && (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt)
+        && (isOwnerEmail() || hasPermission('Užsakymai'));
+      allow delete: if isValidId(requestId)
+        && (isOwnerEmail() || hasPermission('Trinimas'));
+    }
+
+    // 2. Mokamu paslaugu uzsakymai
+    match /service_requests/{requestId} {
+      allow create: if isValidId(requestId)
+        && isValidServiceRequest(incoming())
+        && !incoming().keys().hasAny(['adminNotes','galleryUrl','receiptUrl'])
+        && incoming().status == 'Pending'
+        && (!('createdAt' in incoming()) || incoming().createdAt == request.time);
+      allow get: if isValidId(requestId) && (hasPermission('Užsakymai') || hasPermission('VMI Suvestinė'));
+      allow list: if isOwnerEmail() || hasPermission('Užsakymai') || hasPermission('VMI Suvestinė');
+      allow update: if isValidId(requestId)
+        && !incoming().diff(existing()).affectedKeys().hasAny(['publicationConsent'])
+        && isTeamMember()
+        && isValidServiceRequest(incoming())
+        && (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt)
+        && (isOwnerEmail() || hasPermission('Užsakymai') || hasPermission('VMI Suvestinė'));
+      allow delete: if isValidId(requestId)
+        && (isOwnerEmail() || hasPermission('Trinimas'));
+    }
+
+    // 3. Kontaktu zinutes
+    match /contact_messages/{messageId} {
+      allow create: if isValidId(messageId)
+        && isValidContactMessage(incoming())
+        && incoming().status == 'New'
+        && (!('createdAt' in incoming()) || incoming().createdAt == request.time);
+      allow get: if isValidId(messageId) && hasPermission('Kontaktai');
+      allow list: if isOwnerEmail() || hasPermission('Kontaktai');
+      allow update: if isValidId(messageId)
+        && isTeamMember()
+        && isValidContactMessage(incoming())
+        && (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt)
+        && (isOwnerEmail() || hasPermission('Kontaktai'));
+      allow delete: if isValidId(messageId)
+        && (isOwnerEmail() || hasPermission('Trinimas'));
+    }
+
+    // 4. Klientu atsiliepimai (viesai matomi tik patvirtinti; pateikimas tik su galiojanciu pakvietimo raktu arba admin)
+    match /reviews/{reviewId} {
+      allow create: if isValidId(reviewId)
+        && isValidReview(incoming())
+        && (!incoming().visible || !incoming().keys().hasAny(['token','orderId']))
+        && (
+          isOwnerEmail() ||
+          hasPermission('Atsiliepimai') ||
+          (
+            incoming().visible == false
+            && (!('status' in incoming()) || incoming().status == 'pending')
+            && ('token' in incoming())
+            && isValidId(incoming().token)
+            && exists(/databases/$(database)/documents/review_tokens/$(incoming().token))
+            && get(/databases/$(database)/documents/review_tokens/$(incoming().token)).data.used == false
+            && incoming().type == get(/databases/$(database)/documents/review_tokens/$(incoming().token)).data.type
+            && getAfter(/databases/$(database)/documents/review_tokens/$(incoming().token)).data.used == true
+            && getAfter(/databases/$(database)/documents/review_tokens/$(incoming().token)).data.reviewId == reviewId
+          )
+        )
+        && (!('createdAt' in incoming()) || incoming().createdAt == request.time);
+      allow get: if isValidId(reviewId) && (existing().visible == true || isTeamMember());
+      allow list: if existing().visible == true || isOwnerEmail() || hasPermission('Atsiliepimai');
+      allow update: if isValidId(reviewId)
+        && (isOwnerEmail() || hasPermission('Atsiliepimai'))
+        && isValidReview(incoming())
+        && (!incoming().visible || !incoming().keys().hasAny(['token','orderId']))
+        && (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt);
+      allow delete: if isValidId(reviewId)
+        && (isOwnerEmail() || hasPermission('Trinimas'));
+    }
+
+    // 4b. Vienkartiniai atsiliepimu kvietimo tokenai (be jautriu asmens duomenu)
+    match /review_tokens/{tokenId} {
+      allow get: if isValidId(tokenId);
+      allow list: if isOwnerEmail() || hasPermission('Atsiliepimai') || hasPermission('Užsakymai');
+      allow create: if isValidId(tokenId)
+        && isTeamMember()
+        && (isOwnerEmail() || hasPermission('Atsiliepimai') || hasPermission('Užsakymai'))
+        && isValidReviewToken(incoming())
+        && incoming().token == tokenId
+        && incoming().used == false
+        && (!('createdAt' in incoming()) || incoming().createdAt == request.time);
+      allow update: if isValidId(tokenId)
+        && isValidReviewToken(incoming())
+        && (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt)
+        && (
+          isOwnerEmail() ||
+          (
+            existing().used == false
+            && incoming().used == true
+            && incoming().diff(existing()).affectedKeys().hasOnly(['used', 'usedAt', 'reviewId'])
+            && (!('usedAt' in incoming()) || incoming().usedAt == request.time)
+            && ('reviewId' in incoming())
+            && isValidId(incoming().reviewId)
+            && existsAfter(/databases/$(database)/documents/reviews/$(incoming().reviewId))
+            && getAfter(/databases/$(database)/documents/reviews/$(incoming().reviewId)).data.token == tokenId
+          )
+        );
+      allow delete: if isValidId(tokenId)
+        && (isOwnerEmail() || hasPermission('Trinimas'));
+    }
+
+    // 5. Viesi UI nustatymai (pvz., atsiliepimu sekcijos rodymas)
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && (settingId == 'reviews' || isTeamMember());
+      allow list: if isOwnerEmail();
+      allow create, update: if isValidId(settingId)
+        && (isOwnerEmail() || hasPermission('Atsiliepimai'))
+        && isValidSetting(incoming())
+        && (!('updatedAt' in incoming()) || incoming().updatedAt == request.time);
+      allow delete: if false;
+    }
+
+    // 6. Administravimo nustatymai (pvz., privatūs banko rekvizitai 'billing' ir 'google_sheets')
+    match /admin_settings/{settingId} {
+      allow get: if isValidId(settingId) && (settingId == 'billing' ? isOwnerEmail() : isTeamMember());
+      allow list: if isOwnerEmail();
+      allow create, update: if isValidId(settingId)
+        && (settingId == 'billing' ? isOwnerEmail() : (isOwnerEmail() || hasPermission('Google Sheets')))
+        && isValidAdminSetting(incoming())
+        && (!('updatedAt' in incoming()) || incoming().updatedAt == request.time);
+      allow delete: if false;
+    }
+
+    // 7. Papildomas atsiliepimu matomumo kelias
+    match /reviews_visibility/{docId} {
+      allow get: if isValidId(docId);
+      allow list: if isOwnerEmail();
+      allow create, update: if isValidId(docId)
+        && (isOwnerEmail() || hasPermission('Atsiliepimai'))
+        && isValidReviewsVisibility(incoming())
+        && (!('updatedAt' in incoming()) || incoming().updatedAt == request.time);
+      allow delete: if false;
+    }
+
+    // 8. El. pasto eile (Firebase Trigger Email)
+    match /mail/{mailId} {
+      allow create: if isValidId(mailId)
+        && isTeamMember() && isValidMail(incoming())
+        && (!('createdAt' in incoming()) || incoming().createdAt == request.time);
+      allow get: if isValidId(mailId) && hasPermission('El. laiškai');
+      allow list: if isOwnerEmail() || hasPermission('El. laiškai');
+      allow update: if false;
+      allow delete: if isValidId(mailId) && (isOwnerEmail() || hasPermission('Trinimas'));
+    }
+
+    // 9. Komandos nariai ir RBAC prieiga
+    match /admin_team/{memberId} {
+      allow get: if isValidId(memberId) && (
+        isOwnerEmail() ||
+        (isVerifiedEmail() && (request.auth.uid == memberId || existing().email.lower() == request.auth.token.email.lower()))
+      );
+      allow list: if isOwnerEmail() || (
+        isVerifiedEmail() &&
+        existing().email == request.auth.token.email.lower()
+      );
+      allow create: if isValidId(memberId)
+        && isValidAdminTeamMember(incoming())
+        && (
+          isOwnerEmail() ||
+          (isVerifiedEmail() && request.auth.uid == memberId && incoming().email.lower() == request.auth.token.email.lower() && isValidId(incoming().inviteId)
+            && get(/databases/$(database)/documents/admin_team/$(incoming().inviteId)).data.email == incoming().email
+            && get(/databases/$(database)/documents/admin_team/$(incoming().inviteId)).data.active == true
+            && get(/databases/$(database)/documents/admin_team/$(incoming().inviteId)).data.status == 'invited'
+            && get(/databases/$(database)/documents/admin_team/$(incoming().inviteId)).data.role == incoming().role
+            && get(/databases/$(database)/documents/admin_team/$(incoming().inviteId)).data.permissions == incoming().permissions
+            && !existsAfter(/databases/$(database)/documents/admin_team/$(incoming().inviteId))
+            && incoming().role != 'superadmin' && (!('uid' in incoming()) || incoming().uid == request.auth.uid))
+        );
+      allow update: if isValidId(memberId)
+        && isValidAdminTeamMember(incoming())
+        && (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt)
+        && (
+          isOwnerEmail() ||
+          (isVerifiedEmail() && request.auth.uid == memberId && incoming().email.lower() == existing().email.lower() && incoming().role == existing().role && incoming().permissions == existing().permissions && incoming().active == existing().active && incoming().diff(existing()).affectedKeys().hasOnly(['uid', 'lastLoginAt', 'name', 'status', 'updatedAt']))
+        );
+      allow delete: if isValidId(memberId) && (
+        isOwnerEmail() ||
+        (isVerifiedEmail() && existing().email.lower() == request.auth.token.email.lower() && memberId != request.auth.uid)
+      );
+    }
+
+    match /client_galleries/{token} {
+      allow get: if token.matches('^[0-9a-f-]{36}$');
+      allow create: if isOwnerEmail() && token.matches('^[0-9a-f-]{36}$')
+        && incoming().keys().hasOnly(['images']) && incoming().images is list
+        && incoming().images.size() > 0 && incoming().images.size() <= 50;
+      allow delete: if isOwnerEmail();
+    }
+    match /client_documents/{id} {
+      allow read, delete: if hasPermission('Užsakymai') || isOwnerEmail();
+      allow create, update: if (hasPermission('Užsakymai') || isOwnerEmail())
+        && incoming().keys().hasOnly(['html','updatedAt'])
+        && incoming().html is string && incoming().html.size() <= 350000
+        && incoming().updatedAt == request.time;
+    }
+    match /portfolio_albums/{id} {
+      allow read: if true;
+      allow create, update: if isOwnerEmail() && incoming().keys().hasOnly(['title'])
+        && incoming().title is string && incoming().title.size() > 0 && incoming().title.size() <= 100;
+      allow delete: if isOwnerEmail();
+    }
+    match /portfolio_content/{id} {
+      allow read: if true;
+      allow create, update: if isOwnerEmail() && incoming().keys().hasOnly(['text'])
+        && incoming().text is string && incoming().text.size() <= 4000;
+      allow delete: if isOwnerEmail();
+    }
+    match /portfolio_photos/{id} {
+      allow read: if isOwnerEmail() || (existing().published == true && existing().consent == true);
+      allow create, update: if isOwnerEmail() && incoming().keys().hasOnly(['image','caption','album','published','consent','position'])
+        && (!('position' in incoming()) || incoming().position is int)
+        && incoming().image is string && incoming().image.size() < 850000
+        && incoming().caption is string && incoming().caption.size() <= 200
+        && incoming().album is string && incoming().album.size() <= 100
+        && incoming().consent is bool && incoming().published is bool
+        && (!incoming().published || incoming().consent);
+      allow delete: if isOwnerEmail();
+    }
+
+    // 10. VMI Pajamu ir Islaidu Zurnalas
+    match /vmi_expenses/{expenseId} {
+      allow get: if isValidId(expenseId) && isTeamMember();
+      allow list: if isOwnerEmail() || hasPermission('VMI Suvestinė');
+      allow create, update: if isValidId(expenseId)
+        && (isOwnerEmail() || hasPermission('VMI Suvestinė'))
+        && isValidVmiExpense(incoming());
+      allow delete: if isValidId(expenseId) && (isOwnerEmail() || hasPermission('Trinimas') || hasPermission('VMI Suvestinė'));
+    }
+
+    // 11. Audito zurnalas (nekeiciamas ir netrinamas)
+    match /audit_logs/{logId} {
+      allow create: if isValidId(logId)
+        && isTeamMember()
+        && isValidAuditLog(incoming())
+        && incoming().timestamp == request.time;
+      allow get: if isValidId(logId) && isTeamMember();
+      allow list: if isOwnerEmail();
+      allow update, delete: if false;
+    }
+  }
+}
