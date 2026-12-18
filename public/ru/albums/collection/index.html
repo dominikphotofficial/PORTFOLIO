@@ -12,28 +12,41 @@
       'ad_user_data': 'denied',
       'ad_personalization': 'denied',
       'analytics_storage': 'denied',
-      'functionality_storage': 'granted',
+      'functionality_storage': 'denied',
+      'personalization_storage': 'denied',
       'security_storage': 'granted',
       'wait_for_update': 500
     });
     (function(){
       try {
-        var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
-        var v = (localStorage.getItem('dp_cookie_consent') || (m && decodeURIComponent(m[1])) || '').toLowerCase();
-        if (v === 'all') {
+        var raw = localStorage.getItem('dp_cookie_consent');
+        if (!raw) {
+          var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
+          raw = m ? decodeURIComponent(m[1]) : '';
+        }
+        var c = null;
+        if (raw) {
+          var lower = raw.trim().toLowerCase();
+          if (lower === 'all') c = { analytics: true, marketing: true };
+          else if (lower === 'necessary') c = { analytics: false, marketing: false };
+          else if (raw.trim().charAt(0) === '{') c = JSON.parse(raw);
+        }
+        if (c && (c.analytics || c.marketing)) {
           gtag('consent', 'update', {
-            'ad_storage': 'granted',
-            'ad_user_data': 'granted',
-            'ad_personalization': 'granted',
-            'analytics_storage': 'granted'
+            'analytics_storage': c.analytics ? 'granted' : 'denied',
+            'functionality_storage': (c.analytics || c.marketing) ? 'granted' : 'denied',
+            'ad_storage': c.marketing ? 'granted' : 'denied',
+            'ad_user_data': c.marketing ? 'granted' : 'denied',
+            'ad_personalization': c.marketing ? 'granted' : 'denied',
+            'personalization_storage': c.marketing ? 'granted' : 'denied'
           });
-          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
         }
       } catch(e){}
     })();
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
     </script>
     <title>Авторский фотоальбом | DP.PORTFOLIO</title>
-    <meta name="description" content="Авторская подборка фотографий Доминика Шушкевича в галерее DP.PORTFOLIO.">
+    <meta name="description" content="Авторская коллекция фотографий Доминика Шушкевича в галерее DP.PORTFOLIO: персональные съёмки, события и проекты в Литве.">
     <meta name="author" content="Dominik Šuškevič, DP.PORTFOLIO">
     <meta name="robots" content="noindex, follow">
     <link rel="canonical" href="https://dominikphotofficial.lt/ru/albums/collection/">
@@ -47,7 +60,7 @@
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="DP.PORTFOLIO">
     <meta property="og:title" content="Авторский фотоальбом | DP.PORTFOLIO">
-    <meta property="og:description" content="Авторская подборка фотографий Доминика Шушкевича в галерее DP.PORTFOLIO.">
+    <meta property="og:description" content="Авторская коллекция фотографий Доминика Шушкевича в галерее DP.PORTFOLIO.">
     <meta property="og:image" content="https://dominikphotofficial.lt/assets/paslaugos-02.jpg">
     <meta property="og:locale" content="ru_RU">
     <meta property="og:locale:alternate" content="lt_LT">
@@ -56,47 +69,47 @@
     <meta property="og:locale:alternate" content="ko_KR">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Авторский фотоальбом | DP.PORTFOLIO">
-    <meta name="twitter:description" content="Авторская подборка фотографий Доминика Шушкевича в галерее DP.PORTFOLIO.">
+    <meta name="twitter:description" content="Авторская коллекция фотографий Доминика Шушкевича в галерее DP.PORTFOLIO.">
     <meta name="twitter:image" content="https://dominikphotofficial.lt/assets/paslaugos-02.jpg">
     <link rel="stylesheet" href="/style.css">
     <link rel="icon" type="image/png" href="https://iili.io/fjNLbs4.png">
     <link rel="manifest" href="/site.webmanifest">
     <script type="application/ld+json">
     {
-      "@context": "https://schema.org",
-      "@graph": [
+    "@context": "https://schema.org",
+    "@graph": [
         {
-          "@type": "ImageGallery",
-          "name": "Авторский фотоальбом | DP.PORTFOLIO",
-          "description": "Авторская подборка фотографий Доминика Шушкевича в галерее DP.PORTFOLIO.",
-          "url": "https://dominikphotofficial.lt/ru/albums/collection/",
-          "inLanguage": "ru",
-          "author": {
-            "@id": "https://dominikphotofficial.lt/biography/#dominik"
-          },
-          "publisher": {
-            "@id": "https://dominikphotofficial.lt/#organization"
-          }
+            "@type": "ImageGallery",
+            "name": "Авторский фотоальбом | DP.PORTFOLIO",
+            "description": "Авторская коллекция фотографий Доминика Шушкевича в галерее DP.PORTFOLIO.",
+            "url": "https://dominikphotofficial.lt/ru/albums/collection/",
+            "inLanguage": "ru",
+            "author": {
+                "@id": "https://dominikphotofficial.lt/ru/biography/#dominik"
+            },
+            "publisher": {
+                "@id": "https://dominikphotofficial.lt/#organization"
+            }
         },
         {
-          "@type": "BreadcrumbList",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "Главная",
-              "item": "https://dominikphotofficial.lt/ru/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "Авторский альбом",
-              "item": "https://dominikphotofficial.lt/ru/albums/collection/"
-            }
-          ]
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "name": "Главная",
+                    "item": "https://dominikphotofficial.lt/ru/"
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "name": "Авторский альбом",
+                    "item": "https://dominikphotofficial.lt/ru/albums/collection/"
+                }
+            ]
         }
-      ]
-    }
+    ]
+}
     </script>
 </head>
 <body class="series-urban">
@@ -107,7 +120,7 @@
         <div class="header-container">
             <a href="/ru/" class="logo" aria-label="DP.PORTFOLIO">
                 <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" width="44" height="44" decoding="async" alt="DP.PORTFOLIO" class="logo-img"></span>
-                <span class="logo-sub">Portfolio</span>
+                <span class="logo-sub">Портфолио</span>
             </a>
             <button type="button" class="burger" id="burger-menu" aria-label="Открыть меню" aria-expanded="false" aria-controls="nav-overlay">
                 <span></span>
@@ -126,18 +139,18 @@
                 </div>
                 <nav class="mobile-nav">
                     <a href="/ru/" class="nav-link active"><span class="nav-num">01</span><span class="nav-label-text">Работы</span></a>
-                    <a href="/ru/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">TFP Регистрация</span></a>
+                    <a href="/ru/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">TFP Заявка</span></a>
                     <a href="/ru/services/" class="nav-link"><span class="nav-num">03</span><span class="nav-label-text">Услуги</span></a>
                     <a href="/ru/biography/" class="nav-link"><span class="nav-num">04</span><span class="nav-label-text">Биография</span></a>
                     <a href="/ru/about/" class="nav-link"><span class="nav-num">05</span><span class="nav-label-text">О проекте</span></a>
                     <a href="/ru/contacts/" class="nav-link"><span class="nav-num">06</span><span class="nav-label-text">Контакты</span></a>
-                    <a href="/ru/faq/" class="nav-link nav-secondary"><span class="nav-label-text">FAQ</span></a>
+                    <a href="/ru/faq/" class="nav-link nav-secondary"><span class="nav-label-text">Частые вопросы</span></a>
                     <a href="/ru/privacy-policy/" class="nav-link nav-secondary"><span class="nav-label-text">Политика конфиденциальности</span></a>
                     <a href="/ru/terms-of-service/" class="nav-link nav-secondary"><span class="nav-label-text">Условия оказания услуг</span></a>
                 </nav>
             </div>
             <div class="nav-panel-footer">
-                <div class="nav-panel-langs" aria-label="Kalba">
+                <div class="nav-panel-langs" aria-label="Язык">
                     <a href="/albums/collection/">LT</a>
                     <a href="/en/albums/collection/">EN</a>
                     <a href="/pl/albums/collection/">PL</a>
@@ -159,15 +172,15 @@
                 <div class="footer-brand-col">
                     <a href="/ru/" class="footer-logo" aria-label="DP.PORTFOLIO">
                         <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" width="44" height="44" decoding="async" alt="DP.PORTFOLIO" class="logo-img"></span>
-                        <span class="logo-sub">Portfolio</span>
+                        <span class="logo-sub">Портфолио</span>
                     </a>
-                    <p class="footer-tagline">Портретная, автомобильная и репортажная фотография и видео · Каунас, Швенчёнеляй, Литва.</p>
+                    <p class="footer-tagline">Портретная, автомобильная и событийная фотография и видео · Каунас, Швянчёнеляй, Литва.</p>
                     <a href="mailto:info@dominikphotofficial.lt" class="footer-email">info@dominikphotofficial.lt</a>
                 </div>
                 <div class="footer-nav-col">
                     <span class="footer-col-label">Навигация</span>
                     <a href="/ru/">Работы</a>
-                    <a href="/ru/tfp-booking/">TFP Регистрация</a>
+                    <a href="/ru/tfp-booking/">TFP Заявка</a>
                     <a href="/ru/services/">Услуги</a>
                     <a href="/ru/biography/">Биография</a>
                 </div>
@@ -175,7 +188,7 @@
                     <span class="footer-col-label">Информация</span>
                     <a href="/ru/about/">О проекте</a>
                     <a href="/ru/contacts/">Контакты</a>
-                    <a href="/ru/faq/">FAQ</a>
+                    <a href="/ru/faq/">Частые вопросы</a>
                     <a href="/ru/privacy-policy/">Политика конфиденциальности</a>
                     <a href="/ru/terms-of-service/">Условия оказания услуг</a>
                 </div>

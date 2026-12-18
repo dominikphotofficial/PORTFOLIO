@@ -15,29 +15,42 @@
       'ad_user_data': 'denied',
       'ad_personalization': 'denied',
       'analytics_storage': 'denied',
-      'functionality_storage': 'granted',
+      'functionality_storage': 'denied',
+      'personalization_storage': 'denied',
       'security_storage': 'granted',
       'wait_for_update': 500
     });
     (function(){
       try {
-        var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
-        var v = (localStorage.getItem('dp_cookie_consent') || (m && decodeURIComponent(m[1])) || '').toLowerCase();
-        if (v === 'all') {
+        var raw = localStorage.getItem('dp_cookie_consent');
+        if (!raw) {
+          var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
+          raw = m ? decodeURIComponent(m[1]) : '';
+        }
+        var c = null;
+        if (raw) {
+          var lower = raw.trim().toLowerCase();
+          if (lower === 'all') c = { analytics: true, marketing: true };
+          else if (lower === 'necessary') c = { analytics: false, marketing: false };
+          else if (raw.trim().charAt(0) === '{') c = JSON.parse(raw);
+        }
+        if (c && (c.analytics || c.marketing)) {
           gtag('consent', 'update', {
-            'ad_storage': 'granted',
-            'ad_user_data': 'granted',
-            'ad_personalization': 'granted',
-            'analytics_storage': 'granted'
+            'analytics_storage': c.analytics ? 'granted' : 'denied',
+            'functionality_storage': (c.analytics || c.marketing) ? 'granted' : 'denied',
+            'ad_storage': c.marketing ? 'granted' : 'denied',
+            'ad_user_data': c.marketing ? 'granted' : 'denied',
+            'ad_personalization': c.marketing ? 'granted' : 'denied',
+            'personalization_storage': c.marketing ? 'granted' : 'denied'
           });
-          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
         }
       } catch(e){}
     })();
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
     </script>
-    <title>WINTER | CIRKLIŠKIS – 흑백 겨울 | DP.PORTFOLIO</title>
-    <meta name="description" content="치르클리슈키스 저택 주변의 설경과 고요함을 담은 흑백 사진 (36컷).">
-    <meta name="keywords" content="Winter Cirkliškis, nespalvota fotografija, žiemos fotografija, Cirkliškis, minimalizmas, DP.PORTFOLIO">
+    <title>WINTER | 치르클리슈키스 – 흑백의 겨울 | DP.PORTFOLIO</title>
+    <meta name="description" content="WINTER | CIRKLIŠKIS — 치르클리슈키스 장원과 주변의 고요함, 눈, 고드름과 멈춘 시간의 흑백 사진 시리즈. 36컷.">
+    <meta name="keywords" content="Winter 치르클리슈키스, 흑백 사진, 겨울 사진, 치르클리슈키스, 미니멀리즘, DP.PORTFOLIO">
     <meta name="author" content="Dominik Šuškevič, DP.PORTFOLIO">
     <meta name="robots" content="index, follow, max-image-preview:large, max-video-preview:-1">
     <link rel="canonical" href="https://dominikphotofficial.lt/kr/albums/winter-cirkliskis/">
@@ -50,11 +63,11 @@
 
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="DP.PORTFOLIO">
-    <meta property="og:title" content="WINTER | CIRKLIŠKIS – 흑백 겨울 | DP.PORTFOLIO">
-    <meta property="og:description" content="치르클리슈키스 저택 주변의 설경과 고요함을 담은 흑백 사진 (36컷).">
+    <meta property="og:title" content="WINTER | 치르클리슈키스 – 흑백의 겨울 | DP.PORTFOLIO">
+    <meta property="og:description" content="WINTER | CIRKLIŠKIS — 치르클리슈키스 장원과 주변의 고요함, 눈, 고드름과 멈춘 시간의 흑백 사진 시리즈. 36컷.">
     <meta property="og:url" content="https://dominikphotofficial.lt/kr/albums/winter-cirkliskis/">
     <meta property="og:image" content="https://i.postimg.cc/G3SvWg4k/winter-album-cirkliskis-01.jpg">
-    <meta property="og:image:alt" content="WINTER | CIRKLIŠKIS nespalvota žiemos fotografija">
+    <meta property="og:image:alt" content="WINTER | CIRKLIŠKIS 흑백 겨울 사진">
     <meta property="og:locale" content="ko_KR">
     <meta property="og:locale:alternate" content="lt_LT">
     <meta property="og:locale:alternate" content="en_US">
@@ -62,10 +75,10 @@
     <meta property="og:locale:alternate" content="ru_RU">
 
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="WINTER | CIRKLIŠKIS – 흑백 겨울 | DP.PORTFOLIO">
-    <meta name="twitter:description" content="치르클리슈키스 저택 주변의 설경과 고요함을 담은 흑백 사진 (36컷).">
+    <meta name="twitter:title" content="WINTER | 치르클리슈키스 – 흑백의 겨울 | DP.PORTFOLIO">
+    <meta name="twitter:description" content="WINTER | CIRKLIŠKIS — 치르클리슈키스 장원과 주변의 고요함, 눈, 고드름과 멈춘 시간의 흑백 사진 시리즈. 36컷.">
     <meta name="twitter:image" content="https://i.postimg.cc/G3SvWg4k/winter-album-cirkliskis-01.jpg">
-    <meta name="twitter:image:alt" content="WINTER | CIRKLIŠKIS nespalvota žiemos fotografija">
+    <meta name="twitter:image:alt" content="WINTER | CIRKLIŠKIS 흑백 겨울 사진">
 
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/style.css">
@@ -73,61 +86,61 @@
     <link rel="manifest" href="/site.webmanifest">
     <script type="application/ld+json">
     {
-      "@context": "https://schema.org",
-      "@graph": [
+    "@context": "https://schema.org",
+    "@graph": [
         {
-          "@type": "ImageGallery",
-          "@id": "https://dominikphotofficial.lt/kr/albums/winter-cirkliskis/#gallery",
-          "name": "WINTER | CIRKLIŠKIS – 흑백 겨울 | DP.PORTFOLIO",
-          "headline": "WINTER | CIRKLIŠKIS – 흑백 겨울 | DP.PORTFOLIO",
-          "description": "치르클리슈키스 저택 주변의 설경과 고요함을 담은 흑백 사진 (36컷).",
-          "url": "https://dominikphotofficial.lt/kr/albums/winter-cirkliskis/",
-          "inLanguage": "ko",
-          "image": {
-            "@type": "ImageObject",
-            "url": "https://i.postimg.cc/G3SvWg4k/winter-album-cirkliskis-01.jpg"
-          },
-          "numberOfItems": 36,
-          "contentLocation": {
-            "@type": "Place",
-            "name": "Cirkliškis, Lietuva"
-          },
-          "author": {
-            "@type": "Person",
-            "@id": "https://dominikphotofficial.lt/biography/#dominik",
-            "name": "Dominik Šuškevič",
-            "url": "https://dominikphotofficial.lt/biography/"
-          },
-          "publisher": {
-            "@type": "Organization",
-            "@id": "https://dominikphotofficial.lt/#organization",
-            "name": "DP.PORTFOLIO",
-            "logo": {
-              "@type": "ImageObject",
-              "url": "https://iili.io/fjNLbs4.png"
+            "@type": "ImageGallery",
+            "@id": "https://dominikphotofficial.lt/kr/albums/winter-cirkliskis/#gallery",
+            "name": "WINTER | 치르클리슈키스",
+            "headline": "WINTER | 치르클리슈키스 – 흑백의 겨울 | DP.PORTFOLIO",
+            "description": "WINTER | CIRKLIŠKIS — 치르클리슈키스 장원과 주변의 고요함, 눈, 고드름과 멈춘 시간의 흑백 사진 시리즈. 36컷.",
+            "url": "https://dominikphotofficial.lt/kr/albums/winter-cirkliskis/",
+            "inLanguage": "ko",
+            "image": {
+                "@type": "ImageObject",
+                "url": "https://i.postimg.cc/G3SvWg4k/winter-album-cirkliskis-01.jpg"
+            },
+            "numberOfItems": 36,
+            "contentLocation": {
+                "@type": "Place",
+                "name": "리투아니아 치르클리슈키스"
+            },
+            "author": {
+                "@type": "Person",
+                "@id": "https://dominikphotofficial.lt/kr/biography/#dominik",
+                "name": "도미니크 슈슈케비치",
+                "url": "https://dominikphotofficial.lt/kr/biography/"
+            },
+            "publisher": {
+                "@type": "Organization",
+                "@id": "https://dominikphotofficial.lt/#organization",
+                "name": "DP.PORTFOLIO",
+                "logo": {
+                    "@type": "ImageObject",
+                    "url": "https://iili.io/fjNLbs4.png"
+                }
             }
-          }
         },
         {
-          "@type": "BreadcrumbList",
-          "@id": "https://dominikphotofficial.lt/albums/winter-cirkliskis/#breadcrumb",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "홈",
-              "item": "https://dominikphotofficial.lt/kr/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "WINTER | CIRKLIŠKIS",
-              "item": "https://dominikphotofficial.lt/kr/albums/winter-cirkliskis/"
-            }
-          ]
+            "@type": "BreadcrumbList",
+            "@id": "https://dominikphotofficial.lt/kr/albums/winter-cirkliskis/#breadcrumb",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "name": "홈",
+                    "item": "https://dominikphotofficial.lt/kr/"
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "name": "WINTER | 치르클리슈키스",
+                    "item": "https://dominikphotofficial.lt/kr/albums/winter-cirkliskis/"
+                }
+            ]
         }
-      ]
-    }
+    ]
+}
     </script>
 </head>
 <body class="has-hero series-portraits">
@@ -138,7 +151,7 @@
         <div class="header-container">
             <a href="/kr/" class="logo" aria-label="DP.PORTFOLIO">
                 <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" width="44" height="44" decoding="async" alt="DP.PORTFOLIO" class="logo-img"></span>
-                <span class="logo-sub">Portfolio</span>
+                <span class="logo-sub">포트폴리오</span>
             </a>
             <button type="button" class="burger" id="burger-menu" aria-label="메뉴 열기" aria-expanded="false" aria-controls="nav-overlay">
                 <span></span>
@@ -156,10 +169,10 @@
                     <button type="button" class="nav-close" id="nav-close" aria-label="메뉴 닫기">&times;</button>
                 </div>
                 <nav class="mobile-nav">
-                    <a href="/kr/" class="nav-link active"><span class="nav-num">01</span><span class="nav-label-text">포트폴리오</span></a>
+                    <a href="/kr/" class="nav-link active"><span class="nav-num">01</span><span class="nav-label-text">작업물</span></a>
                     <a href="/kr/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">TFP 신청</span></a>
                     <a href="/kr/services/" class="nav-link"><span class="nav-num">03</span><span class="nav-label-text">서비스</span></a>
-                    <a href="/kr/biography/" class="nav-link"><span class="nav-num">04</span><span class="nav-label-text">작가 소개</span></a>
+                    <a href="/kr/biography/" class="nav-link"><span class="nav-num">04</span><span class="nav-label-text">프로필</span></a>
                     <a href="/kr/about/" class="nav-link"><span class="nav-num">05</span><span class="nav-label-text">소개</span></a>
                     <a href="/kr/contacts/" class="nav-link"><span class="nav-num">06</span><span class="nav-label-text">문의</span></a>
                     <a href="/kr/faq/" class="nav-link nav-secondary"><span class="nav-label-text">자주 묻는 질문</span></a>
@@ -168,7 +181,7 @@
                 </nav>
             </div>
             <div class="nav-panel-footer">
-                <div class="nav-panel-langs" aria-label="Kalba">
+                <div class="nav-panel-langs" aria-label="언어">
                     <a href="/albums/winter-cirkliskis/">LT</a>
                     <a href="/en/albums/winter-cirkliskis/">EN</a>
                     <a href="/pl/albums/winter-cirkliskis/">PL</a>
@@ -184,39 +197,39 @@
     </div>
 
     <section class="album-hero">
-        <img src="https://i.postimg.cc/G3SvWg4k/winter-album-cirkliskis-01.jpg" alt="WINTER | CIRKLIŠKIS" fetchpriority="high" loading="eager" decoding="async" class="album-hero-img">
+        <img src="https://i.postimg.cc/G3SvWg4k/winter-album-cirkliskis-01.jpg" alt="WINTER | 치르클리슈키스" fetchpriority="high" loading="eager" decoding="async" class="album-hero-img">
         <div class="album-hero-scrim" aria-hidden="true"></div>
         <div class="album-hero-inner">
             <a href="/kr/" class="album-back-link">← 앨범 목록</a>
-            <span class="album-hero-sub" data-copy="winter-cirkliskis-1">Nespalvota žiema · 36컷</span>
-            <h1 class="album-hero-title" data-copy="winter-cirkliskis-2">WINTER | CIRKLIŠKIS</h1>
+            <span class="album-hero-sub" data-copy="winter-cirkliskis-1">흑백 겨울 · 36컷</span>
+            <h1 class="album-hero-title" data-copy="winter-cirkliskis-2">WINTER | 치르클리슈키스</h1>
         </div>
     </section>
 
     <section class="album-intro fade-in-up">
         <div class="album-intro-grid">
             <div class="album-intro-copy">
-<h2 data-copy="winter-cirkliskis-3">WINTER | CIRKLIŠKIS</h2>
+<h2 data-copy="winter-cirkliskis-3">WINTER | 치르클리슈키스</h2>
         <div class="divider"></div>
-        <p data-copy="winter-cirkliskis-4">Pajuskite Cirkliškio žiemos tylą per nespalvotus kadrus. Tai pasakojimas apie sustingusį laiką: nuo milžiniškų varveklių, svyrančių nuo stogų, iki vienišų sūpynių, laukiančių pavasario po stora sniego paklode.</p>
-        <p style="margin-top: var(--sp-3);">Pamatysite kasdienybės fragmentus – paukščių inkilus medžiuose, tuščią autobusų stotelę ir kelius, kuriais lėtai tolsta praeiviai. Čia žiema nėra tik šaltis; tai ramybė, radusi vietą tarp senų mūrinių namų, šiltnamio stiklų ir vienišų pušų laukuose. Tai vaizdai, kuriuose girdisi tik sniego girgždesys po kojomis.</p>
+        <p data-copy="winter-cirkliskis-4">흑백 프레임으로 담은 치르클리슈키스의 겨울 — 처마 끝 긴 고드름부터 눈 아래 봄을 기다리는 빈 그네까지 멈춘 시간을 포착했습니다.</p>
+        <p style="margin-top: var(--sp-3);">나무 위의 새집, 텅 빈 버스 정류장, 오래된 벽돌 건물과 온실 유리, 눈길 위를 천천히 걷는 행인 등 소박한 시골 풍경을 모았습니다.</p>
             </div>
             <div class="album-intro-meta">
                 <div class="album-intro-meta-row">
                     <span class="album-info-label">구성</span>
-                    <span class="album-info-value">36 kadrų</span>
+                    <span class="album-info-value">36컷</span>
                 </div>
                 <div class="album-intro-meta-row">
                     <span class="album-info-label">장소</span>
-                    <span class="album-info-value">Cirkliškis</span>
+                    <span class="album-info-value">치르클리슈키스</span>
                 </div>
                 <div class="album-intro-meta-row">
                     <span class="album-info-label">작가</span>
-                    <span class="album-info-value">Dominik Šuškevič</span>
+                    <span class="album-info-value">도미니크 슈슈케비치</span>
                 </div>
                 <div class="album-intro-meta-row">
-                    <span class="album-info-label">Vaizdo įrašas</span>
-                    <span class="album-info-value"><a href="https://youtu.be/UHx5LrClink?si=C_FqG_lzavdhivVY" target="_blank" rel="noopener noreferrer" class="album-yt-inline">YouTube: Winter | Cirkliškis &rarr;</a></span>
+                    <span class="album-info-label">영상</span>
+                    <span class="album-info-value"><a href="https://youtu.be/UHx5LrClink?si=C_FqG_lzavdhivVY" target="_blank" rel="noopener noreferrer" class="album-yt-inline">YouTube: Winter | Cirkliškis →</a></span>
                 </div>
             </div>
         </div>
@@ -224,42 +237,42 @@
 
     <main>
         <div class="gallery-grid">
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/G3SvWg4k/winter-album-cirkliskis-01.jpg" width="800" height="1200" alt="Cirkliskis 1" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/BZw2r7j1/winter-album-cirkliskis-02.jpg" width="800" height="1200" alt="Cirkliskis 2" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/2jXns911/winter-album-cirkliskis-03.jpg" width="800" height="1200" alt="Cirkliskis 3" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/pV1KwcmX/winter-album-cirkliskis-04.jpg" width="800" height="1200" alt="Cirkliskis 4" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/90STyz33/winter-album-cirkliskis-05.jpg" width="800" height="1200" alt="Cirkliskis 5" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/J0gJj0fF/winter-album-cirkliskis-06.jpg" width="800" height="1200" alt="Cirkliskis 6" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/qqYn2qPw/winter-album-cirkliskis-07.jpg" width="800" height="1200" alt="Cirkliskis 7" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/KjVLtj6D/winter-album-cirkliskis-08.jpg" width="800" height="1200" alt="Cirkliskis 8" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/nr57qryB/winter-album-cirkliskis-09.jpg" width="800" height="1200" alt="Cirkliskis 9" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/8c3WLc2J/winter-album-cirkliskis-11.jpg" width="800" height="1200" alt="Cirkliskis 11" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/nrMBsBP4/winter-album-cirkliskis-12.jpg" width="800" height="1200" alt="Cirkliskis 12" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/Y0jY4Ysm/winter-album-cirkliskis-13.jpg" width="800" height="1200" alt="Cirkliskis 13" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/Kj4BKBH4/winter-album-cirkliskis-14.jpg" width="800" height="1200" alt="Cirkliskis 14" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/Vv5nSnV6/winter-album-cirkliskis-15.jpg" width="800" height="1200" alt="Cirkliskis 15" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/MHXVcVF8/winter-album-cirkliskis-16.jpg" width="800" height="1200" alt="Cirkliskis 16" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/Hx6bsBBm/winter-album-cirkliskis-17.jpg" width="800" height="1200" alt="Cirkliskis 17" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/SsgcNDVd/winter-album-cirkliskis-18.jpg" width="800" height="1200" alt="Cirkliskis 18" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/4dfzgrv8/winter-album-cirkliskis-19.jpg" width="800" height="1200" alt="Cirkliskis 19" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/76Hgkp11/winter-album-cirkliskis-20.jpg" width="800" height="1200" alt="Cirkliskis 20" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/NMs1cW8y/winter-album-cirkliskis-21.jpg" width="800" height="1200" alt="Cirkliskis 21" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/XJjwbTKB/winter-album-cirkliskis-22.jpg" width="800" height="1200" alt="Cirkliskis 22" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/0QkpsLG7/winter-album-cirkliskis-23.jpg" width="800" height="1200" alt="Cirkliskis 23" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/hjD9BH8X/winter-album-cirkliskis-24.jpg" width="800" height="1200" alt="Cirkliskis 24" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/4dfzgrv3/winter-album-cirkliskis-25.jpg" width="800" height="1200" alt="Cirkliskis 25" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/0Ndph8SQ/winter-album-cirkliskis-26.jpg" width="800" height="1200" alt="Cirkliskis 26" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/9ftGsW9V/winter-album-cirkliskis-27.jpg" width="800" height="1200" alt="Cirkliskis 27" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/XvcwtV5b/winter-album-cirkliskis-29.jpg" width="800" height="1200" alt="Cirkliskis 29" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/s29pbVhb/winter-album-cirkliskis-30.jpg" width="800" height="1200" alt="Cirkliskis 30" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/CKVGvZz3/winter-album-cirkliskis-32.jpg" width="800" height="1200" alt="Cirkliskis 32" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/Xv0f2ZpH/winter-album-cirkliskis-33.jpg" width="800" height="1200" alt="Cirkliskis 33" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/43T68Kmp/winter-album-cirkliskis-34.jpg" width="800" height="1200" alt="Cirkliskis 34" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/pLjQYQXp/winter-album-cirkliskis-39.jpg" width="800" height="1200" alt="Cirkliskis 39" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/HkM040sT/winter-album-cirkliskis-40.jpg" width="800" height="1200" alt="Cirkliskis 40" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/rF3CrZcs/winter-album-cirkliskis-41.jpg" width="800" height="1200" alt="Cirkliskis 41" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/rF3CrZcV/winter-album-cirkliskis-42.jpg" width="800" height="1200" alt="Cirkliskis 42" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/tCwtxvyy/winter-album-cirkliskis-43.jpg" width="800" height="1200" alt="Cirkliskis 43" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/G3SvWg4k/winter-album-cirkliskis-01.jpg" width="800" height="1200" alt="치르클리슈키스 1" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/BZw2r7j1/winter-album-cirkliskis-02.jpg" width="800" height="1200" alt="치르클리슈키스 2" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/2jXns911/winter-album-cirkliskis-03.jpg" width="800" height="1200" alt="치르클리슈키스 3" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/pV1KwcmX/winter-album-cirkliskis-04.jpg" width="800" height="1200" alt="치르클리슈키스 4" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/90STyz33/winter-album-cirkliskis-05.jpg" width="800" height="1200" alt="치르클리슈키스 5" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/J0gJj0fF/winter-album-cirkliskis-06.jpg" width="800" height="1200" alt="치르클리슈키스 6" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/qqYn2qPw/winter-album-cirkliskis-07.jpg" width="800" height="1200" alt="치르클리슈키스 7" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/KjVLtj6D/winter-album-cirkliskis-08.jpg" width="800" height="1200" alt="치르클리슈키스 8" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/nr57qryB/winter-album-cirkliskis-09.jpg" width="800" height="1200" alt="치르클리슈키스 9" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/8c3WLc2J/winter-album-cirkliskis-11.jpg" width="800" height="1200" alt="치르클리슈키스 11" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/nrMBsBP4/winter-album-cirkliskis-12.jpg" width="800" height="1200" alt="치르클리슈키스 12" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/Y0jY4Ysm/winter-album-cirkliskis-13.jpg" width="800" height="1200" alt="치르클리슈키스 13" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/Kj4BKBH4/winter-album-cirkliskis-14.jpg" width="800" height="1200" alt="치르클리슈키스 14" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/Vv5nSnV6/winter-album-cirkliskis-15.jpg" width="800" height="1200" alt="치르클리슈키스 15" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/MHXVcVF8/winter-album-cirkliskis-16.jpg" width="800" height="1200" alt="치르클리슈키스 16" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/Hx6bsBBm/winter-album-cirkliskis-17.jpg" width="800" height="1200" alt="치르클리슈키스 17" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/SsgcNDVd/winter-album-cirkliskis-18.jpg" width="800" height="1200" alt="치르클리슈키스 18" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/4dfzgrv8/winter-album-cirkliskis-19.jpg" width="800" height="1200" alt="치르클리슈키스 19" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/76Hgkp11/winter-album-cirkliskis-20.jpg" width="800" height="1200" alt="치르클리슈키스 20" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/NMs1cW8y/winter-album-cirkliskis-21.jpg" width="800" height="1200" alt="치르클리슈키스 21" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/XJjwbTKB/winter-album-cirkliskis-22.jpg" width="800" height="1200" alt="치르클리슈키스 22" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/0QkpsLG7/winter-album-cirkliskis-23.jpg" width="800" height="1200" alt="치르클리슈키스 23" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/hjD9BH8X/winter-album-cirkliskis-24.jpg" width="800" height="1200" alt="치르클리슈키스 24" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/4dfzgrv3/winter-album-cirkliskis-25.jpg" width="800" height="1200" alt="치르클리슈키스 25" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/0Ndph8SQ/winter-album-cirkliskis-26.jpg" width="800" height="1200" alt="치르클리슈키스 26" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/9ftGsW9V/winter-album-cirkliskis-27.jpg" width="800" height="1200" alt="치르클리슈키스 27" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/XvcwtV5b/winter-album-cirkliskis-29.jpg" width="800" height="1200" alt="치르클리슈키스 29" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/s29pbVhb/winter-album-cirkliskis-30.jpg" width="800" height="1200" alt="치르클리슈키스 30" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/CKVGvZz3/winter-album-cirkliskis-32.jpg" width="800" height="1200" alt="치르클리슈키스 32" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/Xv0f2ZpH/winter-album-cirkliskis-33.jpg" width="800" height="1200" alt="치르클리슈키스 33" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/43T68Kmp/winter-album-cirkliskis-34.jpg" width="800" height="1200" alt="치르클리슈키스 34" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/pLjQYQXp/winter-album-cirkliskis-39.jpg" width="800" height="1200" alt="치르클리슈키스 39" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/HkM040sT/winter-album-cirkliskis-40.jpg" width="800" height="1200" alt="치르클리슈키스 40" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/rF3CrZcs/winter-album-cirkliskis-41.jpg" width="800" height="1200" alt="치르클리슈키스 41" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/rF3CrZcV/winter-album-cirkliskis-42.jpg" width="800" height="1200" alt="치르클리슈키스 42" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/tCwtxvyy/winter-album-cirkliskis-43.jpg" width="800" height="1200" alt="치르클리슈키스 43" loading="lazy"></div>
         </div>
     <section class="portfolio-additions container" hidden><h2>인물 사진</h2><div class="portrait-grid"></div></section>
 </main>
@@ -268,16 +281,16 @@
         <div class="album-info-band">
             <div class="album-info-grid">
                 <div class="album-info-col">
-                    <span class="album-info-label">Serija</span>
-                    <span class="album-info-value">WINTER | CIRKLIŠKIS &bull; Nespalvota serija</span>
+                    <span class="album-info-label">시리즈</span>
+                    <span class="album-info-value">WINTER | 치르클리슈키스 • 흑백 시리즈</span>
                 </div>
                 <div class="album-info-col">
                     <span class="album-info-label">작가</span>
-                    <span class="album-info-value">Dominik Šuškevič &bull; DP.PORTFOLIO</span>
+                    <span class="album-info-value">도미니크 슈슈케비치 • DP.PORTFOLIO</span>
                 </div>
                 <div class="album-info-col">
-                    <span class="album-info-label">Galerija</span>
-                    <span class="album-info-value">36컷 &bull; <a href="/kr/" class="album-info-link">Visi albumai &rarr;</a></span>
+                    <span class="album-info-label">갤러리</span>
+                    <span class="album-info-value">36컷 • <a href="/kr/" class="album-info-link">전체 앨범 →</a></span>
                 </div>
             </div>
         </div>
@@ -287,7 +300,7 @@
         <div class="next-album-inner">
             <div>
                 <span class="next-album-kicker">다음 앨범</span>
-                <h2 class="next-album-title" data-copy="winter-cirkliskis-5">WINTER | ŠVENTA</h2>
+                <h2 class="next-album-title" data-copy="winter-cirkliskis-5">WINTER | 슈벤타</h2>
             </div>
             <span class="next-album-arrow" aria-hidden="true">&rarr;</span>
         </div>
@@ -299,17 +312,17 @@
                 <div class="footer-brand-col">
                     <a href="/kr/" class="footer-logo" aria-label="DP.PORTFOLIO">
                         <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" width="44" height="44" decoding="async" alt="DP.PORTFOLIO" class="logo-img"></span>
-                        <span class="logo-sub">Portfolio</span>
+                        <span class="logo-sub">포트폴리오</span>
                     </a>
-                    <p class="footer-tagline">인물·자동차·행사 사진 및 영상 촬영 · 리투아니아 카우나스 & 슈벤쵸넬랴이</p>
+                    <p class="footer-tagline">인물·자동차·행사 사진 및 영상 촬영 · 리투아니아 카우나스, 슈벤쵸넬랴이.</p>
                     <a href="mailto:info@dominikphotofficial.lt" class="footer-email">info@dominikphotofficial.lt</a>
                 </div>
                 <div class="footer-nav-col">
                     <span class="footer-col-label">내비게이션</span>
-                    <a href="/kr/">포트폴리오</a>
+                    <a href="/kr/">작업물</a>
                     <a href="/kr/tfp-booking/">TFP 신청</a>
                     <a href="/kr/services/">서비스</a>
-                    <a href="/kr/biography/">작가 소개</a>
+                    <a href="/kr/biography/">프로필</a>
                 </div>
                 <div class="footer-nav-col">
                     <span class="footer-col-label">정보</span>
@@ -348,7 +361,7 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
         </button>
         <div class="lightbox-image-wrapper">
-            <img id="lightbox-img" src="" alt="사진 미리보기">
+            <img id="lightbox-img" src="" alt="사진 크게 보기">
         </div>
         <button type="button" class="lightbox-next" aria-label="다음 사진">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>

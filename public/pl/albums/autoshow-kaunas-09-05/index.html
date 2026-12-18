@@ -15,29 +15,42 @@
       'ad_user_data': 'denied',
       'ad_personalization': 'denied',
       'analytics_storage': 'denied',
-      'functionality_storage': 'granted',
+      'functionality_storage': 'denied',
+      'personalization_storage': 'denied',
       'security_storage': 'granted',
       'wait_for_update': 500
     });
     (function(){
       try {
-        var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
-        var v = (localStorage.getItem('dp_cookie_consent') || (m && decodeURIComponent(m[1])) || '').toLowerCase();
-        if (v === 'all') {
+        var raw = localStorage.getItem('dp_cookie_consent');
+        if (!raw) {
+          var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
+          raw = m ? decodeURIComponent(m[1]) : '';
+        }
+        var c = null;
+        if (raw) {
+          var lower = raw.trim().toLowerCase();
+          if (lower === 'all') c = { analytics: true, marketing: true };
+          else if (lower === 'necessary') c = { analytics: false, marketing: false };
+          else if (raw.trim().charAt(0) === '{') c = JSON.parse(raw);
+        }
+        if (c && (c.analytics || c.marketing)) {
           gtag('consent', 'update', {
-            'ad_storage': 'granted',
-            'ad_user_data': 'granted',
-            'ad_personalization': 'granted',
-            'analytics_storage': 'granted'
+            'analytics_storage': c.analytics ? 'granted' : 'denied',
+            'functionality_storage': (c.analytics || c.marketing) ? 'granted' : 'denied',
+            'ad_storage': c.marketing ? 'granted' : 'denied',
+            'ad_user_data': c.marketing ? 'granted' : 'denied',
+            'ad_personalization': c.marketing ? 'granted' : 'denied',
+            'personalization_storage': c.marketing ? 'granted' : 'denied'
           });
-          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
         }
       } catch(e){}
     })();
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
     </script>
-    <title>AUTOSHOW KAUNAS 09.05 – Wydarzenie | DP.PORTFOLIO</title>
-    <meta name="description" content="Wystawa samochodów i reportaż motoryzacyjny z Autoshow Kaunas 09.05 (33 zdjęcia).">
-    <meta name="keywords" content="AUTOSHOW KAUNAS 09.05, automobilių paroda Kaunas, automobilių fotografija, JDM, stance, DP.PORTFOLIO">
+    <title>AUTOSHOW KAUNAS 09.05 – Galeria Wydarzenia | DP.PORTFOLIO</title>
+    <meta name="description" content="Zdjęcia z wystawy motoryzacyjnej AUTOSHOW KAUNAS 09.05 (5 września 2026). Zmodyfikowane auta, stance, JDM i atmosfera wydarzenia w Kownie. 109 kadrów.">
+    <meta name="keywords" content="AUTOSHOW KAUNAS 09.05, wystawa samochodowa Kowno, fotografia motoryzacyjna, JDM, stance, DP.PORTFOLIO">
     <meta name="author" content="Dominik Šuškevič, DP.PORTFOLIO">
     <meta name="robots" content="index, follow, max-image-preview:large, max-video-preview:-1">
     <link rel="canonical" href="https://dominikphotofficial.lt/pl/albums/autoshow-kaunas-09-05/">
@@ -50,11 +63,11 @@
 
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="DP.PORTFOLIO">
-    <meta property="og:title" content="AUTOSHOW KAUNAS 09.05 – Wydarzenie | DP.PORTFOLIO">
-    <meta property="og:description" content="Wystawa samochodów i reportaż motoryzacyjny z Autoshow Kaunas 09.05 (33 zdjęcia).">
+    <meta property="og:title" content="AUTOSHOW KAUNAS 09.05 – Galeria Wydarzenia | DP.PORTFOLIO">
+    <meta property="og:description" content="Zdjęcia z wystawy motoryzacyjnej AUTOSHOW KAUNAS 09.05 (5 września 2026). Zmodyfikowane auta, stance, JDM i atmosfera wydarzenia w Kownie. 109 kadrów.">
     <meta property="og:url" content="https://dominikphotofficial.lt/pl/albums/autoshow-kaunas-09-05/">
     <meta property="og:image" content="https://i.postimg.cc/YSRMtRps/autoshow-kaunas-107.jpg">
-    <meta property="og:image:alt" content="AUTOSHOW KAUNAS 09.05 automobilių parodos fotografija">
+    <meta property="og:image:alt" content="Fotografia z wystawy AUTOSHOW KAUNAS 09.05">
     <meta property="og:locale" content="pl_PL">
     <meta property="og:locale:alternate" content="lt_LT">
     <meta property="og:locale:alternate" content="en_US">
@@ -62,10 +75,10 @@
     <meta property="og:locale:alternate" content="ko_KR">
 
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="AUTOSHOW KAUNAS 09.05 – Wydarzenie | DP.PORTFOLIO">
-    <meta name="twitter:description" content="Wystawa samochodów i reportaż motoryzacyjny z Autoshow Kaunas 09.05 (33 zdjęcia).">
+    <meta name="twitter:title" content="AUTOSHOW KAUNAS 09.05 – Galeria Wydarzenia | DP.PORTFOLIO">
+    <meta name="twitter:description" content="Zdjęcia z wystawy motoryzacyjnej AUTOSHOW KAUNAS 09.05 (5 września 2026). Zmodyfikowane auta, stance, JDM i atmosfera wydarzenia w Kownie. 109 kadrów.">
     <meta name="twitter:image" content="https://i.postimg.cc/YSRMtRps/autoshow-kaunas-107.jpg">
-    <meta name="twitter:image:alt" content="AUTOSHOW KAUNAS 09.05 automobilių parodos fotografija">
+    <meta name="twitter:image:alt" content="Fotografia z wystawy AUTOSHOW KAUNAS 09.05">
 
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/style.css">
@@ -73,62 +86,62 @@
     <link rel="manifest" href="/site.webmanifest">
     <script type="application/ld+json">
     {
-      "@context": "https://schema.org",
-      "@graph": [
+    "@context": "https://schema.org",
+    "@graph": [
         {
-          "@type": "ImageGallery",
-          "@id": "https://dominikphotofficial.lt/pl/albums/autoshow-kaunas-09-05/#gallery",
-          "name": "AUTOSHOW KAUNAS 09.05 – Wydarzenie | DP.PORTFOLIO",
-          "headline": "AUTOSHOW KAUNAS 09.05 – Wydarzenie | DP.PORTFOLIO",
-          "description": "Wystawa samochodów i reportaż motoryzacyjny z Autoshow Kaunas 09.05 (33 zdjęcia).",
-          "url": "https://dominikphotofficial.lt/pl/albums/autoshow-kaunas-09-05/",
-          "inLanguage": "pl",
-          "image": {
-            "@type": "ImageObject",
-            "url": "https://i.postimg.cc/YSRMtRps/autoshow-kaunas-107.jpg"
-          },
-          "datePublished": "2026-09-05",
-          "numberOfItems": 109,
-          "contentLocation": {
-            "@type": "Place",
-            "name": "Kaunas, Lietuva"
-          },
-          "author": {
-            "@type": "Person",
-            "@id": "https://dominikphotofficial.lt/biography/#dominik",
-            "name": "Dominik Šuškevič",
-            "url": "https://dominikphotofficial.lt/biography/"
-          },
-          "publisher": {
-            "@type": "Organization",
-            "@id": "https://dominikphotofficial.lt/#organization",
-            "name": "DP.PORTFOLIO",
-            "logo": {
-              "@type": "ImageObject",
-              "url": "https://iili.io/fjNLbs4.png"
+            "@type": "ImageGallery",
+            "@id": "https://dominikphotofficial.lt/pl/albums/autoshow-kaunas-09-05/#gallery",
+            "name": "AUTOSHOW KAUNAS 09.05",
+            "headline": "AUTOSHOW KAUNAS 09.05 – Galeria Wydarzenia | DP.PORTFOLIO",
+            "description": "Zdjęcia z wystawy motoryzacyjnej AUTOSHOW KAUNAS 09.05 (5 września 2026). Zmodyfikowane auta, stance, JDM i atmosfera wydarzenia w Kownie. 109 kadrów.",
+            "url": "https://dominikphotofficial.lt/pl/albums/autoshow-kaunas-09-05/",
+            "inLanguage": "pl",
+            "image": {
+                "@type": "ImageObject",
+                "url": "https://i.postimg.cc/YSRMtRps/autoshow-kaunas-107.jpg"
+            },
+            "datePublished": "2026-09-05",
+            "numberOfItems": 109,
+            "contentLocation": {
+                "@type": "Place",
+                "name": "Kowno, Litwa"
+            },
+            "author": {
+                "@type": "Person",
+                "@id": "https://dominikphotofficial.lt/pl/biography/#dominik",
+                "name": "Dominik Šuškevič",
+                "url": "https://dominikphotofficial.lt/pl/biography/"
+            },
+            "publisher": {
+                "@type": "Organization",
+                "@id": "https://dominikphotofficial.lt/#organization",
+                "name": "DP.PORTFOLIO",
+                "logo": {
+                    "@type": "ImageObject",
+                    "url": "https://iili.io/fjNLbs4.png"
+                }
             }
-          }
         },
         {
-          "@type": "BreadcrumbList",
-          "@id": "https://dominikphotofficial.lt/albums/autoshow-kaunas-09-05/#breadcrumb",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "Strona główna",
-              "item": "https://dominikphotofficial.lt/pl/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "AUTOSHOW KAUNAS 09.05",
-              "item": "https://dominikphotofficial.lt/pl/albums/autoshow-kaunas-09-05/"
-            }
-          ]
+            "@type": "BreadcrumbList",
+            "@id": "https://dominikphotofficial.lt/pl/albums/autoshow-kaunas-09-05/#breadcrumb",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "name": "Strona główna",
+                    "item": "https://dominikphotofficial.lt/pl/"
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "name": "AUTOSHOW KAUNAS 09.05",
+                    "item": "https://dominikphotofficial.lt/pl/albums/autoshow-kaunas-09-05/"
+                }
+            ]
         }
-      ]
-    }
+    ]
+}
     </script>
 </head>
 <body class="has-hero series-urban">
@@ -158,18 +171,18 @@
                 </div>
                 <nav class="mobile-nav">
                     <a href="/pl/" class="nav-link active"><span class="nav-num">01</span><span class="nav-label-text">Prace</span></a>
-                    <a href="/pl/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">Rejestracja TFP</span></a>
+                    <a href="/pl/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">Zgłoszenie TFP</span></a>
                     <a href="/pl/services/" class="nav-link"><span class="nav-num">03</span><span class="nav-label-text">Usługi</span></a>
                     <a href="/pl/biography/" class="nav-link"><span class="nav-num">04</span><span class="nav-label-text">Biografia</span></a>
-                    <a href="/pl/about/" class="nav-link"><span class="nav-num">05</span><span class="nav-label-text">O projekcie</span></a>
+                    <a href="/pl/about/" class="nav-link"><span class="nav-num">05</span><span class="nav-label-text">O mnie</span></a>
                     <a href="/pl/contacts/" class="nav-link"><span class="nav-num">06</span><span class="nav-label-text">Kontakt</span></a>
                     <a href="/pl/faq/" class="nav-link nav-secondary"><span class="nav-label-text">FAQ</span></a>
                     <a href="/pl/privacy-policy/" class="nav-link nav-secondary"><span class="nav-label-text">Polityka prywatności</span></a>
-                    <a href="/pl/terms-of-service/" class="nav-link nav-secondary"><span class="nav-label-text">Warunki usług</span></a>
+                    <a href="/pl/terms-of-service/" class="nav-link nav-secondary"><span class="nav-label-text">Regulamin</span></a>
                 </nav>
             </div>
             <div class="nav-panel-footer">
-                <div class="nav-panel-langs" aria-label="Kalba">
+                <div class="nav-panel-langs" aria-label="Język">
                     <a href="/albums/autoshow-kaunas-09-05/">LT</a>
                     <a href="/en/albums/autoshow-kaunas-09-05/">EN</a>
                     <a href="/pl/albums/autoshow-kaunas-09-05/" class="active">PL</a>
@@ -189,7 +202,7 @@
         <div class="album-hero-scrim" aria-hidden="true"></div>
         <div class="album-hero-inner">
             <a href="/pl/" class="album-back-link">← Albumy</a>
-            <span class="album-hero-sub" data-copy="autoshow-kaunas-09-05-1">Automobiliai · 109 zdjęć · 2026</span>
+            <span class="album-hero-sub" data-copy="autoshow-kaunas-09-05-1">Motoryzacja · 109 kadrów · 2026</span>
             <h1 class="album-hero-title" data-copy="autoshow-kaunas-09-05-2">AUTOSHOW KAUNAS 09.05</h1>
         </div>
     </section>
@@ -197,19 +210,19 @@
     <section class="album-intro fade-in-up">
         <div class="album-intro-grid">
             <div class="album-intro-copy">
-<span class="album-kicker">🏁 AUTOMOTIVE EXHIBITION &amp; CULTURE</span>
+<span class="album-kicker">Wystawa samochodowa w Kownie</span>
         <h2 data-copy="autoshow-kaunas-09-05-3">AUTOSHOW KAUNAS 09.05</h2>
         <div class="divider"></div>
-        <p data-copy="autoshow-kaunas-09-05-4">Didžioji rudens automobilių paroda ir kultūros renginys Kaune. Išskirtiniai kėbulo projektai, stance, JDM, superautomobiliai, inžinerinė precizika ir autoriniai fotografo kadrai.</p>
+        <p data-copy="autoshow-kaunas-09-05-4">Jesienna wystawa i spotkanie kultury motoryzacyjnej w Kownie. W obiektywie uchwycone projekty stance, JDM, samochody sportowe oraz detale nadwozia.</p>
             </div>
             <div class="album-intro-meta">
                 <div class="album-intro-meta-row">
                     <span class="album-info-label">Zakres</span>
-                    <span class="album-info-value">109 kadrų</span>
+                    <span class="album-info-value">109 kadrów</span>
                 </div>
                 <div class="album-intro-meta-row">
-                    <span class="album-info-label">Lokalizacja</span>
-                    <span class="album-info-value">Kaunas · 2026.09.05</span>
+                    <span class="album-info-label">Miejsce</span>
+                    <span class="album-info-value">Kowno · 2026.09.05</span>
                 </div>
                 <div class="album-intro-meta-row">
                     <span class="album-info-label">Autor</span>
@@ -221,115 +234,115 @@
 
     <main>
         <div class="gallery-grid">
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/YSRMtRps/autoshow-kaunas-107.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 1"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/brNGzdfp/autoshow-kaunas-108.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 2"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/02ZQC7KQ/autoshow-kaunas-110.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 3"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/XJ67vqF2/autoshow-kaunas-112.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 4"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/76NDYVqT/autoshow-kaunas-113.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 5"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/JtVyVxx1/autoshow-kaunas-114.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 6"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/pdWyQpyd/autoshow-kaunas-115.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 7"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/63TJtNb7/autoshow-kaunas-117.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 8"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/BQRW3y2g/autoshow-kaunas-118.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 9"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/65MP6PR1/autoshow-kaunas-120.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 10"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/MTJKGHRn/autoshow-kaunas-121.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 11"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/cC9v6Z0z/autoshow-kaunas-122.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 12"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/DwgqLWn5/autoshow-kaunas-123.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 13"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/BbXqYFGb/autoshow-kaunas-124.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 14"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/2SPCHyHY/IMG-2854.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 15"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/W34FVhPM/IMG-2855.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 16"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/C1dHFFym/IMG-2856.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 17"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/05bcvCx4/IMG-2857.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 18"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/X7xJg9Bj/IMG-2858.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 19"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/v8c3yvMj/IMG-2859.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 20"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/YCJtX0db/IMG-2860.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 21"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/BvH4R3ys/IMG-2861.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 22"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/YCk6vNK4/IMG-2863.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 23"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/5tKLKZHg/IMG-2864.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 24"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/QVGRQK87/IMG-2865.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 25"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/SRC9sRgR/IMG-2866.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 26"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/mgTnTst3/IMG-2867.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 27"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/1tL6swry/IMG-2868.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 28"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/1zXNFJWw/IMG-2869.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 29"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/1XxW2xkx/IMG-2870.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 30"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/Znkf2kG9/IMG-2871.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 31"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/W1Wds0s8/IMG-2872.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 32"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/SQ2RG0QZ/IMG-2873.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 33"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/52qmg7qK/IMG-2874.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 34"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/tJw9LgXg/IMG-2876.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 35"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/tRWnF1zk/IMG-2877.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 36"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/V6ZGRrRr/IMG-2878.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 37"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/Znkf2kGv/IMG-2879.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 38"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/nLDhZBsJ/IMG-2880.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 39"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/c6yKyhhC/IMG-2881.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 40"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/0y8Sk8Dp/IMG-2882.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 41"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/t4H5hQ6f/IMG-2883.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 42"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/G3yGzgby/IMG-2884.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 43"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/25g3ZmbG/IMG-2885.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 44"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/wBHGTdMx/IMG-2886.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 45"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/KvjNf8kr/IMG-3144.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 46"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/Dy3sNQzj/IMG-3145.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 47"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/WbzjTgCh/IMG-3146.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 48"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/fLPCX4W4/IMG-3147.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 49"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/NfntMLvR/IMG-3148.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 50"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/mkGvMF28/IMG-3149.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 51"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/YqF4M5T5/IMG-3150.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 52"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/SNL8bXXB/IMG-3151.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 53"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/8Ccrvtyg/IMG-3152.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 54"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/RhVm3H0p/IMG-3153.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 55"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/MKBcqChJ/IMG-3154.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 56"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/5Ny1bLTN/IMG-3155.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 57"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/cJ0tDF9b/IMG-3156.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 58"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/SNYSccrR/IMG-3157.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 59"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/wjck2fc7/IMG-3158.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 60"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/xjhg1b1R/IMG-3159.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 61"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/pr901WGk/IMG-3161.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 62"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/j5Ttb9Yb/IMG-3162.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 63"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/fb9RZm3b/IMG-3163.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 64"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/d3XfqkZK/IMG-3164.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 65"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/FK3NwvqV/IMG-3165.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 66"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/ncnr73zT/IMG-3166.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 67"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/5NsBFdsb/IMG-3167.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 68"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/Pq514tqL/IMG-3168.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 69"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/Kj6Rtf3C/IMG-3169.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 70"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/nMbsb22f/IMG-3170.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 71"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/Jzd5SVXS/IMG-3171.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 72"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/RCHCHcG3/IMG-3172.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 73"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/LhKqKDDn/IMG-3173.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 74"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/LXhK2MQy/IMG-3174.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 75"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/sxdBty3P/IMG-3175.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 76"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/7YqvZ7Rx/IMG-3177.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 77"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/SN9d2Nn6/IMG-3178.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 78"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/pX3Nv7KJ/IMG-3179.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 79"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/6p18BBYm/IMG-3181.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 80"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/qqRfBHmx/IMG-3182.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 81"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/LXhX7wzw/IMG-3183.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 82"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/PJtDP2Z6/IMG-3184.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 83"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/2Sw4hqrP/IMG-3185.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 84"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/rskmfJ99/IMG-3187.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 85"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/kgh277Td/IMG-3189.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 86"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/cHcZ4m0k/IMG-3190.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 87"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/J760NrWL/IMG-3191.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 88"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/4yNGK93h/IMG-3192.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 89"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/43xp5J3y/IMG-3193.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 90"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/59CLpKf1/IMG-3194.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 91"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/ZnyGvxSF/IMG-3195.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 92"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/CL0B7FvN/IMG-3196.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 93"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/6pDBHqHw/IMG-3197.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 94"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/NfQhjTnc/IMG-3198.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 95"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/3NvXvnxd/IMG-3199.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 96"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/63S3NccQ/IMG-3200.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 97"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/WbsR1ryt/IMG-3201.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 98"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/J4XxD4yL/IMG-3202.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 99"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/Y9QVpqfG/IMG-3203.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 100"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/BnGj6h0P/IMG-3204.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 101"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/Gm9kF7fK/IMG-3205.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 102"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/J0ZXn0p6/IMG-3206.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 103"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/0jHTbXF8/IMG-3207.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 104"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/ZR93GV3p/IMG-3208.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 105"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/C5sKXqv4/IMG-3209.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 106"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/PrHHv0CH/IMG-3210.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 107"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/KY2B6Gz9/IMG-3211.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 108"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/Pr1bf3cs/IMG-3212.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 foto 109"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/YSRMtRps/autoshow-kaunas-107.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 1"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/brNGzdfp/autoshow-kaunas-108.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 2"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/02ZQC7KQ/autoshow-kaunas-110.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 3"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/XJ67vqF2/autoshow-kaunas-112.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 4"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/76NDYVqT/autoshow-kaunas-113.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 5"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/JtVyVxx1/autoshow-kaunas-114.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 6"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/pdWyQpyd/autoshow-kaunas-115.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 7"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/63TJtNb7/autoshow-kaunas-117.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 8"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/BQRW3y2g/autoshow-kaunas-118.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 9"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/65MP6PR1/autoshow-kaunas-120.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 10"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/MTJKGHRn/autoshow-kaunas-121.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 11"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/cC9v6Z0z/autoshow-kaunas-122.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 12"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/DwgqLWn5/autoshow-kaunas-123.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 13"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/BbXqYFGb/autoshow-kaunas-124.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 14"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/2SPCHyHY/IMG-2854.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 15"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/W34FVhPM/IMG-2855.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 16"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/C1dHFFym/IMG-2856.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 17"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/05bcvCx4/IMG-2857.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 18"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/X7xJg9Bj/IMG-2858.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 19"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/v8c3yvMj/IMG-2859.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 20"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/YCJtX0db/IMG-2860.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 21"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/BvH4R3ys/IMG-2861.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 22"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/YCk6vNK4/IMG-2863.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 23"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/5tKLKZHg/IMG-2864.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 24"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/QVGRQK87/IMG-2865.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 25"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/SRC9sRgR/IMG-2866.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 26"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/mgTnTst3/IMG-2867.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 27"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/1tL6swry/IMG-2868.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 28"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/1zXNFJWw/IMG-2869.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 29"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/1XxW2xkx/IMG-2870.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 30"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/Znkf2kG9/IMG-2871.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 31"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/W1Wds0s8/IMG-2872.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 32"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/SQ2RG0QZ/IMG-2873.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 33"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/52qmg7qK/IMG-2874.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 34"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/tJw9LgXg/IMG-2876.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 35"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/tRWnF1zk/IMG-2877.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 36"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/V6ZGRrRr/IMG-2878.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 37"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/Znkf2kGv/IMG-2879.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 38"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/nLDhZBsJ/IMG-2880.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 39"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/c6yKyhhC/IMG-2881.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 40"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/0y8Sk8Dp/IMG-2882.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 41"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/t4H5hQ6f/IMG-2883.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 42"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/G3yGzgby/IMG-2884.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 43"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/25g3ZmbG/IMG-2885.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 44"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/wBHGTdMx/IMG-2886.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 45"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/KvjNf8kr/IMG-3144.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 46"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/Dy3sNQzj/IMG-3145.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 47"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/WbzjTgCh/IMG-3146.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 48"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/fLPCX4W4/IMG-3147.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 49"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/NfntMLvR/IMG-3148.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 50"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/mkGvMF28/IMG-3149.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 51"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/YqF4M5T5/IMG-3150.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 52"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/SNL8bXXB/IMG-3151.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 53"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/8Ccrvtyg/IMG-3152.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 54"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/RhVm3H0p/IMG-3153.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 55"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/MKBcqChJ/IMG-3154.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 56"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/5Ny1bLTN/IMG-3155.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 57"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/cJ0tDF9b/IMG-3156.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 58"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/SNYSccrR/IMG-3157.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 59"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/wjck2fc7/IMG-3158.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 60"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/xjhg1b1R/IMG-3159.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 61"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/pr901WGk/IMG-3161.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 62"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/j5Ttb9Yb/IMG-3162.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 63"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/fb9RZm3b/IMG-3163.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 64"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/d3XfqkZK/IMG-3164.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 65"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/FK3NwvqV/IMG-3165.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 66"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/ncnr73zT/IMG-3166.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 67"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/5NsBFdsb/IMG-3167.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 68"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/Pq514tqL/IMG-3168.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 69"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/Kj6Rtf3C/IMG-3169.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 70"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/nMbsb22f/IMG-3170.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 71"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/Jzd5SVXS/IMG-3171.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 72"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/RCHCHcG3/IMG-3172.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 73"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/LhKqKDDn/IMG-3173.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 74"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/LXhK2MQy/IMG-3174.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 75"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/sxdBty3P/IMG-3175.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 76"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/7YqvZ7Rx/IMG-3177.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 77"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/SN9d2Nn6/IMG-3178.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 78"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/pX3Nv7KJ/IMG-3179.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 79"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/6p18BBYm/IMG-3181.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 80"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/qqRfBHmx/IMG-3182.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 81"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/LXhX7wzw/IMG-3183.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 82"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/PJtDP2Z6/IMG-3184.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 83"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/2Sw4hqrP/IMG-3185.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 84"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/rskmfJ99/IMG-3187.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 85"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/kgh277Td/IMG-3189.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 86"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/cHcZ4m0k/IMG-3190.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 87"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/J760NrWL/IMG-3191.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 88"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/4yNGK93h/IMG-3192.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 89"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/43xp5J3y/IMG-3193.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 90"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/59CLpKf1/IMG-3194.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 91"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/ZnyGvxSF/IMG-3195.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 92"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/CL0B7FvN/IMG-3196.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 93"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/6pDBHqHw/IMG-3197.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 94"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/NfQhjTnc/IMG-3198.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 95"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/3NvXvnxd/IMG-3199.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 96"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/63S3NccQ/IMG-3200.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 97"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/WbsR1ryt/IMG-3201.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 98"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/J4XxD4yL/IMG-3202.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 99"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/Y9QVpqfG/IMG-3203.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 100"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/BnGj6h0P/IMG-3204.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 101"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/Gm9kF7fK/IMG-3205.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 102"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/J0ZXn0p6/IMG-3206.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 103"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/0jHTbXF8/IMG-3207.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 104"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/ZR93GV3p/IMG-3208.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 105"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/C5sKXqv4/IMG-3209.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 106"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/PrHHv0CH/IMG-3210.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 107"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/KY2B6Gz9/IMG-3211.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 108"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/Pr1bf3cs/IMG-3212.jpg" loading="lazy" alt="Autoshow Kaunas 09.05 zdjęcie 109"></div>
         </div>
     <section class="portfolio-additions container" hidden><h2>Portrety</h2><div class="portrait-grid"></div></section>
 </main>
@@ -338,16 +351,16 @@
         <div class="album-info-band">
             <div class="album-info-grid">
                 <div class="album-info-col">
-                    <span class="album-info-label">Renginys &amp; Vieta</span>
-                    <span class="album-info-value">2026.09.05 &bull; 📍 Kaunas &bull; 🏆 Autoshow Kaunas</span>
+                    <span class="album-info-label">Wydarzenie i Miejsce</span>
+                    <span class="album-info-value">2026.09.05 • Kowno • Autoshow Kaunas</span>
                 </div>
                 <div class="album-info-col">
-                    <span class="album-info-label">Tematika &amp; Apimtis</span>
-                    <span class="album-info-value">🏎️ Stance, JDM &amp; Supercars &bull; 📸 109 Autoriniai Kadrai</span>
+                    <span class="album-info-label">Tematyka i Zakres</span>
+                    <span class="album-info-value">Stance, JDM i samochody sportowe • 109 kadrów</span>
                 </div>
                 <div class="album-info-col">
-                    <span class="album-info-label">Autorius &amp; Galerija</span>
-                    <span class="album-info-value">Dominik Šuškevič &bull; <a href="/pl/" class="album-info-link">Visi albumai &rarr;</a></span>
+                    <span class="album-info-label">Autor i Galeria</span>
+                    <span class="album-info-value">Dominik Šuškevič • <a href="/pl/" class="album-info-link">Wszystkie albumy →</a></span>
                 </div>
             </div>
         </div>
@@ -371,23 +384,23 @@
                         <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" width="44" height="44" decoding="async" alt="DP.PORTFOLIO" class="logo-img"></span>
                         <span class="logo-sub">Portfolio</span>
                     </a>
-                    <p class="footer-tagline">Fotografia portretowa, motoryzacyjna i eventowa oraz wideo · Kowno, Švenčionėliai, Litwa.</p>
+                    <p class="footer-tagline">Fotografia portretowa, motoryzacyjna i eventowa oraz wideo · Kowno, Święcianki, Litwa.</p>
                     <a href="mailto:info@dominikphotofficial.lt" class="footer-email">info@dominikphotofficial.lt</a>
                 </div>
                 <div class="footer-nav-col">
                     <span class="footer-col-label">Nawigacja</span>
                     <a href="/pl/">Prace</a>
-                    <a href="/pl/tfp-booking/">Rejestracja TFP</a>
+                    <a href="/pl/tfp-booking/">Zgłoszenie TFP</a>
                     <a href="/pl/services/">Usługi</a>
                     <a href="/pl/biography/">Biografia</a>
                 </div>
                 <div class="footer-nav-col">
                     <span class="footer-col-label">Informacje</span>
-                    <a href="/pl/about/">O projekcie</a>
+                    <a href="/pl/about/">O mnie</a>
                     <a href="/pl/contacts/">Kontakt</a>
                     <a href="/pl/faq/">FAQ</a>
                     <a href="/pl/privacy-policy/">Polityka prywatności</a>
-                    <a href="/pl/terms-of-service/">Warunki usług</a>
+                    <a href="/pl/terms-of-service/">Regulamin</a>
                 </div>
             </div>
             <div class="footer-min-bottom">

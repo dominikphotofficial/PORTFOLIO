@@ -15,29 +15,42 @@
       'ad_user_data': 'denied',
       'ad_personalization': 'denied',
       'analytics_storage': 'denied',
-      'functionality_storage': 'granted',
+      'functionality_storage': 'denied',
+      'personalization_storage': 'denied',
       'security_storage': 'granted',
       'wait_for_update': 500
     });
     (function(){
       try {
-        var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
-        var v = (localStorage.getItem('dp_cookie_consent') || (m && decodeURIComponent(m[1])) || '').toLowerCase();
-        if (v === 'all') {
+        var raw = localStorage.getItem('dp_cookie_consent');
+        if (!raw) {
+          var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
+          raw = m ? decodeURIComponent(m[1]) : '';
+        }
+        var c = null;
+        if (raw) {
+          var lower = raw.trim().toLowerCase();
+          if (lower === 'all') c = { analytics: true, marketing: true };
+          else if (lower === 'necessary') c = { analytics: false, marketing: false };
+          else if (raw.trim().charAt(0) === '{') c = JSON.parse(raw);
+        }
+        if (c && (c.analytics || c.marketing)) {
           gtag('consent', 'update', {
-            'ad_storage': 'granted',
-            'ad_user_data': 'granted',
-            'ad_personalization': 'granted',
-            'analytics_storage': 'granted'
+            'analytics_storage': c.analytics ? 'granted' : 'denied',
+            'functionality_storage': (c.analytics || c.marketing) ? 'granted' : 'denied',
+            'ad_storage': c.marketing ? 'granted' : 'denied',
+            'ad_user_data': c.marketing ? 'granted' : 'denied',
+            'ad_personalization': c.marketing ? 'granted' : 'denied',
+            'personalization_storage': c.marketing ? 'granted' : 'denied'
           });
-          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
         }
       } catch(e){}
     })();
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
     </script>
-    <title>CAR MEET | KAUNAS MEGA – 자동차 갤러리 | DP.PORTFOLIO</title>
-    <meta name="description" content="카우나스 메가 자동차 모임 저녁 야외 촬영 시리즈 (22컷).">
-    <meta name="keywords" content="CAR MEET KAUNAS MEGA, automobilių susitikimas Kaunas, naktinė fotografija, automobiliai, DP.PORTFOLIO">
+    <title>CAR MEET | KAUNAS MEGA – 행사 갤러리 | DP.PORTFOLIO</title>
+    <meta name="description" content="카우나스 자동차 문화 모임 CAR MEET | KAUNAS MEGA: 야간 조명, 튜닝카와 현장의 분위기. 37컷.">
+    <meta name="keywords" content="CAR MEET KAUNAS MEGA, 카우나스 카밋, 야간 사진, 자동차, DP.PORTFOLIO">
     <meta name="author" content="Dominik Šuškevič, DP.PORTFOLIO">
     <meta name="robots" content="index, follow, max-image-preview:large, max-video-preview:-1">
     <link rel="canonical" href="https://dominikphotofficial.lt/kr/albums/car-meet-2026-05-26/">
@@ -50,11 +63,11 @@
 
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="DP.PORTFOLIO">
-    <meta property="og:title" content="CAR MEET | KAUNAS MEGA – 자동차 갤러리 | DP.PORTFOLIO">
-    <meta property="og:description" content="카우나스 메가 자동차 모임 저녁 야외 촬영 시리즈 (22컷).">
+    <meta property="og:title" content="CAR MEET | KAUNAS MEGA – 행사 갤러리 | DP.PORTFOLIO">
+    <meta property="og:description" content="카우나스 자동차 문화 모임 CAR MEET | KAUNAS MEGA: 야간 조명, 튜닝카와 현장의 분위기. 37컷.">
     <meta property="og:url" content="https://dominikphotofficial.lt/kr/albums/car-meet-2026-05-26/">
     <meta property="og:image" content="https://i.postimg.cc/90JLjs3J/IMG-7652.jpg">
-    <meta property="og:image:alt" content="CAR MEET | KAUNAS MEGA automobilių renginio fotografija">
+    <meta property="og:image:alt" content="CAR MEET | KAUNAS MEGA 자동차 행사 스케치">
     <meta property="og:locale" content="ko_KR">
     <meta property="og:locale:alternate" content="lt_LT">
     <meta property="og:locale:alternate" content="en_US">
@@ -62,10 +75,10 @@
     <meta property="og:locale:alternate" content="ru_RU">
 
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="CAR MEET | KAUNAS MEGA – 자동차 갤러리 | DP.PORTFOLIO">
-    <meta name="twitter:description" content="카우나스 메가 자동차 모임 저녁 야외 촬영 시리즈 (22컷).">
+    <meta name="twitter:title" content="CAR MEET | KAUNAS MEGA – 행사 갤러리 | DP.PORTFOLIO">
+    <meta name="twitter:description" content="카우나스 자동차 문화 모임 CAR MEET | KAUNAS MEGA: 야간 조명, 튜닝카와 현장의 분위기. 37컷.">
     <meta name="twitter:image" content="https://i.postimg.cc/90JLjs3J/IMG-7652.jpg">
-    <meta name="twitter:image:alt" content="CAR MEET | KAUNAS MEGA automobilių renginio fotografija">
+    <meta name="twitter:image:alt" content="CAR MEET | KAUNAS MEGA 자동차 행사 스케치">
 
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/style.css">
@@ -73,62 +86,62 @@
     <link rel="manifest" href="/site.webmanifest">
     <script type="application/ld+json">
     {
-      "@context": "https://schema.org",
-      "@graph": [
+    "@context": "https://schema.org",
+    "@graph": [
         {
-          "@type": "ImageGallery",
-          "@id": "https://dominikphotofficial.lt/kr/albums/car-meet-2026-05-26/#gallery",
-          "name": "CAR MEET | KAUNAS MEGA – 자동차 갤러리 | DP.PORTFOLIO",
-          "headline": "CAR MEET | KAUNAS MEGA – 자동차 갤러리 | DP.PORTFOLIO",
-          "description": "카우나스 메가 자동차 모임 저녁 야외 촬영 시리즈 (22컷).",
-          "url": "https://dominikphotofficial.lt/kr/albums/car-meet-2026-05-26/",
-          "inLanguage": "ko",
-          "image": {
-            "@type": "ImageObject",
-            "url": "https://i.postimg.cc/90JLjs3J/IMG-7652.jpg"
-          },
-          "datePublished": "2026-05-26",
-          "numberOfItems": 37,
-          "contentLocation": {
-            "@type": "Place",
-            "name": "Kaunas, Lietuva"
-          },
-          "author": {
-            "@type": "Person",
-            "@id": "https://dominikphotofficial.lt/biography/#dominik",
-            "name": "Dominik Šuškevič",
-            "url": "https://dominikphotofficial.lt/biography/"
-          },
-          "publisher": {
-            "@type": "Organization",
-            "@id": "https://dominikphotofficial.lt/#organization",
-            "name": "DP.PORTFOLIO",
-            "logo": {
-              "@type": "ImageObject",
-              "url": "https://iili.io/fjNLbs4.png"
+            "@type": "ImageGallery",
+            "@id": "https://dominikphotofficial.lt/kr/albums/car-meet-2026-05-26/#gallery",
+            "name": "CAR MEET | KAUNAS MEGA",
+            "headline": "CAR MEET | KAUNAS MEGA – 행사 갤러리 | DP.PORTFOLIO",
+            "description": "카우나스 자동차 문화 모임 CAR MEET | KAUNAS MEGA: 야간 조명, 튜닝카와 현장의 분위기. 37컷.",
+            "url": "https://dominikphotofficial.lt/kr/albums/car-meet-2026-05-26/",
+            "inLanguage": "ko",
+            "image": {
+                "@type": "ImageObject",
+                "url": "https://i.postimg.cc/90JLjs3J/IMG-7652.jpg"
+            },
+            "datePublished": "2026-05-26",
+            "numberOfItems": 37,
+            "contentLocation": {
+                "@type": "Place",
+                "name": "리투아니아 카우나스"
+            },
+            "author": {
+                "@type": "Person",
+                "@id": "https://dominikphotofficial.lt/kr/biography/#dominik",
+                "name": "도미니크 슈슈케비치",
+                "url": "https://dominikphotofficial.lt/kr/biography/"
+            },
+            "publisher": {
+                "@type": "Organization",
+                "@id": "https://dominikphotofficial.lt/#organization",
+                "name": "DP.PORTFOLIO",
+                "logo": {
+                    "@type": "ImageObject",
+                    "url": "https://iili.io/fjNLbs4.png"
+                }
             }
-          }
         },
         {
-          "@type": "BreadcrumbList",
-          "@id": "https://dominikphotofficial.lt/albums/car-meet-2026-05-26/#breadcrumb",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "홈",
-              "item": "https://dominikphotofficial.lt/kr/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "CAR MEET | KAUNAS MEGA",
-              "item": "https://dominikphotofficial.lt/kr/albums/car-meet-2026-05-26/"
-            }
-          ]
+            "@type": "BreadcrumbList",
+            "@id": "https://dominikphotofficial.lt/kr/albums/car-meet-2026-05-26/#breadcrumb",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "name": "홈",
+                    "item": "https://dominikphotofficial.lt/kr/"
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "name": "CAR MEET | KAUNAS MEGA",
+                    "item": "https://dominikphotofficial.lt/kr/albums/car-meet-2026-05-26/"
+                }
+            ]
         }
-      ]
-    }
+    ]
+}
     </script>
 </head>
 <body class="has-hero series-urban">
@@ -139,7 +152,7 @@
         <div class="header-container">
             <a href="/kr/" class="logo" aria-label="DP.PORTFOLIO">
                 <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" width="44" height="44" decoding="async" alt="DP.PORTFOLIO" class="logo-img"></span>
-                <span class="logo-sub">Portfolio</span>
+                <span class="logo-sub">포트폴리오</span>
             </a>
             <button type="button" class="burger" id="burger-menu" aria-label="메뉴 열기" aria-expanded="false" aria-controls="nav-overlay">
                 <span></span>
@@ -157,10 +170,10 @@
                     <button type="button" class="nav-close" id="nav-close" aria-label="메뉴 닫기">&times;</button>
                 </div>
                 <nav class="mobile-nav">
-                    <a href="/kr/" class="nav-link active"><span class="nav-num">01</span><span class="nav-label-text">포트폴리오</span></a>
+                    <a href="/kr/" class="nav-link active"><span class="nav-num">01</span><span class="nav-label-text">작업물</span></a>
                     <a href="/kr/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">TFP 신청</span></a>
                     <a href="/kr/services/" class="nav-link"><span class="nav-num">03</span><span class="nav-label-text">서비스</span></a>
-                    <a href="/kr/biography/" class="nav-link"><span class="nav-num">04</span><span class="nav-label-text">작가 소개</span></a>
+                    <a href="/kr/biography/" class="nav-link"><span class="nav-num">04</span><span class="nav-label-text">프로필</span></a>
                     <a href="/kr/about/" class="nav-link"><span class="nav-num">05</span><span class="nav-label-text">소개</span></a>
                     <a href="/kr/contacts/" class="nav-link"><span class="nav-num">06</span><span class="nav-label-text">문의</span></a>
                     <a href="/kr/faq/" class="nav-link nav-secondary"><span class="nav-label-text">자주 묻는 질문</span></a>
@@ -169,7 +182,7 @@
                 </nav>
             </div>
             <div class="nav-panel-footer">
-                <div class="nav-panel-langs" aria-label="Kalba">
+                <div class="nav-panel-langs" aria-label="언어">
                     <a href="/albums/car-meet-2026-05-26/">LT</a>
                     <a href="/en/albums/car-meet-2026-05-26/">EN</a>
                     <a href="/pl/albums/car-meet-2026-05-26/">PL</a>
@@ -189,7 +202,7 @@
         <div class="album-hero-scrim" aria-hidden="true"></div>
         <div class="album-hero-inner">
             <a href="/kr/" class="album-back-link">← 앨범 목록</a>
-            <span class="album-hero-sub" data-copy="car-meet-2026-05-26-1">Automobiliai · 37컷 · 2026</span>
+            <span class="album-hero-sub" data-copy="car-meet-2026-05-26-1">자동차 · 37컷 · 2026</span>
             <h1 class="album-hero-title" data-copy="car-meet-2026-05-26-2">CAR MEET | KAUNAS MEGA</h1>
         </div>
     </section>
@@ -197,23 +210,23 @@
     <section class="album-intro fade-in-up">
         <div class="album-intro-grid">
             <div class="album-intro-copy">
-<span class="album-kicker">🏁 AUTOMOTIVE CULTURE &amp; NIGHT KAUNAS</span>
+<span class="album-kicker">카우나스 저녁 자동차 문화</span>
         <h2 data-copy="car-meet-2026-05-26-3">CAR MEET | KAUNAS MEGA</h2>
         <div class="divider"></div>
-        <p data-copy="car-meet-2026-05-26-4">Didžiausias pavasario automobilių kultūros susitikimas Kaune, prie prekybos centro MEGA. Naktinio miesto šviesos, modifikuotų automobilių kėbulo linijos, išmetimo garsai ir bendruomenės aistra technikai.</p>
+        <p data-copy="car-meet-2026-05-26-4">카우나스 MEGA 쇼핑몰 주차장에서 열린 봄철 카밋 현장. 저녁 불빛 아래 모인 튜닝카들과 오너들의 생생한 분위기를 담았습니다.</p>
             </div>
             <div class="album-intro-meta">
                 <div class="album-intro-meta-row">
                     <span class="album-info-label">구성</span>
-                    <span class="album-info-value">37 kadrų</span>
+                    <span class="album-info-value">37컷</span>
                 </div>
                 <div class="album-intro-meta-row">
                     <span class="album-info-label">장소</span>
-                    <span class="album-info-value">Kaunas MEGA · 2026.05.26</span>
+                    <span class="album-info-value">카우나스 MEGA · 2026.05.26</span>
                 </div>
                 <div class="album-intro-meta-row">
                     <span class="album-info-label">작가</span>
-                    <span class="album-info-value">Dominik Šuškevič</span>
+                    <span class="album-info-value">도미니크 슈슈케비치</span>
                 </div>
             </div>
         </div>
@@ -221,43 +234,43 @@
 
     <main>
         <div class="gallery-grid">
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/90JLjs3J/IMG-7652.jpg" loading="lazy" alt="Car Meet Kaunas 1"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/GtqX160j/IMG-7659.jpg" loading="lazy" alt="Car Meet Kaunas 2"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/sxVTqsLg/IMG-7660.jpg" loading="lazy" alt="Car Meet Kaunas 3"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/Y0bdwTcF/IMG-7662.jpg" loading="lazy" alt="Car Meet Kaunas 4"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/QNb45KBs/IMG-7663.jpg" loading="lazy" alt="Car Meet Kaunas 5"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/qqk1S4Fp/IMG-7666.jpg" loading="lazy" alt="Car Meet Kaunas 6"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/nr03tN8T/IMG-7667.jpg" loading="lazy" alt="Car Meet Kaunas 7"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/nVkR79sc/IMG-7671.jpg" loading="lazy" alt="Car Meet Kaunas 8"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/8c1Z9NY7/IMG-7674.jpg" loading="lazy" alt="Car Meet Kaunas 9"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/pr2s4RSR/IMG-7678.jpg" loading="lazy" alt="Car Meet Kaunas 10"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/QCXfwhzr/IMG-7679.jpg" loading="lazy" alt="Car Meet Kaunas 11"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/hvp2qNFj/IMG-7680.jpg" loading="lazy" alt="Car Meet Kaunas 12"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/L8qNryxh/IMG-7857.jpg" loading="lazy" alt="Car Meet Kaunas 13"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/qvtj9m14/IMG-8236.jpg" loading="lazy" alt="Car Meet Kaunas 14"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/NG4JT2yQ/IMG-8249.jpg" loading="lazy" alt="Car Meet Kaunas 15"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/RVpgprQP/IMG-8255.jpg" loading="lazy" alt="Car Meet Kaunas 16"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/zG905nQ4/IMG-8256.jpg" loading="lazy" alt="Car Meet Kaunas 17"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/mgc80dmQ/IMG-8264.jpg" loading="lazy" alt="Car Meet Kaunas 18"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/jqXgNnWN/IMG-8274.jpg" loading="lazy" alt="Car Meet Kaunas 19"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/CLrcrysK/IMG-8275.jpg" loading="lazy" alt="Car Meet Kaunas 20"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/GhmMj3YF/IMG-8292.jpg" loading="lazy" alt="Car Meet Kaunas 21"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/sgBwtnTB/IMG-8297.jpg" loading="lazy" alt="Car Meet Kaunas 22"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/J4YpYw5z/IMG-8313.jpg" loading="lazy" alt="Car Meet Kaunas 23"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/QxYfYLJZ/IMG-8319.jpg" loading="lazy" alt="Car Meet Kaunas 24"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/Pr56MfZS/IMG-8324.jpg" loading="lazy" alt="Car Meet Kaunas 25"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/SN1g107B/IMG-8325.jpg" loading="lazy" alt="Car Meet Kaunas 26"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/rwvQcSHB/IMG-8327.jpg" loading="lazy" alt="Car Meet Kaunas 27"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/13gJLWvm/IMG-8336.jpg" loading="lazy" alt="Car Meet Kaunas 28"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/3xPn7gqL/IMG-8341.jpg" loading="lazy" alt="Car Meet Kaunas 29"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/BQnhCZDb/IMG-8345.jpg" loading="lazy" alt="Car Meet Kaunas 30"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/QdR0spz7/IMG-8362.jpg" loading="lazy" alt="Car Meet Kaunas 31"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/sDgnJfS4/IMG-8363.jpg" loading="lazy" alt="Car Meet Kaunas 32"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/kgVfkjTW/IMG-8368.jpg" loading="lazy" alt="Car Meet Kaunas 33"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/L8rNRzWb/IMG-8373.jpg" loading="lazy" alt="Car Meet Kaunas 34"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/QNb45KBt/IMG-8377.jpg" loading="lazy" alt="Car Meet Kaunas 35"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/SxwDqWP7/IMG-8394.jpg" loading="lazy" alt="Car Meet Kaunas 36"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/bNw6RYb6/IMG-8396.jpg" loading="lazy" alt="Car Meet Kaunas 37"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/90JLjs3J/IMG-7652.jpg" loading="lazy" alt="Car Meet Kaunas 사진 1"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/GtqX160j/IMG-7659.jpg" loading="lazy" alt="Car Meet Kaunas 사진 2"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/sxVTqsLg/IMG-7660.jpg" loading="lazy" alt="Car Meet Kaunas 사진 3"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/Y0bdwTcF/IMG-7662.jpg" loading="lazy" alt="Car Meet Kaunas 사진 4"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/QNb45KBs/IMG-7663.jpg" loading="lazy" alt="Car Meet Kaunas 사진 5"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/qqk1S4Fp/IMG-7666.jpg" loading="lazy" alt="Car Meet Kaunas 사진 6"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/nr03tN8T/IMG-7667.jpg" loading="lazy" alt="Car Meet Kaunas 사진 7"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/nVkR79sc/IMG-7671.jpg" loading="lazy" alt="Car Meet Kaunas 사진 8"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/8c1Z9NY7/IMG-7674.jpg" loading="lazy" alt="Car Meet Kaunas 사진 9"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/pr2s4RSR/IMG-7678.jpg" loading="lazy" alt="Car Meet Kaunas 사진 10"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/QCXfwhzr/IMG-7679.jpg" loading="lazy" alt="Car Meet Kaunas 사진 11"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/hvp2qNFj/IMG-7680.jpg" loading="lazy" alt="Car Meet Kaunas 사진 12"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/L8qNryxh/IMG-7857.jpg" loading="lazy" alt="Car Meet Kaunas 사진 13"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/qvtj9m14/IMG-8236.jpg" loading="lazy" alt="Car Meet Kaunas 사진 14"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/NG4JT2yQ/IMG-8249.jpg" loading="lazy" alt="Car Meet Kaunas 사진 15"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/RVpgprQP/IMG-8255.jpg" loading="lazy" alt="Car Meet Kaunas 사진 16"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/zG905nQ4/IMG-8256.jpg" loading="lazy" alt="Car Meet Kaunas 사진 17"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/mgc80dmQ/IMG-8264.jpg" loading="lazy" alt="Car Meet Kaunas 사진 18"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/jqXgNnWN/IMG-8274.jpg" loading="lazy" alt="Car Meet Kaunas 사진 19"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/CLrcrysK/IMG-8275.jpg" loading="lazy" alt="Car Meet Kaunas 사진 20"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/GhmMj3YF/IMG-8292.jpg" loading="lazy" alt="Car Meet Kaunas 사진 21"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/sgBwtnTB/IMG-8297.jpg" loading="lazy" alt="Car Meet Kaunas 사진 22"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/J4YpYw5z/IMG-8313.jpg" loading="lazy" alt="Car Meet Kaunas 사진 23"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/QxYfYLJZ/IMG-8319.jpg" loading="lazy" alt="Car Meet Kaunas 사진 24"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/Pr56MfZS/IMG-8324.jpg" loading="lazy" alt="Car Meet Kaunas 사진 25"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/SN1g107B/IMG-8325.jpg" loading="lazy" alt="Car Meet Kaunas 사진 26"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/rwvQcSHB/IMG-8327.jpg" loading="lazy" alt="Car Meet Kaunas 사진 27"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/13gJLWvm/IMG-8336.jpg" loading="lazy" alt="Car Meet Kaunas 사진 28"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/3xPn7gqL/IMG-8341.jpg" loading="lazy" alt="Car Meet Kaunas 사진 29"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/BQnhCZDb/IMG-8345.jpg" loading="lazy" alt="Car Meet Kaunas 사진 30"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/QdR0spz7/IMG-8362.jpg" loading="lazy" alt="Car Meet Kaunas 사진 31"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/sDgnJfS4/IMG-8363.jpg" loading="lazy" alt="Car Meet Kaunas 사진 32"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/kgVfkjTW/IMG-8368.jpg" loading="lazy" alt="Car Meet Kaunas 사진 33"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/L8rNRzWb/IMG-8373.jpg" loading="lazy" alt="Car Meet Kaunas 사진 34"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/QNb45KBt/IMG-8377.jpg" loading="lazy" alt="Car Meet Kaunas 사진 35"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/SxwDqWP7/IMG-8394.jpg" loading="lazy" alt="Car Meet Kaunas 사진 36"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/bNw6RYb6/IMG-8396.jpg" loading="lazy" alt="Car Meet Kaunas 사진 37"></div>
         </div>
     <section class="portfolio-additions container" hidden><h2>인물 사진</h2><div class="portrait-grid"></div></section>
 </main>
@@ -266,16 +279,16 @@
         <div class="album-info-band">
             <div class="album-info-grid">
                 <div class="album-info-col">
-                    <span class="album-info-label">Data &amp; Vieta</span>
-                    <span class="album-info-value">2026.05.26 — 2026.05.30 &bull; 📍 Kaunas MEGA aikštelė</span>
+                    <span class="album-info-label">일시 및 장소</span>
+                    <span class="album-info-value">2026.05.26 — 2026.05.30 • 카우나스 MEGA 주차장</span>
                 </div>
                 <div class="album-info-col">
-                    <span class="album-info-label">Tematika</span>
-                    <span class="album-info-value">🏎️ Stance, JDM &amp; Euro &bull; 🌙 Naktinė fotosesija</span>
+                    <span class="album-info-label">테마</span>
+                    <span class="album-info-value">Stance, JDM & Euro • 이브닝 촬영</span>
                 </div>
                 <div class="album-info-col">
-                    <span class="album-info-label">Miestas &amp; Galerija</span>
-                    <span class="album-info-value">Kaunas, Lietuva &bull; <a href="/kr/" class="album-info-link">Visi albumai &rarr;</a></span>
+                    <span class="album-info-label">도시 및 갤러리</span>
+                    <span class="album-info-value">리투아니아 카우나스 • <a href="/kr/" class="album-info-link">전체 앨범 →</a></span>
                 </div>
             </div>
         </div>
@@ -297,17 +310,17 @@
                 <div class="footer-brand-col">
                     <a href="/kr/" class="footer-logo" aria-label="DP.PORTFOLIO">
                         <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" width="44" height="44" decoding="async" alt="DP.PORTFOLIO" class="logo-img"></span>
-                        <span class="logo-sub">Portfolio</span>
+                        <span class="logo-sub">포트폴리오</span>
                     </a>
-                    <p class="footer-tagline">인물·자동차·행사 사진 및 영상 촬영 · 리투아니아 카우나스 & 슈벤쵸넬랴이</p>
+                    <p class="footer-tagline">인물·자동차·행사 사진 및 영상 촬영 · 리투아니아 카우나스, 슈벤쵸넬랴이.</p>
                     <a href="mailto:info@dominikphotofficial.lt" class="footer-email">info@dominikphotofficial.lt</a>
                 </div>
                 <div class="footer-nav-col">
                     <span class="footer-col-label">내비게이션</span>
-                    <a href="/kr/">포트폴리오</a>
+                    <a href="/kr/">작업물</a>
                     <a href="/kr/tfp-booking/">TFP 신청</a>
                     <a href="/kr/services/">서비스</a>
-                    <a href="/kr/biography/">작가 소개</a>
+                    <a href="/kr/biography/">프로필</a>
                 </div>
                 <div class="footer-nav-col">
                     <span class="footer-col-label">정보</span>
@@ -346,7 +359,7 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
         </button>
         <div class="lightbox-image-wrapper">
-            <img id="lightbox-img" src="" alt="사진 미리보기">
+            <img id="lightbox-img" src="" alt="사진 크게 보기">
         </div>
         <button type="button" class="lightbox-next" aria-label="다음 사진">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>

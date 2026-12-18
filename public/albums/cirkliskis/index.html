@@ -15,25 +15,38 @@
       'ad_user_data': 'denied',
       'ad_personalization': 'denied',
       'analytics_storage': 'denied',
-      'functionality_storage': 'granted',
+      'functionality_storage': 'denied',
+      'personalization_storage': 'denied',
       'security_storage': 'granted',
       'wait_for_update': 500
     });
     (function(){
       try {
-        var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
-        var v = (localStorage.getItem('dp_cookie_consent') || (m && decodeURIComponent(m[1])) || '').toLowerCase();
-        if (v === 'all') {
+        var raw = localStorage.getItem('dp_cookie_consent');
+        if (!raw) {
+          var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
+          raw = m ? decodeURIComponent(m[1]) : '';
+        }
+        var c = null;
+        if (raw) {
+          var lower = raw.trim().toLowerCase();
+          if (lower === 'all') c = { analytics: true, marketing: true };
+          else if (lower === 'necessary') c = { analytics: false, marketing: false };
+          else if (raw.trim().charAt(0) === '{') c = JSON.parse(raw);
+        }
+        if (c && (c.analytics || c.marketing)) {
           gtag('consent', 'update', {
-            'ad_storage': 'granted',
-            'ad_user_data': 'granted',
-            'ad_personalization': 'granted',
-            'analytics_storage': 'granted'
+            'analytics_storage': c.analytics ? 'granted' : 'denied',
+            'functionality_storage': (c.analytics || c.marketing) ? 'granted' : 'denied',
+            'ad_storage': c.marketing ? 'granted' : 'denied',
+            'ad_user_data': c.marketing ? 'granted' : 'denied',
+            'ad_personalization': c.marketing ? 'granted' : 'denied',
+            'personalization_storage': c.marketing ? 'granted' : 'denied'
           });
-          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
         }
       } catch(e){}
     })();
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
     </script>
     <title>Cirkliškio Dvaras – Paveldo Galerija | DP.PORTFOLIO</title>
     <meta name="description" content="Cirkliškio dvaras Švenčionių rajone – XIX a. klasicizmo architektūros ansamblis, senasis parkas ir istorinė aplinka autorinėse fotografijose. 14 kadrų.">
@@ -198,7 +211,7 @@
             <div class="album-intro-copy">
 <h2 data-copy="cirkliskis-3">Cirkliškis</h2>
         <div class="divider"></div>
-        <p data-copy="cirkliskis-4">Cirkliškio dvaras – tai XIX a. klasicizmo stiliaus architektūros ansamblis Švenčionių rajone. Kadaise priklausęs grafams Mostovskiams, dvaras pasižymi harmoningomis formomis ir įspūdingu šešių kolonų portiku. Šalia rūmų plyti senas landšaftinis parkas ir mitais apipintas Cirkliškio piliakalnis, sukuriantys unikalią istorijos ir gamtos sąjungą.</p>
+        <p data-copy="cirkliskis-4">Cirkliškio dvaras – XIX a. klasicizmo architektūros ansamblis Švenčionių rajone, kadaise priklausęs grafams Mostovskiams. Rūmus su šešių kolonų portiku supa senas parkas ir Cirkliškio piliakalnis – tai viena svarbiausių istorinių vietų šiame krašte.</p>
             </div>
             <div class="album-intro-meta">
                 <div class="album-intro-meta-row">

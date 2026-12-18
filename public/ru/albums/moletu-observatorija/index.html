@@ -15,29 +15,42 @@
       'ad_user_data': 'denied',
       'ad_personalization': 'denied',
       'analytics_storage': 'denied',
-      'functionality_storage': 'granted',
+      'functionality_storage': 'denied',
+      'personalization_storage': 'denied',
       'security_storage': 'granted',
       'wait_for_update': 500
     });
     (function(){
       try {
-        var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
-        var v = (localStorage.getItem('dp_cookie_consent') || (m && decodeURIComponent(m[1])) || '').toLowerCase();
-        if (v === 'all') {
+        var raw = localStorage.getItem('dp_cookie_consent');
+        if (!raw) {
+          var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
+          raw = m ? decodeURIComponent(m[1]) : '';
+        }
+        var c = null;
+        if (raw) {
+          var lower = raw.trim().toLowerCase();
+          if (lower === 'all') c = { analytics: true, marketing: true };
+          else if (lower === 'necessary') c = { analytics: false, marketing: false };
+          else if (raw.trim().charAt(0) === '{') c = JSON.parse(raw);
+        }
+        if (c && (c.analytics || c.marketing)) {
           gtag('consent', 'update', {
-            'ad_storage': 'granted',
-            'ad_user_data': 'granted',
-            'ad_personalization': 'granted',
-            'analytics_storage': 'granted'
+            'analytics_storage': c.analytics ? 'granted' : 'denied',
+            'functionality_storage': (c.analytics || c.marketing) ? 'granted' : 'denied',
+            'ad_storage': c.marketing ? 'granted' : 'denied',
+            'ad_user_data': c.marketing ? 'granted' : 'denied',
+            'ad_personalization': c.marketing ? 'granted' : 'denied',
+            'personalization_storage': c.marketing ? 'granted' : 'denied'
           });
-          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
         }
       } catch(e){}
     })();
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
     </script>
-    <title>Молетская обсерватория – Наука | DP.PORTFOLIO</title>
-    <meta name="description" content="Архитектура и купола Молетской астрономической обсерватории (3 кадра).">
-    <meta name="keywords" content="Molėtų observatorija, Kulionys, teleskopai, astronomija Lietuva, architektūros fotografija, DP.PORTFOLIO">
+    <title>Молетская обсерватория – Научная Галерея | DP.PORTFOLIO</title>
+    <meta name="description" content="Молетская астрономическая обсерватория в Кулёнисе — крупнейшие телескопы Северной Европы, научное наследие и архитектура в авторской фотосерии.">
+    <meta name="keywords" content="Молетская обсерватория, Кулёнис, телескопы, астрономия Литва, архитектура, DP.PORTFOLIO">
     <meta name="author" content="Dominik Šuškevič, DP.PORTFOLIO">
     <meta name="robots" content="index, follow, max-image-preview:large, max-video-preview:-1">
     <link rel="canonical" href="https://dominikphotofficial.lt/ru/albums/moletu-observatorija/">
@@ -50,11 +63,11 @@
 
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="DP.PORTFOLIO">
-    <meta property="og:title" content="Молетская обсерватория – Наука | DP.PORTFOLIO">
-    <meta property="og:description" content="Архитектура и купола Молетской астрономической обсерватории (3 кадра).">
+    <meta property="og:title" content="Молетская обсерватория – Научная Галерея | DP.PORTFOLIO">
+    <meta property="og:description" content="Молетская астрономическая обсерватория в Кулёнисе — крупнейшие телескопы Северной Европы, научное наследие и архитектура в авторской фотосерии.">
     <meta property="og:url" content="https://dominikphotofficial.lt/ru/albums/moletu-observatorija/">
     <meta property="og:image" content="https://i.postimg.cc/3x3PgfJH/Teleskopas-165-cm.png">
-    <meta property="og:image:alt" content="Molėtų astronomijos observatorijos teleskopas">
+    <meta property="og:image:alt" content="Телескоп Молетской астрономической обсерватории">
     <meta property="og:locale" content="ru_RU">
     <meta property="og:locale:alternate" content="lt_LT">
     <meta property="og:locale:alternate" content="en_US">
@@ -62,10 +75,10 @@
     <meta property="og:locale:alternate" content="ko_KR">
 
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Молетская обсерватория – Наука | DP.PORTFOLIO">
-    <meta name="twitter:description" content="Архитектура и купола Молетской астрономической обсерватории (3 кадра).">
+    <meta name="twitter:title" content="Молетская обсерватория – Научная Галерея | DP.PORTFOLIO">
+    <meta name="twitter:description" content="Молетская астрономическая обсерватория в Кулёнисе — крупнейшие телескопы Северной Европы, научное наследие и архитектура в авторской фотосерии.">
     <meta name="twitter:image" content="https://i.postimg.cc/3x3PgfJH/Teleskopas-165-cm.png">
-    <meta name="twitter:image:alt" content="Molėtų astronomijos observatorijos teleskopas">
+    <meta name="twitter:image:alt" content="Телескоп Молетской астрономической обсерватории">
 
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/style.css">
@@ -73,61 +86,61 @@
     <link rel="manifest" href="/site.webmanifest">
     <script type="application/ld+json">
     {
-      "@context": "https://schema.org",
-      "@graph": [
+    "@context": "https://schema.org",
+    "@graph": [
         {
-          "@type": "ImageGallery",
-          "@id": "https://dominikphotofficial.lt/ru/albums/moletu-observatorija/#gallery",
-          "name": "Молетская обсерватория – Наука | DP.PORTFOLIO",
-          "headline": "Молетская обсерватория – Наука | DP.PORTFOLIO",
-          "description": "Архитектура и купола Молетской астрономической обсерватории (3 кадра).",
-          "url": "https://dominikphotofficial.lt/ru/albums/moletu-observatorija/",
-          "inLanguage": "ru",
-          "image": {
-            "@type": "ImageObject",
-            "url": "https://i.postimg.cc/3x3PgfJH/Teleskopas-165-cm.png"
-          },
-          "numberOfItems": 3,
-          "contentLocation": {
-            "@type": "Place",
-            "name": "Kulionys, Molėtų r., Lietuva"
-          },
-          "author": {
-            "@type": "Person",
-            "@id": "https://dominikphotofficial.lt/biography/#dominik",
-            "name": "Dominik Šuškevič",
-            "url": "https://dominikphotofficial.lt/biography/"
-          },
-          "publisher": {
-            "@type": "Organization",
-            "@id": "https://dominikphotofficial.lt/#organization",
-            "name": "DP.PORTFOLIO",
-            "logo": {
-              "@type": "ImageObject",
-              "url": "https://iili.io/fjNLbs4.png"
+            "@type": "ImageGallery",
+            "@id": "https://dominikphotofficial.lt/ru/albums/moletu-observatorija/#gallery",
+            "name": "Молетская обсерватория",
+            "headline": "Молетская обсерватория – Научная Галерея | DP.PORTFOLIO",
+            "description": "Молетская астрономическая обсерватория в Кулёнисе — крупнейшие телескопы Северной Европы, научное наследие и архитектура в авторской фотосерии.",
+            "url": "https://dominikphotofficial.lt/ru/albums/moletu-observatorija/",
+            "inLanguage": "ru",
+            "image": {
+                "@type": "ImageObject",
+                "url": "https://i.postimg.cc/3x3PgfJH/Teleskopas-165-cm.png"
+            },
+            "numberOfItems": 3,
+            "contentLocation": {
+                "@type": "Place",
+                "name": "Кулёнис, Молетский р-н, Литва"
+            },
+            "author": {
+                "@type": "Person",
+                "@id": "https://dominikphotofficial.lt/ru/biography/#dominik",
+                "name": "Доминик Шушкевич",
+                "url": "https://dominikphotofficial.lt/ru/biography/"
+            },
+            "publisher": {
+                "@type": "Organization",
+                "@id": "https://dominikphotofficial.lt/#organization",
+                "name": "DP.PORTFOLIO",
+                "logo": {
+                    "@type": "ImageObject",
+                    "url": "https://iili.io/fjNLbs4.png"
+                }
             }
-          }
         },
         {
-          "@type": "BreadcrumbList",
-          "@id": "https://dominikphotofficial.lt/albums/moletu-observatorija/#breadcrumb",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "Главная",
-              "item": "https://dominikphotofficial.lt/ru/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "Molėtų observatorija",
-              "item": "https://dominikphotofficial.lt/ru/albums/moletu-observatorija/"
-            }
-          ]
+            "@type": "BreadcrumbList",
+            "@id": "https://dominikphotofficial.lt/ru/albums/moletu-observatorija/#breadcrumb",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "name": "Главная",
+                    "item": "https://dominikphotofficial.lt/ru/"
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "name": "Молетская обсерватория",
+                    "item": "https://dominikphotofficial.lt/ru/albums/moletu-observatorija/"
+                }
+            ]
         }
-      ]
-    }
+    ]
+}
     </script>
 </head>
 <body class="has-hero series-urban">
@@ -138,7 +151,7 @@
         <div class="header-container">
             <a href="/ru/" class="logo" aria-label="DP.PORTFOLIO">
                 <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" width="44" height="44" decoding="async" alt="DP.PORTFOLIO" class="logo-img"></span>
-                <span class="logo-sub">Portfolio</span>
+                <span class="logo-sub">Портфолио</span>
             </a>
             <button type="button" class="burger" id="burger-menu" aria-label="Открыть меню" aria-expanded="false" aria-controls="nav-overlay">
                 <span></span>
@@ -157,18 +170,18 @@
                 </div>
                 <nav class="mobile-nav">
                     <a href="/ru/" class="nav-link active"><span class="nav-num">01</span><span class="nav-label-text">Работы</span></a>
-                    <a href="/ru/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">TFP Регистрация</span></a>
+                    <a href="/ru/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">TFP Заявка</span></a>
                     <a href="/ru/services/" class="nav-link"><span class="nav-num">03</span><span class="nav-label-text">Услуги</span></a>
                     <a href="/ru/biography/" class="nav-link"><span class="nav-num">04</span><span class="nav-label-text">Биография</span></a>
                     <a href="/ru/about/" class="nav-link"><span class="nav-num">05</span><span class="nav-label-text">О проекте</span></a>
                     <a href="/ru/contacts/" class="nav-link"><span class="nav-num">06</span><span class="nav-label-text">Контакты</span></a>
-                    <a href="/ru/faq/" class="nav-link nav-secondary"><span class="nav-label-text">FAQ</span></a>
+                    <a href="/ru/faq/" class="nav-link nav-secondary"><span class="nav-label-text">Частые вопросы</span></a>
                     <a href="/ru/privacy-policy/" class="nav-link nav-secondary"><span class="nav-label-text">Политика конфиденциальности</span></a>
                     <a href="/ru/terms-of-service/" class="nav-link nav-secondary"><span class="nav-label-text">Условия оказания услуг</span></a>
                 </nav>
             </div>
             <div class="nav-panel-footer">
-                <div class="nav-panel-langs" aria-label="Kalba">
+                <div class="nav-panel-langs" aria-label="Язык">
                     <a href="/albums/moletu-observatorija/">LT</a>
                     <a href="/en/albums/moletu-observatorija/">EN</a>
                     <a href="/pl/albums/moletu-observatorija/">PL</a>
@@ -184,35 +197,35 @@
     </div>
 
     <section class="album-hero">
-        <img src="https://i.postimg.cc/3x3PgfJH/Teleskopas-165-cm.png" alt="Molėtų observatorija" fetchpriority="high" loading="eager" decoding="async" class="album-hero-img">
+        <img src="https://i.postimg.cc/3x3PgfJH/Teleskopas-165-cm.png" alt="Молетская обсерватория" fetchpriority="high" loading="eager" decoding="async" class="album-hero-img">
         <div class="album-hero-scrim" aria-hidden="true"></div>
         <div class="album-hero-inner">
             <a href="/ru/" class="album-back-link">← Альбомы</a>
-            <span class="album-hero-sub" data-copy="moletu-observatorija-1">Mokslas · 3 кадров</span>
-            <h1 class="album-hero-title" data-copy="moletu-observatorija-2">Molėtų observatorija</h1>
+            <span class="album-hero-sub" data-copy="moletu-observatorija-1">Наука · 3 кадра</span>
+            <h1 class="album-hero-title" data-copy="moletu-observatorija-2">Молетская обсерватория</h1>
         </div>
     </section>
 
     <section class="album-intro fade-in-up">
         <div class="album-intro-grid">
             <div class="album-intro-copy">
-<span class="album-kicker">🔭 CELESTIAL &amp; DEEP SPACE OBSERVATORY</span>
-        <h2 data-copy="moletu-observatorija-3">Molėtų observatorija</h2>
+<span class="album-kicker">Астрономическая обсерватория · Кулёнис</span>
+        <h2 data-copy="moletu-observatorija-3">Молетская обсерватория</h2>
         <div class="divider"></div>
-        <p data-copy="moletu-observatorija-4">Molėtų astronomijos observatorija, įsikūrusi Kulionių kaime ant Kaldinių kalvos – pagrindinė Lietuvos kosmoso mokslo tvirtovė. Čia veikia galingiausi Šiaurės Europoje teleskopai, žvelgiantys į tolimąsias galaktikas bei žvaigždžių spiečius.</p>
+        <p data-copy="moletu-observatorija-4">Молетская астрономическая обсерватория в Кулёнисе на холме Калдиню — главный астрономический центр Литвы. Здесь работают крупнейшие в Северной Европе телескопы, включая 165-см рефлектор.</p>
             </div>
             <div class="album-intro-meta">
                 <div class="album-intro-meta-row">
                     <span class="album-info-label">Объём</span>
-                    <span class="album-info-value">3 kadrų</span>
+                    <span class="album-info-value">3 кадра</span>
                 </div>
                 <div class="album-intro-meta-row">
                     <span class="album-info-label">Локация</span>
-                    <span class="album-info-value">Kulionys, Molėtų r.</span>
+                    <span class="album-info-value">Кулёнис, Молетский р-н</span>
                 </div>
                 <div class="album-intro-meta-row">
                     <span class="album-info-label">Автор</span>
-                    <span class="album-info-value">Dominik Šuškevič</span>
+                    <span class="album-info-value">Доминик Шушкевич</span>
                 </div>
             </div>
         </div>
@@ -220,9 +233,9 @@
 
     <main>
         <div class="gallery-grid">
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/3x3PgfJH/Teleskopas-165-cm.png" loading="lazy" alt="Teleskopas 165 cm 1"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/RV7kJxmR/Teleskopas-165-cm-02.png" loading="lazy" alt="Teleskopas 165 cm 2"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/JzKSK3GH/Teleskopas-165-cm-03.png" loading="lazy" alt="Teleskopas 165 cm 3"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/3x3PgfJH/Teleskopas-165-cm.png" loading="lazy" alt="Телескоп 165 см 1"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/RV7kJxmR/Teleskopas-165-cm-02.png" loading="lazy" alt="Телескоп 165 см 2"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/JzKSK3GH/Teleskopas-165-cm-03.png" loading="lazy" alt="Телескоп 165 см 3"></div>
         </div>
     <section class="portfolio-additions container" hidden><h2>Портреты</h2><div class="portrait-grid"></div></section>
 </main>
@@ -231,16 +244,16 @@
         <div class="album-info-band">
             <div class="album-info-grid">
                 <div class="album-info-col">
-                    <span class="album-info-label">Vieta &amp; Objektas</span>
-                    <span class="album-info-value">Kulionys, Molėtų r. &bull; 165 cm teleskopas</span>
+                    <span class="album-info-label">Место и Объект</span>
+                    <span class="album-info-value">Кулёнис, Молетский р-н • телескоп 165 см</span>
                 </div>
                 <div class="album-info-col">
                     <span class="album-info-label">Автор</span>
-                    <span class="album-info-value">Dominik Šuškevič &bull; DP.PORTFOLIO</span>
+                    <span class="album-info-value">Доминик Шушкевич • DP.PORTFOLIO</span>
                 </div>
                 <div class="album-info-col">
-                    <span class="album-info-label">Galerija</span>
-                    <span class="album-info-value">3 кадров &bull; <a href="/ru/" class="album-info-link">Visi albumai &rarr;</a></span>
+                    <span class="album-info-label">Галерея</span>
+                    <span class="album-info-value">3 кадра • <a href="/ru/" class="album-info-link">Все альбомы →</a></span>
                 </div>
             </div>
         </div>
@@ -250,7 +263,7 @@
         <div class="next-album-inner">
             <div>
                 <span class="next-album-kicker">Следующий альбом</span>
-                <h2 class="next-album-title" data-copy="moletu-observatorija-5">Gandras</h2>
+                <h2 class="next-album-title" data-copy="moletu-observatorija-5">Белый аист</h2>
             </div>
             <span class="next-album-arrow" aria-hidden="true">&rarr;</span>
         </div>
@@ -262,15 +275,15 @@
                 <div class="footer-brand-col">
                     <a href="/ru/" class="footer-logo" aria-label="DP.PORTFOLIO">
                         <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" width="44" height="44" decoding="async" alt="DP.PORTFOLIO" class="logo-img"></span>
-                        <span class="logo-sub">Portfolio</span>
+                        <span class="logo-sub">Портфолио</span>
                     </a>
-                    <p class="footer-tagline">Портретная, автомобильная и репортажная фотография и видео · Каунас, Швенчёнеляй, Литва.</p>
+                    <p class="footer-tagline">Портретная, автомобильная и событийная фотография и видео · Каунас, Швянчёнеляй, Литва.</p>
                     <a href="mailto:info@dominikphotofficial.lt" class="footer-email">info@dominikphotofficial.lt</a>
                 </div>
                 <div class="footer-nav-col">
                     <span class="footer-col-label">Навигация</span>
                     <a href="/ru/">Работы</a>
-                    <a href="/ru/tfp-booking/">TFP Регистрация</a>
+                    <a href="/ru/tfp-booking/">TFP Заявка</a>
                     <a href="/ru/services/">Услуги</a>
                     <a href="/ru/biography/">Биография</a>
                 </div>
@@ -278,7 +291,7 @@
                     <span class="footer-col-label">Информация</span>
                     <a href="/ru/about/">О проекте</a>
                     <a href="/ru/contacts/">Контакты</a>
-                    <a href="/ru/faq/">FAQ</a>
+                    <a href="/ru/faq/">Частые вопросы</a>
                     <a href="/ru/privacy-policy/">Политика конфиденциальности</a>
                     <a href="/ru/terms-of-service/">Условия оказания услуг</a>
                 </div>

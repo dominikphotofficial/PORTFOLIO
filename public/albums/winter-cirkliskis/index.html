@@ -15,25 +15,38 @@
       'ad_user_data': 'denied',
       'ad_personalization': 'denied',
       'analytics_storage': 'denied',
-      'functionality_storage': 'granted',
+      'functionality_storage': 'denied',
+      'personalization_storage': 'denied',
       'security_storage': 'granted',
       'wait_for_update': 500
     });
     (function(){
       try {
-        var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
-        var v = (localStorage.getItem('dp_cookie_consent') || (m && decodeURIComponent(m[1])) || '').toLowerCase();
-        if (v === 'all') {
+        var raw = localStorage.getItem('dp_cookie_consent');
+        if (!raw) {
+          var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
+          raw = m ? decodeURIComponent(m[1]) : '';
+        }
+        var c = null;
+        if (raw) {
+          var lower = raw.trim().toLowerCase();
+          if (lower === 'all') c = { analytics: true, marketing: true };
+          else if (lower === 'necessary') c = { analytics: false, marketing: false };
+          else if (raw.trim().charAt(0) === '{') c = JSON.parse(raw);
+        }
+        if (c && (c.analytics || c.marketing)) {
           gtag('consent', 'update', {
-            'ad_storage': 'granted',
-            'ad_user_data': 'granted',
-            'ad_personalization': 'granted',
-            'analytics_storage': 'granted'
+            'analytics_storage': c.analytics ? 'granted' : 'denied',
+            'functionality_storage': (c.analytics || c.marketing) ? 'granted' : 'denied',
+            'ad_storage': c.marketing ? 'granted' : 'denied',
+            'ad_user_data': c.marketing ? 'granted' : 'denied',
+            'ad_personalization': c.marketing ? 'granted' : 'denied',
+            'personalization_storage': c.marketing ? 'granted' : 'denied'
           });
-          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
         }
       } catch(e){}
     })();
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
     </script>
     <title>WINTER | CIRKLIŠKIS – Nespalvota Žiema | DP.PORTFOLIO</title>
     <meta name="description" content="WINTER | CIRKLIŠKIS – nespalvota žiemos fotografijų serija iš Cirkliškio dvaro ir apylinkių: tyla, sniegas, varvekliai ir sustingusio laiko estetika. 36 kadrai.">
@@ -198,13 +211,13 @@
             <div class="album-intro-copy">
 <h2 data-copy="winter-cirkliskis-3">WINTER | CIRKLIŠKIS</h2>
         <div class="divider"></div>
-        <p data-copy="winter-cirkliskis-4">Pajuskite Cirkliškio žiemos tylą per nespalvotus kadrus. Tai pasakojimas apie sustingusį laiką: nuo milžiniškų varveklių, svyrančių nuo stogų, iki vienišų sūpynių, laukiančių pavasario po stora sniego paklode.</p>
-        <p style="margin-top: var(--sp-3);">Pamatysite kasdienybės fragmentus – paukščių inkilus medžiuose, tuščią autobusų stotelę ir kelius, kuriais lėtai tolsta praeiviai. Čia žiema nėra tik šaltis; tai ramybė, radusi vietą tarp senų mūrinių namų, šiltnamio stiklų ir vienišų pušų laukuose. Tai vaizdai, kuriuose girdisi tik sniego girgždesys po kojomis.</p>
+        <p data-copy="winter-cirkliskis-4">Cirkliškio žiema nespalvotuose kadruose – sustojęs laikas nuo ilgų varveklių ant stogų iki tuščių sūpynių, laukiančių pavasario po sniegu.</p>
+        <p style="margin-top: var(--sp-3);">Serijoje sudėtos paprastos kaimo detalės: paukščių inkilai medžiuose, tuščia autobusų stotelė, seni mūriniai pastatai, šiltnamio stiklai ir lėtai keliu einantys praeiviai.</p>
             </div>
             <div class="album-intro-meta">
                 <div class="album-intro-meta-row">
                     <span class="album-info-label">Apimtis</span>
-                    <span class="album-info-value">36 kadrų</span>
+                    <span class="album-info-value">36 kadrai</span>
                 </div>
                 <div class="album-intro-meta-row">
                     <span class="album-info-label">Vieta</span>

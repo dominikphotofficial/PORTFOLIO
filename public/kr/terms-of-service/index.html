@@ -15,29 +15,42 @@
       'ad_user_data': 'denied',
       'ad_personalization': 'denied',
       'analytics_storage': 'denied',
-      'functionality_storage': 'granted',
+      'functionality_storage': 'denied',
+      'personalization_storage': 'denied',
       'security_storage': 'granted',
       'wait_for_update': 500
     });
     (function(){
       try {
-        var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
-        var v = (localStorage.getItem('dp_cookie_consent') || (m && decodeURIComponent(m[1])) || '').toLowerCase();
-        if (v === 'all') {
+        var raw = localStorage.getItem('dp_cookie_consent');
+        if (!raw) {
+          var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
+          raw = m ? decodeURIComponent(m[1]) : '';
+        }
+        var c = null;
+        if (raw) {
+          var lower = raw.trim().toLowerCase();
+          if (lower === 'all') c = { analytics: true, marketing: true };
+          else if (lower === 'necessary') c = { analytics: false, marketing: false };
+          else if (raw.trim().charAt(0) === '{') c = JSON.parse(raw);
+        }
+        if (c && (c.analytics || c.marketing)) {
           gtag('consent', 'update', {
-            'ad_storage': 'granted',
-            'ad_user_data': 'granted',
-            'ad_personalization': 'granted',
-            'analytics_storage': 'granted'
+            'analytics_storage': c.analytics ? 'granted' : 'denied',
+            'functionality_storage': (c.analytics || c.marketing) ? 'granted' : 'denied',
+            'ad_storage': c.marketing ? 'granted' : 'denied',
+            'ad_user_data': c.marketing ? 'granted' : 'denied',
+            'ad_personalization': c.marketing ? 'granted' : 'denied',
+            'personalization_storage': c.marketing ? 'granted' : 'denied'
           });
-          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
         }
       } catch(e){}
     })();
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
     </script>
     <title>서비스 이용약관 | DP.PORTFOLIO</title>
-    <meta name="description" content="DP.PORTFOLIO 사진·영상 예약, 결제, 작업 일정 및 저작권 이용약관.">
-    <meta name="keywords" content="DP.PORTFOLIO 이용약관">
+    <meta name="description" content="DP.PORTFOLIO 사진, 롱폼 영상 및 TFP 협업 이용약관, 예약 규정과 저작권 안내.">
+    <meta name="keywords" content="이용약관, TFP 약관, 촬영 규정, DP.PORTFOLIO, 도미니크 슈슈케비치, 카우나스 사진">
     <meta name="author" content="Dominik Šuškevič, DP.PORTFOLIO">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://dominikphotofficial.lt/kr/terms-of-service/">
@@ -50,7 +63,7 @@
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="DP.PORTFOLIO">
     <meta property="og:title" content="서비스 이용약관 | DP.PORTFOLIO">
-    <meta property="og:description" content="DP.PORTFOLIO 사진·영상 예약, 결제, 작업 일정 및 저작권 이용약관.">
+    <meta property="og:description" content="DP.PORTFOLIO 사진·영상 서비스 및 TFP 협업 약관, 예약 및 저작권 정책.">
     <meta property="og:url" content="https://dominikphotofficial.lt/kr/terms-of-service/">
     <meta property="og:locale" content="ko_KR">
     <meta property="og:locale:alternate" content="lt_LT">
@@ -140,46 +153,46 @@
     <meta property="og:image:height" content="800">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="서비스 이용약관 | DP.PORTFOLIO">
-    <meta name="twitter:description" content="DP.PORTFOLIO 사진·영상 예약, 결제, 작업 일정 및 저작권 이용약관.">
+    <meta name="twitter:description" content="카우나스 DP.PORTFOLIO 사진·영상 서비스 및 TFP 운영 규정.">
     <meta name="twitter:image" content="https://dominikphotofficial.lt/assets/paslaugos-02.jpg">
     <script type="application/ld+json">
     {
-      "@context": "https://schema.org",
-      "@graph": [
+    "@context": "https://schema.org",
+    "@graph": [
         {
-          "@type": "WebPage",
-          "@id": "https://dominikphotofficial.lt/kr/terms-of-service/#webpage",
-          "url": "https://dominikphotofficial.lt/kr/terms-of-service/",
-          "name": "서비스 이용약관 | DP.PORTFOLIO",
-          "description": "DP.PORTFOLIO 사진·영상 예약, 결제, 작업 일정 및 저작권 이용약관.",
-          "inLanguage": "ko",
-          "isPartOf": {
-            "@id": "https://dominikphotofficial.lt/#website"
-          },
-          "breadcrumb": {
-            "@id": "https://dominikphotofficial.lt/terms-of-service/#breadcrumb"
-          }
+            "@type": "WebPage",
+            "@id": "https://dominikphotofficial.lt/kr/terms-of-service/#webpage",
+            "url": "https://dominikphotofficial.lt/kr/terms-of-service/",
+            "name": "서비스 이용약관 | DP.PORTFOLIO",
+            "description": "DP.PORTFOLIO 사진, 롱폼 영상 및 TFP 협업 이용약관, 예약 규정과 저작권 안내.",
+            "inLanguage": "ko",
+            "isPartOf": {
+                "@id": "https://dominikphotofficial.lt/#website"
+            },
+            "breadcrumb": {
+                "@id": "https://dominikphotofficial.lt/kr/terms-of-service/#breadcrumb"
+            }
         },
         {
-          "@type": "BreadcrumbList",
-          "@id": "https://dominikphotofficial.lt/terms-of-service/#breadcrumb",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "홈",
-              "item": "https://dominikphotofficial.lt/kr/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "서비스 이용약관",
-              "item": "https://dominikphotofficial.lt/kr/terms-of-service/"
-            }
-          ]
+            "@type": "BreadcrumbList",
+            "@id": "https://dominikphotofficial.lt/kr/terms-of-service/#breadcrumb",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "name": "홈",
+                    "item": "https://dominikphotofficial.lt/kr/"
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "name": "서비스 이용약관",
+                    "item": "https://dominikphotofficial.lt/kr/terms-of-service/"
+                }
+            ]
         }
-      ]
-    }
+    ]
+}
     </script>
 </head>
 <body>
@@ -190,7 +203,7 @@
         <div class="header-container">
             <a href="/kr/" class="logo" aria-label="DP.PORTFOLIO">
                 <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" width="44" height="44" decoding="async" alt="DP.PORTFOLIO" class="logo-img"></span>
-                <span class="logo-sub">Portfolio</span>
+                <span class="logo-sub">포트폴리오</span>
             </a>
             <button type="button" class="burger" id="burger-menu" aria-label="메뉴 열기" aria-expanded="false" aria-controls="nav-overlay">
                 <span></span>
@@ -208,10 +221,10 @@
                     <button type="button" class="nav-close" id="nav-close" aria-label="메뉴 닫기">&times;</button>
                 </div>
                 <nav class="mobile-nav">
-                    <a href="/kr/" class="nav-link"><span class="nav-num">01</span><span class="nav-label-text">포트폴리오</span></a>
+                    <a href="/kr/" class="nav-link"><span class="nav-num">01</span><span class="nav-label-text">작업물</span></a>
                     <a href="/kr/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">TFP 신청</span></a>
                     <a href="/kr/services/" class="nav-link"><span class="nav-num">03</span><span class="nav-label-text">서비스</span></a>
-                    <a href="/kr/biography/" class="nav-link"><span class="nav-num">04</span><span class="nav-label-text">작가 소개</span></a>
+                    <a href="/kr/biography/" class="nav-link"><span class="nav-num">04</span><span class="nav-label-text">프로필</span></a>
                     <a href="/kr/about/" class="nav-link"><span class="nav-num">05</span><span class="nav-label-text">소개</span></a>
                     <a href="/kr/contacts/" class="nav-link"><span class="nav-num">06</span><span class="nav-label-text">문의</span></a>
                     <a href="/kr/faq/" class="nav-link nav-secondary"><span class="nav-label-text">자주 묻는 질문</span></a>
@@ -220,7 +233,7 @@
                 </nav>
             </div>
             <div class="nav-panel-footer">
-                <div class="nav-panel-langs" aria-label="Kalba">
+                <div class="nav-panel-langs" aria-label="언어">
                     <a href="/terms-of-service/">LT</a>
                     <a href="/en/terms-of-service/">EN</a>
                     <a href="/pl/terms-of-service/">PL</a>
@@ -238,90 +251,90 @@
     <main class="legal-container">
         <div class="legal-header">
             <h1 class="legal-title">서비스 이용약관</h1>
-            <p class="legal-subtitle">Galioja nuo 2026 m. sausio 1 d. &bull; Paskutinį kartą atnaujinta: 2026 m. lapkritis &bull; Dominik Šuškevič (DP.PORTFOLIO)</p>
+            <p class="legal-subtitle">시행일: 2026년 1월 1일 • 최종 수정: 2026년 11월 • 도미니크 슈슈케비치 (DP.PORTFOLIO)</p>
         </div>
 
         <div class="legal-body">
             <!-- 1. Bendrosios nuostatos -->
             <section class="legal-section">
-                <h2 class="legal-h2">1. Bendrosios nuostatos</h2>
+                <h2 class="legal-h2">1. 총칙</h2>
                 <p class="legal-p">
-                    Šios paslaugų teikimo taisyklės (toliau – „Sąlygos“) nustato santykius, teises bei pareigas tarp fotografo <strong>Dominik Šuškevič</strong> (vykdančio individualią veiklą Kaune ir Švenčionėliuose pagal EVRK 74.20 kodą, toliau – „Paslaugų teikėjas“, „Fotografas“) ir asmens, užsakančio mokamas paslaugas arba dalyvaujančio TFP kūrybiniame bendradarbiavime (toliau – „Klientas“ arba „Modelis“).
+                    본 서비스 이용약관(이하 ‘약관’)은 포토그래퍼 <strong>도미니크 슈슈케비치</strong>(리투아니아 카우나스·슈벤쵸넬랴이 개인 사진사업자 EVRK 74.20, 이하 ‘서비스 제공자’ 또는 ‘작가’)와 유료 서비스 이용자 또는 TFP 협업 참여자(이하 ‘고객’ 또는 ‘모델’) 간의 권리와 의무를 규정합니다.
                 </p>
                 <p class="legal-p">
-                    Užpildydamas rezervacijos formą svetainėje <em>dominikphotofficial.lt</em> arba patvirtindamas užsakymą el. paštu, Klientas patvirtina, kad susipažino su šiomis Sąlygomis ir su jomis sutinka.
+                    웹사이트 <em>dominikphotofficial.lt</em>의 예약 양식을 작성하거나 이메일로 예약을 확정함으로써 고객은 본 약관을 읽고 동의한 것으로 간주됩니다.
                 </p>
             </section>
 
             <!-- 2. Užsakymas ir apmokėjimas -->
             <section class="legal-section">
-                <h2 class="legal-h2">2. Rezervacija ir Apmokėjimo Tvarka</h2>
+                <h2 class="legal-h2">2. 예약 및 결제 절차</h2>
                 <ul class="legal-list">
-                    <li><strong>Rezervacijos patvirtinimas:</strong> Paslaugų užsakymas laikomas patvirtintu, kai Paslaugų teikėjas suderina datą bei laiką su Klientu ir Klientas sumoka nustatyto dydžio avansą (paprastai 50% nuo paslaugos kainos, jei nesutarta kitaip).</li>
-                    <li><strong>Avansas:</strong> Avansas skirtas konkrečios datos, laiko ir techninių resursų rezervavimui. Klientui atšaukus fotosesiją likus mažiau nei 48 val. iki sutarto laiko dėl priežasčių, nepriklausančių nuo Paslaugų teikėjo, avansas nėra grąžinamas, tačiau data gali būti vieną kartą perkelta abipusiu susitarimu.</li>
-                    <li><strong>Galutinis atsiskaitymas:</strong> Likusi paslaugos kainos dalis apmokama fotosesijos dieną (grynaisiais arba bankiniu pavedimu) arba prieš galutinės nuotraukų galerijos perdavimą.</li>
-                    <li><strong>Sąskaitos:</strong> Kliento pageidavimu išrašoma sąskaita-faktūra individualios veiklos pagrindu.</li>
+                    <li><strong>예약 확정:</strong> 날짜와 시간이 조율되고 약정된 예약금(별도 합의가 없는 한 서비스 요금의 50%)이 납부되면 예약이 확정됩니다.</li>
+                    <li><strong>예약금:</strong> 예약금은 일정과 장비를 확보하기 위한 금액입니다. 제공자의 귀책 없이 촬영 예정 시각 48시간 미만으로 취소할 경우 예약금은 반환되지 않으나, 상호 합의 하에 1회 일정 변경이 가능합니다.</li>
+                    <li><strong>잔금 정산:</strong> 잔금은 촬영 당일(현금 또는 계좌이체) 또는 최종 갤러리 전달 전까지 납부합니다.</li>
+                    <li><strong>영수증 발급:</strong> 고객 요청 시 개인사업자 규정에 따라 영수증 또는 청구서를 발급합니다.</li>
                 </ul>
             </section>
 
             <!-- 3. TFP bendradarbiavimas -->
             <section class="legal-section">
-                <h2 class="legal-h2">3. TFP (Time For Print) Kūrybinis Bendradarbiavimas</h2>
+                <h2 class="legal-h2">3. TFP (Time For Print) 창작 협업</h2>
                 <p class="legal-p">
-                    TFP fotosesijos yra nekomercinis kūrybinis bendradarbiavimas, kurio tikslas – abipusis modelio ir fotografo portfolio papildymas:
+                    TFP 촬영은 모델과 작가 양측의 포트폴리오 확장을 목적으로 하는 비상업적 창작 협업입니다:
                 </p>
                 <ul class="legal-list">
-                    <li>Dalyvaudamas TFP fotosesijoje, Modelis ir Fotografas sutinka investuoti savo laiką be tiesioginio piniginio atlygio vienas kitam.</li>
-                    <li>Fotografas atrenka ir suretušuoja sutartą kadrų skaičių (paprastai 10–15 nuotraukų) ir perduoda juos Modeliui skaitmeniniu formatu per privačią galeriją.</li>
-                    <li>Modelis gali naudoti nuotraukas asmeniniam nekomerciniam portfolio, pažymėdamas autorių (@dominikphotofficial). Fotografas gali skelbti atrinktus kadrus savo portfolio ir socialiniuose tinkluose tik gavęs atskirą modelio sutikimą.</li>
-                    <li>Nuotraukos negali būti parduodamos tretiesiems asmenims ar naudojamos komercinėms reklamoms be atskiro rašytinio susitarimo.</li>
+                    <li>TFP 참여 시 모델과 작가는 별도의 금전적 대가 없이 촬영 시간을 상호 투자합니다.</li>
+                    <li>작가는 합의된 수량(통상 10–15컷)을 선별·보정하여 비공개 온라인 갤러리로 모델에게 전달합니다.</li>
+                    <li>모델은 작가(@dominikphotofficial) 표기 후 개인 비상업 포트폴리오에 활용할 수 있으며, 작가는 모델의 사전 동의가 있을 때만 포트폴리오와 SNS에 공개합니다.</li>
+                    <li>사진은 서면 합의 없이 제3자에게 판매하거나 상업 광고로 사용할 수 없습니다.</li>
                 </ul>
             </section>
 
             <!-- 4. Atšaukimas ir perkėlimas -->
             <section class="legal-section">
-                <h2 class="legal-h2">4. Fotosesijos Perkėlimas ir Atšaukimas</h2>
+                <h2 class="legal-h2">4. 일정 변경 및 취소</h2>
                 <ul class="legal-list">
-                    <li><strong>Oro sąlygos:</strong> Lauko fotosesijų atveju, esant netinkamoms oro sąlygoms (stiprus lietus, audra), fotosesija perkeliama į kitą abiem šalims tinkamą datą be jokių papildomų mokesčių.</li>
-                    <li><strong>Ligos ar nenumatytos aplinkybės (Force Majeure):</strong> Apie ligą ar force majeure aplinkybes prašoma pranešti kuo anksčiau, ne vėliau kaip prieš 24 valandas. Tokiu atveju fotosesija perkeliama į kitą laisvą datą.</li>
-                    <li><strong>Vėlavimas:</strong> Klientui vėluojant į fotosesiją, fotosesijos trukmė nėra automatiškai prailginama, nebent fotografas turi laisvo laiko ir šalys sutaria kitaip.</li>
+                    <li><strong>기상 조건:</strong> 야외 촬영 시 폭우·폭풍 등 기상이 부적합한 경우 추가 비용 없이 양측에 맞는 날짜로 변경됩니다.</li>
+                    <li><strong>질병 및 불가항력 (Force Majeure):</strong> 질병이나 불가항력적 사유는 늦어도 24시간 전까지 알려주시면 가능한 다른 날짜로 일정을 조정합니다.</li>
+                    <li><strong>지각:</strong> 고객의 지각으로 인한 촬영 시간 자동 연장은 제공되지 않으며, 작가의 후속 일정이 비어 있고 합의한 경우에만 조정됩니다.</li>
                 </ul>
             </section>
 
             <!-- 5. Autorinės teisės ir intelektinė nuosavybė -->
             <section class="legal-section">
-                <h2 class="legal-h2">5. Autorinės Teisės ir Nuosavybė</h2>
+                <h2 class="legal-h2">5. 저작권 및 소유권</h2>
                 <p class="legal-p">
-                    Pagal Lietuvos Respublikos autorių teisių ir gretutinių teisių įstatymą:
+                    리투아니아 공화국 저작권 및 저작인접권법에 따라:
                 </p>
                 <ul class="legal-list">
-                    <li>Visos neturtinės ir turtinės autorinės teisės į sukurtas nuotraukas bei vaizdo įrašus priklauso autoriui – <strong>Dominik Šuškevič</strong>.</li>
-                    <li>Klientui suteikiama neterminuota, neišimtinė licencija naudoti gautas galutines retušuotas nuotraukas asmeniniais nekomerciniais tikslais (spausdinimui, asmeniniams albumams, publikavimui asmeninėse socialinių tinklų paskyrose).</li>
-                    <li>Draudžiama be autoriaus sutikimo modifikuoti nuotraukas (dėti agresyvius filtrus, keisti spalvų korekciją, šalinti autoriaus parašus ar naudoti nuotraukas trečiųjų šalių reklamai).</li>
-                    <li>Neapdoroti (RAW) kadrai Klientui nėra perduodami, kadangi jie yra fotografo kūrybinis pusgaminis ir neatspindi galutinio autoriaus kokybės standarto.</li>
+                    <li>촬영된 모든 사진과 영상의 인격권 및 재산권은 원작자인 <strong>도미니크 슈슈케비치</strong>에게 귀속됩니다.</li>
+                    <li>고객에게는 최종 보정본을 개인적·비상업적 목적(인화, 개인 앨범, 개인 SNS 게시)으로 기간 제한 없이 사용할 수 있는 비독점 라이선스가 부여됩니다.</li>
+                    <li>작가의 동의 없이 과도한 필터를 씌우거나 색감을 변형하고, 크레딧을 삭제하거나 제3자 광고에 사용하는 것은 금지됩니다.</li>
+                    <li>미가공(RAW) 원본 파일은 작가의 작업 중간 단계 결과물로 최종 품질 기준을 대표하지 않으므로 제공되지 않습니다.</li>
                 </ul>
             </section>
 
             <!-- 6. Nuotraukų atidavimas ir saugojimas -->
             <section class="legal-section">
-                <h2 class="legal-h2">6. Nuotraukų Pristatymas ir Galerijų Saugojimas</h2>
+                <h2 class="legal-h2">6. 사진 납품 및 갤러리 보관</h2>
                 <ul class="legal-list">
-                    <li><strong>Atlikimo terminas:</strong> Galutinės retušuotos nuotraukos paruošiamos per 5–14 darbo dienų nuo fotosesijos dienos, priklausomai nuo pasirinkto paketo (Mini – iki 5 darbo dienų, Standartinė – 5–10 darbo dienų, Maksi, vaizdo įrašai ir TFP – 7–14 darbo dienų; didesnės apimties ar sezoninių užsakymų atveju – pagal iš anksto suderintą grafiką).</li>
-                    <li><strong>Pristatymo būdas:</strong> Nuotraukos perduodamos skaitmeniniu būdu per privačią, unikalia nuoroda apsaugotą internetinę Wfolio galeriją pilna originalia raiška be kokybės glaudinimo.</li>
-                    <li><strong>Saugojimas:</strong> Interneto galerija yra prieinama atsisiuntimui mažiausiai 60 dienų nuo jos sukūrimo dienos. Klientas yra skatinamas nedelsiant atsisiųsti ir pasidaryti atsargines nuotraukų kopijas savo laikmenose.</li>
+                    <li><strong>작업 기간:</strong> 최종 보정 사진은 패키지에 따라 촬영일로부터 영업일 기준 5–14일 내에 완성됩니다(미니 최대 5일, 스탠다드 5–10일, 맥시·영상·TFP 7–14일; 대규모 또는 성수기 촬영은 사전 합의 일정 준수).</li>
+                    <li><strong>전달 방식:</strong> 고유 링크로 보호되는 비공개 온라인 Wfolio 갤러리를 통해 화질 압축 없는 원본 해상도로 디지털 전달됩니다.</li>
+                    <li><strong>보관 기간:</strong> 온라인 갤러리는 생성일로부터 최소 60일간 다운로드 가능하며, 수령 즉시 개인 저장장치에 백업해 두실 것을 권장합니다.</li>
                 </ul>
             </section>
 
             <!-- 7. Ginčų sprendimas -->
             <section class="legal-section">
-                <h2 class="legal-h2">7. Ginčų Sprendimas ir Taikytina Teisė</h2>
+                <h2 class="legal-h2">7. 분쟁 해결 및 준거법</h2>
                 <p class="legal-p">
-                    Visi nesutarimai ar ginčai, kilę dėl šių Sąlygų vykdymo, sprendžiami geranoriškomis derybomis. Nepavykus susitarti, ginčai nagrinėjami Lietuvos Respublikos teismuose pagal Paslaugų teikėjo buveinės vietą Kauno mieste, vadovaujantis Lietuvos Respublikos įstatymais.
+                    본 약관과 관련된 모든 분쟁은 원만한 협의를 통해 해결하며, 합의에 이르지 못할 경우 리투아니아 공화국 법령에 따라 카우나스 시 관할 법원에서 심리합니다.
                 </p>
                 <div class="legal-contacts-plain">
-                    <strong>Klausimai ar pastebėjimai:</strong><br>
-                    Jeigu turite klausimų dėl šių taisyklių ar pageidaujate aptarti individualias fotosesijos sąlygas, susisiekite:<br>
-                    El. paštas: <a href="mailto:info@dominikphotofficial.lt">info@dominikphotofficial.lt</a>
+                    <strong>문의 및 의견:</strong><br>
+                    본 약관에 대해 궁금한 점이 있거나 개별 촬영 조건을 논의하고 싶다면 아래로 연락해 주세요:<br>
+                    이메일: <a href="mailto:info@dominikphotofficial.lt">info@dominikphotofficial.lt</a>
                 </div>
             </section>
         </div>
@@ -333,17 +346,17 @@
                 <div class="footer-brand-col">
                     <a href="/kr/" class="footer-logo" aria-label="DP.PORTFOLIO">
                         <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" width="44" height="44" decoding="async" alt="DP.PORTFOLIO" class="logo-img"></span>
-                        <span class="logo-sub">Portfolio</span>
+                        <span class="logo-sub">포트폴리오</span>
                     </a>
-                    <p class="footer-tagline">인물·자동차·행사 사진 및 영상 촬영 · 리투아니아 카우나스 & 슈벤쵸넬랴이</p>
+                    <p class="footer-tagline">인물·자동차·행사 사진 및 영상 촬영 · 리투아니아 카우나스, 슈벤쵸넬랴이.</p>
                     <a href="mailto:info@dominikphotofficial.lt" class="footer-email">info@dominikphotofficial.lt</a>
                 </div>
                 <div class="footer-nav-col">
                     <span class="footer-col-label">내비게이션</span>
-                    <a href="/kr/">포트폴리오</a>
+                    <a href="/kr/">작업물</a>
                     <a href="/kr/tfp-booking/">TFP 신청</a>
                     <a href="/kr/services/">서비스</a>
-                    <a href="/kr/biography/">작가 소개</a>
+                    <a href="/kr/biography/">프로필</a>
                 </div>
                 <div class="footer-nav-col">
                     <span class="footer-col-label">정보</span>

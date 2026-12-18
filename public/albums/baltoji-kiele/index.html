@@ -15,25 +15,38 @@
       'ad_user_data': 'denied',
       'ad_personalization': 'denied',
       'analytics_storage': 'denied',
-      'functionality_storage': 'granted',
+      'functionality_storage': 'denied',
+      'personalization_storage': 'denied',
       'security_storage': 'granted',
       'wait_for_update': 500
     });
     (function(){
       try {
-        var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
-        var v = (localStorage.getItem('dp_cookie_consent') || (m && decodeURIComponent(m[1])) || '').toLowerCase();
-        if (v === 'all') {
+        var raw = localStorage.getItem('dp_cookie_consent');
+        if (!raw) {
+          var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
+          raw = m ? decodeURIComponent(m[1]) : '';
+        }
+        var c = null;
+        if (raw) {
+          var lower = raw.trim().toLowerCase();
+          if (lower === 'all') c = { analytics: true, marketing: true };
+          else if (lower === 'necessary') c = { analytics: false, marketing: false };
+          else if (raw.trim().charAt(0) === '{') c = JSON.parse(raw);
+        }
+        if (c && (c.analytics || c.marketing)) {
           gtag('consent', 'update', {
-            'ad_storage': 'granted',
-            'ad_user_data': 'granted',
-            'ad_personalization': 'granted',
-            'analytics_storage': 'granted'
+            'analytics_storage': c.analytics ? 'granted' : 'denied',
+            'functionality_storage': (c.analytics || c.marketing) ? 'granted' : 'denied',
+            'ad_storage': c.marketing ? 'granted' : 'denied',
+            'ad_user_data': c.marketing ? 'granted' : 'denied',
+            'ad_personalization': c.marketing ? 'granted' : 'denied',
+            'personalization_storage': c.marketing ? 'granted' : 'denied'
           });
-          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
         }
       } catch(e){}
     })();
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
     </script>
     <title>Baltoji kielė – Laukinės Gamtos Galerija | DP.PORTFOLIO</title>
     <meta name="description" content="Baltoji kielė (Motacilla alba) – grakštus Lietuvos paukštis natūralioje aplinkoje. Laukinės gamtos ir paukščių stebėjimo fotografijų serija. 8 kadrai.">
@@ -198,12 +211,12 @@
             <div class="album-intro-copy">
 <h2 data-copy="baltoji-kiele-3">Baltoji kielė</h2>
         <div class="divider"></div>
-        <p data-copy="baltoji-kiele-4">Baltoji kielė (lot. Motacilla alba ) – nedidelis, grakštus paukštis, lengvai atpažįstamas iš ilgos, nuolat krutančios uodegos ir kontrastingų juodai baltų plunksnų. Dažniausiai sutinkama prie vandens telkinių, atviruose laukuose ar sodybose. Šiame albume užfiksuota kielės elgsena, jos vikrumas ir natūrali buveinė, pabrėžiant tyrą gamtos ramybę.</p>
+        <p data-copy="baltoji-kiele-4">Baltoji kielė (lot. <em>Motacilla alba</em>) – nedidelis, vikrus paukštis ilga uodega ir juodai baltomis plunksnomis, dažnai matomas prie vandens ir atviruose laukuose. Serijoje užfiksavau jos judesius ir stebėjimo akimirkas natūralioje aplinkoje.</p>
             </div>
             <div class="album-intro-meta">
                 <div class="album-intro-meta-row">
                     <span class="album-info-label">Apimtis</span>
-                    <span class="album-info-value">8 kadrų</span>
+                    <span class="album-info-value">8 kadrai</span>
                 </div>
                 <div class="album-intro-meta-row">
                     <span class="album-info-label">Vieta</span>

@@ -15,29 +15,42 @@
       'ad_user_data': 'denied',
       'ad_personalization': 'denied',
       'analytics_storage': 'denied',
-      'functionality_storage': 'granted',
+      'functionality_storage': 'denied',
+      'personalization_storage': 'denied',
       'security_storage': 'granted',
       'wait_for_update': 500
     });
     (function(){
       try {
-        var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
-        var v = (localStorage.getItem('dp_cookie_consent') || (m && decodeURIComponent(m[1])) || '').toLowerCase();
-        if (v === 'all') {
+        var raw = localStorage.getItem('dp_cookie_consent');
+        if (!raw) {
+          var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
+          raw = m ? decodeURIComponent(m[1]) : '';
+        }
+        var c = null;
+        if (raw) {
+          var lower = raw.trim().toLowerCase();
+          if (lower === 'all') c = { analytics: true, marketing: true };
+          else if (lower === 'necessary') c = { analytics: false, marketing: false };
+          else if (raw.trim().charAt(0) === '{') c = JSON.parse(raw);
+        }
+        if (c && (c.analytics || c.marketing)) {
           gtag('consent', 'update', {
-            'ad_storage': 'granted',
-            'ad_user_data': 'granted',
-            'ad_personalization': 'granted',
-            'analytics_storage': 'granted'
+            'analytics_storage': c.analytics ? 'granted' : 'denied',
+            'functionality_storage': (c.analytics || c.marketing) ? 'granted' : 'denied',
+            'ad_storage': c.marketing ? 'granted' : 'denied',
+            'ad_user_data': c.marketing ? 'granted' : 'denied',
+            'ad_personalization': c.marketing ? 'granted' : 'denied',
+            'personalization_storage': c.marketing ? 'granted' : 'denied'
           });
-          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
         }
       } catch(e){}
     })();
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
     </script>
-    <title>Palace of the Grand Dukes (Valdovų Rūmai) | DP.PORTFOLIO</title>
-    <meta name="description" content="Historic architecture and stone courtyards of the Palace of the Grand Dukes in Vilnius (10 photos).">
-    <meta name="keywords" content="Valdovų rūmai, Vilnius, istorinė architektūra, Lietuvos paveldas, muziejaus fotografija, DP.PORTFOLIO">
+    <title>Palace of the Grand Dukes in Vilnius – Architecture | DP.PORTFOLIO</title>
+    <meta name="description" content="Palace of the Grand Dukes of Lithuania in Vilnius: historic stonework, Renaissance and Baroque halls and archaeological exhibits. 10 frames.">
+    <meta name="keywords" content="Palace of the Grand Dukes, Vilnius, historic architecture, Lithuanian heritage, museum photography, DP.PORTFOLIO">
     <meta name="author" content="Dominik Šuškevič, DP.PORTFOLIO">
     <meta name="robots" content="index, follow, max-image-preview:large, max-video-preview:-1">
     <link rel="canonical" href="https://dominikphotofficial.lt/en/albums/valdovu-rumai/">
@@ -50,11 +63,11 @@
 
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="DP.PORTFOLIO">
-    <meta property="og:title" content="Palace of the Grand Dukes (Valdovų Rūmai) | DP.PORTFOLIO">
-    <meta property="og:description" content="Historic architecture and stone courtyards of the Palace of the Grand Dukes in Vilnius (10 photos).">
+    <meta property="og:title" content="Palace of the Grand Dukes in Vilnius – Architecture | DP.PORTFOLIO">
+    <meta property="og:description" content="Palace of the Grand Dukes of Lithuania in Vilnius: historic stonework, Renaissance and Baroque halls and archaeological exhibits. 10 frames.">
     <meta property="og:url" content="https://dominikphotofficial.lt/en/albums/valdovu-rumai/">
     <meta property="og:image" content="https://i.postimg.cc/C5XjhNy7/Vilniaus-muziejus.png">
-    <meta property="og:image:alt" content="Valdovų Rūmai Vilniuje architektūros fotografija">
+    <meta property="og:image:alt" content="Architectural photography of the Palace of the Grand Dukes in Vilnius">
     <meta property="og:locale" content="en_US">
     <meta property="og:locale:alternate" content="lt_LT">
     <meta property="og:locale:alternate" content="pl_PL">
@@ -62,10 +75,10 @@
     <meta property="og:locale:alternate" content="ko_KR">
 
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Palace of the Grand Dukes (Valdovų Rūmai) | DP.PORTFOLIO">
-    <meta name="twitter:description" content="Historic architecture and stone courtyards of the Palace of the Grand Dukes in Vilnius (10 photos).">
+    <meta name="twitter:title" content="Palace of the Grand Dukes in Vilnius – Architecture | DP.PORTFOLIO">
+    <meta name="twitter:description" content="Palace of the Grand Dukes of Lithuania in Vilnius: historic stonework, Renaissance and Baroque halls and archaeological exhibits. 10 frames.">
     <meta name="twitter:image" content="https://i.postimg.cc/C5XjhNy7/Vilniaus-muziejus.png">
-    <meta name="twitter:image:alt" content="Valdovų Rūmai Vilniuje architektūros fotografija">
+    <meta name="twitter:image:alt" content="Architectural photography of the Palace of the Grand Dukes in Vilnius">
 
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/style.css">
@@ -73,61 +86,61 @@
     <link rel="manifest" href="/site.webmanifest">
     <script type="application/ld+json">
     {
-      "@context": "https://schema.org",
-      "@graph": [
+    "@context": "https://schema.org",
+    "@graph": [
         {
-          "@type": "ImageGallery",
-          "@id": "https://dominikphotofficial.lt/en/albums/valdovu-rumai/#gallery",
-          "name": "Palace of the Grand Dukes (Valdovų Rūmai) | DP.PORTFOLIO",
-          "headline": "Palace of the Grand Dukes (Valdovų Rūmai) | DP.PORTFOLIO",
-          "description": "Historic architecture and stone courtyards of the Palace of the Grand Dukes in Vilnius (10 photos).",
-          "url": "https://dominikphotofficial.lt/en/albums/valdovu-rumai/",
-          "inLanguage": "en",
-          "image": {
-            "@type": "ImageObject",
-            "url": "https://i.postimg.cc/C5XjhNy7/Vilniaus-muziejus.png"
-          },
-          "numberOfItems": 10,
-          "contentLocation": {
-            "@type": "Place",
-            "name": "Vilnius, Lietuva"
-          },
-          "author": {
-            "@type": "Person",
-            "@id": "https://dominikphotofficial.lt/biography/#dominik",
-            "name": "Dominik Šuškevič",
-            "url": "https://dominikphotofficial.lt/biography/"
-          },
-          "publisher": {
-            "@type": "Organization",
-            "@id": "https://dominikphotofficial.lt/#organization",
-            "name": "DP.PORTFOLIO",
-            "logo": {
-              "@type": "ImageObject",
-              "url": "https://iili.io/fjNLbs4.png"
+            "@type": "ImageGallery",
+            "@id": "https://dominikphotofficial.lt/en/albums/valdovu-rumai/#gallery",
+            "name": "Palace of the Grand Dukes",
+            "headline": "Palace of the Grand Dukes in Vilnius – Architecture | DP.PORTFOLIO",
+            "description": "Palace of the Grand Dukes of Lithuania in Vilnius: historic stonework, Renaissance and Baroque halls and archaeological exhibits. 10 frames.",
+            "url": "https://dominikphotofficial.lt/en/albums/valdovu-rumai/",
+            "inLanguage": "en",
+            "image": {
+                "@type": "ImageObject",
+                "url": "https://i.postimg.cc/C5XjhNy7/Vilniaus-muziejus.png"
+            },
+            "numberOfItems": 10,
+            "contentLocation": {
+                "@type": "Place",
+                "name": "Vilnius, Lithuania"
+            },
+            "author": {
+                "@type": "Person",
+                "@id": "https://dominikphotofficial.lt/en/biography/#dominik",
+                "name": "Dominik Šuškevič",
+                "url": "https://dominikphotofficial.lt/en/biography/"
+            },
+            "publisher": {
+                "@type": "Organization",
+                "@id": "https://dominikphotofficial.lt/#organization",
+                "name": "DP.PORTFOLIO",
+                "logo": {
+                    "@type": "ImageObject",
+                    "url": "https://iili.io/fjNLbs4.png"
+                }
             }
-          }
         },
         {
-          "@type": "BreadcrumbList",
-          "@id": "https://dominikphotofficial.lt/albums/valdovu-rumai/#breadcrumb",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "Home",
-              "item": "https://dominikphotofficial.lt/en/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "Valdovų Rūmai",
-              "item": "https://dominikphotofficial.lt/en/albums/valdovu-rumai/"
-            }
-          ]
+            "@type": "BreadcrumbList",
+            "@id": "https://dominikphotofficial.lt/en/albums/valdovu-rumai/#breadcrumb",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "name": "Home",
+                    "item": "https://dominikphotofficial.lt/en/"
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "name": "Palace of the Grand Dukes",
+                    "item": "https://dominikphotofficial.lt/en/albums/valdovu-rumai/"
+                }
+            ]
         }
-      ]
-    }
+    ]
+}
     </script>
 </head>
 <body class="has-hero series-portraits">
@@ -156,8 +169,8 @@
                     <button type="button" class="nav-close" id="nav-close" aria-label="Close menu">&times;</button>
                 </div>
                 <nav class="mobile-nav">
-                    <a href="/en/" class="nav-link active"><span class="nav-num">01</span><span class="nav-label-text">Portfolio</span></a>
-                    <a href="/en/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">TFP Registration</span></a>
+                    <a href="/en/" class="nav-link active"><span class="nav-num">01</span><span class="nav-label-text">Works</span></a>
+                    <a href="/en/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">TFP Booking</span></a>
                     <a href="/en/services/" class="nav-link"><span class="nav-num">03</span><span class="nav-label-text">Services</span></a>
                     <a href="/en/biography/" class="nav-link"><span class="nav-num">04</span><span class="nav-label-text">Biography</span></a>
                     <a href="/en/about/" class="nav-link"><span class="nav-num">05</span><span class="nav-label-text">About</span></a>
@@ -168,7 +181,7 @@
                 </nav>
             </div>
             <div class="nav-panel-footer">
-                <div class="nav-panel-langs" aria-label="Kalba">
+                <div class="nav-panel-langs" aria-label="Language">
                     <a href="/albums/valdovu-rumai/">LT</a>
                     <a href="/en/albums/valdovu-rumai/" class="active">EN</a>
                     <a href="/pl/albums/valdovu-rumai/">PL</a>
@@ -184,26 +197,26 @@
     </div>
 
     <section class="album-hero">
-        <img src="https://i.postimg.cc/C5XjhNy7/Vilniaus-muziejus.png" alt="Valdovų Rūmai" fetchpriority="high" loading="eager" decoding="async" class="album-hero-img">
+        <img src="https://i.postimg.cc/C5XjhNy7/Vilniaus-muziejus.png" alt="Palace of the Grand Dukes" fetchpriority="high" loading="eager" decoding="async" class="album-hero-img">
         <div class="album-hero-scrim" aria-hidden="true"></div>
         <div class="album-hero-inner">
             <a href="/en/" class="album-back-link">← Albums</a>
-            <span class="album-hero-sub" data-copy="valdovu-rumai-1">Architektūra · 10 kadrų</span>
-            <h1 class="album-hero-title" data-copy="valdovu-rumai-2">Valdovų Rūmai</h1>
+            <span class="album-hero-sub" data-copy="valdovu-rumai-1">Architecture · 10 frames</span>
+            <h1 class="album-hero-title" data-copy="valdovu-rumai-2">Palace of the Grand Dukes</h1>
         </div>
     </section>
 
     <section class="album-intro fade-in-up">
         <div class="album-intro-grid">
             <div class="album-intro-copy">
-<h2 data-copy="valdovu-rumai-3">Valdovų Rūmai</h2>
+<h2 data-copy="valdovu-rumai-3">Palace of the Grand Dukes</h2>
         <div class="divider"></div>
-        <p data-copy="valdovu-rumai-4">Lietuvos didžiųjų kunigaikščių rezidencija Vilniaus Žemutinėje pilyje – tai atkurtas valstybingumo simbolis. Šimtmečius čia plakė Lietuvos Didžiosios Kunigaikštystės politinė ir kultūrinė širdis. Šiame albume užfiksuotos autentiškos mūro liekanos, turtingos archeologinės ekspozicijos bei atkurtos menės, alsuojančios renesanso ir ankstyvojo baroko dvasia.</p>
+        <p data-copy="valdovu-rumai-4">The residence of the Grand Dukes in Vilnius Lower Castle is a reconstructed center of Lithuanian statehood. This series documents the original stonework, archaeological remains and Renaissance and Baroque halls.</p>
             </div>
             <div class="album-intro-meta">
                 <div class="album-intro-meta-row">
-                    <span class="album-info-label">Scope</span>
-                    <span class="album-info-value">10 kadrų</span>
+                    <span class="album-info-label">Size</span>
+                    <span class="album-info-value">10 frames</span>
                 </div>
                 <div class="album-intro-meta-row">
                     <span class="album-info-label">Location</span>
@@ -219,16 +232,16 @@
 
     <main>
         <div class="gallery-grid">
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/C5XjhNy7/Vilniaus-muziejus.png" alt="Valdovų Rūmai 1" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/Xqpf6PPr/Vilniaus-muziejus-01.png" alt="Valdovų Rūmai 2" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/85CWL3Nc/Vilniaus-muziejus-02.png" alt="Valdovų Rūmai 3" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/bJvb1Mpt/Vilniaus-muziejus-03.png" alt="Valdovų Rūmai 4" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/pdRKLrSQ/Vilniaus-muziejus-04.png" alt="Valdovų Rūmai 5" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/TwPmnSfF/Vilniaus-muziejus-05.png" alt="Valdovų Rūmai 6" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/xCdHL7nM/Vilniaus-muziejus-06.png" alt="Valdovų Rūmai 7" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/PrvW6BZ4/Vilniaus-muziejus-07.png" alt="Valdovų Rūmai 8" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/y8qF2vy4/Vilniaus-muziejus-08.png" alt="Valdovų Rūmai 9" loading="lazy"></div>
-            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/66mVf97f/Vilniaus-muziejus-09.png" alt="Valdovų Rūmai 10" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/C5XjhNy7/Vilniaus-muziejus.png" alt="Palace of the Grand Dukes 1" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/Xqpf6PPr/Vilniaus-muziejus-01.png" alt="Palace of the Grand Dukes 2" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/85CWL3Nc/Vilniaus-muziejus-02.png" alt="Palace of the Grand Dukes 3" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/bJvb1Mpt/Vilniaus-muziejus-03.png" alt="Palace of the Grand Dukes 4" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/pdRKLrSQ/Vilniaus-muziejus-04.png" alt="Palace of the Grand Dukes 5" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/TwPmnSfF/Vilniaus-muziejus-05.png" alt="Palace of the Grand Dukes 6" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/xCdHL7nM/Vilniaus-muziejus-06.png" alt="Palace of the Grand Dukes 7" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/PrvW6BZ4/Vilniaus-muziejus-07.png" alt="Palace of the Grand Dukes 8" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/y8qF2vy4/Vilniaus-muziejus-08.png" alt="Palace of the Grand Dukes 9" loading="lazy"></div>
+            <div class="gallery-item fade-in-up"><img decoding="async" src="https://i.postimg.cc/66mVf97f/Vilniaus-muziejus-09.png" alt="Palace of the Grand Dukes 10" loading="lazy"></div>
         </div>
     <section class="portfolio-additions container" hidden><h2>Portraits</h2><div class="portrait-grid"></div></section>
 </main>
@@ -237,16 +250,16 @@
         <div class="album-info-band">
             <div class="album-info-grid">
                 <div class="album-info-col">
-                    <span class="album-info-label">Serija</span>
-                    <span class="album-info-value">Valdovų Rūmai &bull; Vilnius</span>
+                    <span class="album-info-label">Series</span>
+                    <span class="album-info-value">Palace of the Grand Dukes • Vilnius</span>
                 </div>
                 <div class="album-info-col">
                     <span class="album-info-label">Author</span>
                     <span class="album-info-value">Dominik Šuškevič &bull; DP.PORTFOLIO</span>
                 </div>
                 <div class="album-info-col">
-                    <span class="album-info-label">Galerija</span>
-                    <span class="album-info-value">10 kadrų &bull; <a href="/en/" class="album-info-link">Visi albumai &rarr;</a></span>
+                    <span class="album-info-label">Gallery</span>
+                    <span class="album-info-value">10 frames • <a href="/en/" class="album-info-link">All albums →</a></span>
                 </div>
             </div>
         </div>
@@ -256,7 +269,7 @@
         <div class="next-album-inner">
             <div>
                 <span class="next-album-kicker">Next album</span>
-                <h2 class="next-album-title" data-copy="valdovu-rumai-5">M. ir K. Petrauskų Namai</h2>
+                <h2 class="next-album-title" data-copy="valdovu-rumai-5">M. & K. Petrauskai House</h2>
             </div>
             <span class="next-album-arrow" aria-hidden="true">&rarr;</span>
         </div>
@@ -270,13 +283,13 @@
                         <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" width="44" height="44" decoding="async" alt="DP.PORTFOLIO" class="logo-img"></span>
                         <span class="logo-sub">Portfolio</span>
                     </a>
-                    <p class="footer-tagline">Portrait, automotive & event photography and video · Kaunas, Švenčionėliai, Lithuania.</p>
+                    <p class="footer-tagline">Portrait, automotive and event photography & video · Kaunas, Švenčionėliai, Lithuania.</p>
                     <a href="mailto:info@dominikphotofficial.lt" class="footer-email">info@dominikphotofficial.lt</a>
                 </div>
                 <div class="footer-nav-col">
                     <span class="footer-col-label">Navigation</span>
-                    <a href="/en/">Portfolio</a>
-                    <a href="/en/tfp-booking/">TFP Registration</a>
+                    <a href="/en/">Works</a>
+                    <a href="/en/tfp-booking/">TFP Booking</a>
                     <a href="/en/services/">Services</a>
                     <a href="/en/biography/">Biography</a>
                 </div>

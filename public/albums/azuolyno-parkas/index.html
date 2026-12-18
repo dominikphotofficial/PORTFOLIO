@@ -15,28 +15,41 @@
       'ad_user_data': 'denied',
       'ad_personalization': 'denied',
       'analytics_storage': 'denied',
-      'functionality_storage': 'granted',
+      'functionality_storage': 'denied',
+      'personalization_storage': 'denied',
       'security_storage': 'granted',
       'wait_for_update': 500
     });
     (function(){
       try {
-        var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
-        var v = (localStorage.getItem('dp_cookie_consent') || (m && decodeURIComponent(m[1])) || '').toLowerCase();
-        if (v === 'all') {
+        var raw = localStorage.getItem('dp_cookie_consent');
+        if (!raw) {
+          var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
+          raw = m ? decodeURIComponent(m[1]) : '';
+        }
+        var c = null;
+        if (raw) {
+          var lower = raw.trim().toLowerCase();
+          if (lower === 'all') c = { analytics: true, marketing: true };
+          else if (lower === 'necessary') c = { analytics: false, marketing: false };
+          else if (raw.trim().charAt(0) === '{') c = JSON.parse(raw);
+        }
+        if (c && (c.analytics || c.marketing)) {
           gtag('consent', 'update', {
-            'ad_storage': 'granted',
-            'ad_user_data': 'granted',
-            'ad_personalization': 'granted',
-            'analytics_storage': 'granted'
+            'analytics_storage': c.analytics ? 'granted' : 'denied',
+            'functionality_storage': (c.analytics || c.marketing) ? 'granted' : 'denied',
+            'ad_storage': c.marketing ? 'granted' : 'denied',
+            'ad_user_data': c.marketing ? 'granted' : 'denied',
+            'ad_personalization': c.marketing ? 'granted' : 'denied',
+            'personalization_storage': c.marketing ? 'granted' : 'denied'
           });
-          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
         }
       } catch(e){}
     })();
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
     </script>
     <title>Ąžuolyno Parkas Kaune – Gamtos Galerija | DP.PORTFOLIO</title>
-    <meta name="description" content="Kauno Ąžuolyno parkas – unikalus gamtos ir kultūros paveldo kampelis su šimtamečiais ąžuolais, takais ir ramybės akimirkomis. 55 nuotraukų serija.">
+    <meta name="description" content="Kauno Ąžuolyno parko gamtos ir paveldo nuotraukos: apie 770 šimtamečių ąžuolų, parko takai ir rytinė šviesa. 55 kadrai.">
     <meta name="keywords" content="Ąžuolyno parkas, Kaunas fotografija, gamtos paveldas, parko nuotraukos, DP.PORTFOLIO">
     <meta name="author" content="Dominik Šuškevič, DP.PORTFOLIO">
     <meta name="robots" content="index, follow, max-image-preview:large, max-video-preview:-1">
@@ -51,7 +64,7 @@
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="DP.PORTFOLIO">
     <meta property="og:title" content="Ąžuolyno Parkas Kaune – Gamtos Galerija | DP.PORTFOLIO">
-    <meta property="og:description" content="Kauno Ąžuolyno parkas – unikalus gamtos ir kultūros paveldo kampelis su šimtamečiais ąžuolais, takais ir ramybės akimirkomis. 55 nuotraukų serija.">
+    <meta property="og:description" content="Kauno Ąžuolyno parko gamtos ir paveldo nuotraukos: apie 770 šimtamečių ąžuolų, parko takai ir rytinė šviesa. 55 kadrai.">
     <meta property="og:url" content="https://dominikphotofficial.lt/albums/azuolyno-parkas/">
     <meta property="og:image" content="https://i.postimg.cc/zXFTVDHQ/street-azuolynas-01.jpg">
     <meta property="og:image:alt" content="Ąžuolyno parkas Kaune fotografijų galerija">
@@ -63,7 +76,7 @@
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Ąžuolyno Parkas Kaune – Gamtos Galerija | DP.PORTFOLIO">
-    <meta name="twitter:description" content="Kauno Ąžuolyno parkas – unikalus gamtos ir kultūros paveldo kampelis su šimtamečiais ąžuolais, takais ir ramybės akimirkomis. 55 nuotraukų serija.">
+    <meta name="twitter:description" content="Kauno Ąžuolyno parko gamtos ir paveldo nuotraukos: apie 770 šimtamečių ąžuolų, parko takai ir rytinė šviesa. 55 kadrai.">
     <meta name="twitter:image" content="https://i.postimg.cc/zXFTVDHQ/street-azuolynas-01.jpg">
     <meta name="twitter:image:alt" content="Ąžuolyno parkas Kaune fotografijų galerija">
 
@@ -80,7 +93,7 @@
           "@id": "https://dominikphotofficial.lt/albums/azuolyno-parkas/#gallery",
           "name": "Ąžuolyno Parkas",
           "headline": "Ąžuolyno Parkas Kaune – Gamtos Galerija | DP.PORTFOLIO",
-          "description": "Kauno Ąžuolyno parkas – unikalus gamtos ir kultūros paveldo kampelis su šimtamečiais ąžuolais, takais ir ramybės akimirkomis. 55 nuotraukų serija.",
+          "description": "Kauno Ąžuolyno parko gamtos ir paveldo nuotraukos: apie 770 šimtamečių ąžuolų, parko takai ir rytinė šviesa. 55 kadrai.",
           "url": "https://dominikphotofficial.lt/albums/azuolyno-parkas/",
           "inLanguage": "lt",
           "image": {
@@ -198,12 +211,12 @@
             <div class="album-intro-copy">
 <h2 data-copy="azuolyno-parkas-3">Ąžuolyno Parkas</h2>
         <div class="divider"></div>
-        <p data-copy="azuolyno-parkas-4">Ąžuolyno parkas Kaune yra vertingas gamtos ir kultūros paveldo objektas, kuriame skaičiuojama apie 770 senųjų ąžuolų. Ši erdvė šimtmečius tarnauja kaip miesto gyventojų atgaivos vieta. Dominikphotofficial nuotraukose atsiskleidžia gili laukinės gamtos ramybė, slepianti ilgaamžę istoriją ir kviečianti atitrūkti nuo intensyvios miesto dinamikos.</p>
+        <p data-copy="azuolyno-parkas-4">Ąžuolyno parke Kaune auga apie 770 senųjų ąžuolų – tai viena svarbiausių gamtos ir paveldo vietų mieste. Fotografuodamas čia ieškojau ramių parko vietų ir šviesos toliau nuo miesto gatvių šurmulio.</p>
             </div>
             <div class="album-intro-meta">
                 <div class="album-intro-meta-row">
                     <span class="album-info-label">Apimtis</span>
-                    <span class="album-info-value">55 kadrų</span>
+                    <span class="album-info-value">55 kadrai</span>
                 </div>
                 <div class="album-intro-meta-row">
                     <span class="album-info-label">Vieta</span>

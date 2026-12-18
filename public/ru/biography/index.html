@@ -12,29 +12,42 @@
       'ad_user_data': 'denied',
       'ad_personalization': 'denied',
       'analytics_storage': 'denied',
-      'functionality_storage': 'granted',
+      'functionality_storage': 'denied',
+      'personalization_storage': 'denied',
       'security_storage': 'granted',
       'wait_for_update': 500
     });
     (function(){
       try {
-        var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
-        var v = (localStorage.getItem('dp_cookie_consent') || (m && decodeURIComponent(m[1])) || '').toLowerCase();
-        if (v === 'all') {
+        var raw = localStorage.getItem('dp_cookie_consent');
+        if (!raw) {
+          var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
+          raw = m ? decodeURIComponent(m[1]) : '';
+        }
+        var c = null;
+        if (raw) {
+          var lower = raw.trim().toLowerCase();
+          if (lower === 'all') c = { analytics: true, marketing: true };
+          else if (lower === 'necessary') c = { analytics: false, marketing: false };
+          else if (raw.trim().charAt(0) === '{') c = JSON.parse(raw);
+        }
+        if (c && (c.analytics || c.marketing)) {
           gtag('consent', 'update', {
-            'ad_storage': 'granted',
-            'ad_user_data': 'granted',
-            'ad_personalization': 'granted',
-            'analytics_storage': 'granted'
+            'analytics_storage': c.analytics ? 'granted' : 'denied',
+            'functionality_storage': (c.analytics || c.marketing) ? 'granted' : 'denied',
+            'ad_storage': c.marketing ? 'granted' : 'denied',
+            'ad_user_data': c.marketing ? 'granted' : 'denied',
+            'ad_personalization': c.marketing ? 'granted' : 'denied',
+            'personalization_storage': c.marketing ? 'granted' : 'denied'
           });
-          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
         }
       } catch(e){}
     })();
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
     </script>
-    <title>Доминик Шушкевич – Фотограф и видеограф | DP.PORTFOLIO</title>
-    <meta name="description" content="Творческая биография фотографа и режиссёра Доминика Шушкевича: фотосерии с 2023 года и победа на фестивале FEST 2026.">
-    <meta name="keywords" content="Доминик Шушкевич биография, фотограф Каунас, FEST 2026">
+    <title>Доминик Шушкевич – Фотограф в Каунасе | DP.PORTFOLIO</title>
+    <meta name="description" content="Фотограф и видеограф в Каунасе из Швянчёнеляй. С 2023 г. снимаю персональные, автомобильные и природные серии, а также фильм — победитель FEST 2026.">
+    <meta name="keywords" content="Доминик Шушкевич, фотограф Каунас, биография, видео, Frozen Time What If, кинофестиваль FEST 2026, DP.PORTFOLIO">
     <meta name="author" content="Dominik Šuškevič, DP.PORTFOLIO">
     <meta name="robots" content="index, follow, max-image-preview:large, max-video-preview:-1">
     <link rel="canonical" href="https://dominikphotofficial.lt/ru/biography/">
@@ -46,10 +59,10 @@
     <link rel="alternate" hreflang="x-default" href="https://dominikphotofficial.lt/biography/">
     <meta property="og:type" content="profile">
     <meta property="og:site_name" content="DP.PORTFOLIO">
-    <meta property="og:title" content="Доминик Шушкевич – Фотограф и видеограф | DP.PORTFOLIO">
-    <meta property="og:description" content="Творческая биография фотографа и режиссёра Доминика Шушкевича: фотосерии с 2023 года и победа на фестивале FEST 2026.">
+    <meta property="og:title" content="Доминик Шушкевич – Фотограф в Каунасе | DP.PORTFOLIO">
+    <meta property="og:description" content="Фотограф и видеограф в Каунасе из Швянчёнеляй. С 2023 г. снимаю персональные, автомобильные и природные серии, а также фильм — победитель FEST 2026.">
     <meta property="og:image" content="https://dominikphotofficial.lt/assets/dominik-portretas.jpg">
-    <meta property="og:image:alt" content="Dominik Šuškevič portretas">
+    <meta property="og:image:alt" content="Портрет Доминика Шушкевича">
     <meta property="og:url" content="https://dominikphotofficial.lt/ru/biography/">
     <meta property="og:locale" content="ru_RU">
     <meta property="og:locale:alternate" content="lt_LT">
@@ -57,9 +70,9 @@
     <meta property="og:locale:alternate" content="pl_PL">
     <meta property="og:locale:alternate" content="ko_KR">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Доминик Шушкевич – Фотограф и видеограф | DP.PORTFOLIO">
-    <meta name="twitter:description" content="Творческая биография фотографа и режиссёра Доминика Шушкевича: фотосерии с 2023 года и победа на фестивале FEST 2026.">
-    <meta name="twitter:image:alt" content="Dominik Šuškevič portretas">
+    <meta name="twitter:title" content="Доминик Шушкевич – Фотограф в Каунасе | DP.PORTFOLIO">
+    <meta name="twitter:description" content="Фотограф и видеограф в Каунасе из Швянчёнеляй. Творческий путь с 2023 г. и победа на FEST 2026.">
+    <meta name="twitter:image:alt" content="Портрет Доминика Шушкевича">
     <meta name="twitter:image" content="https://dominikphotofficial.lt/assets/dominik-portretas.jpg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -69,74 +82,74 @@
     <link rel="manifest" href="/site.webmanifest">
     <script type="application/ld+json">
     {
-      "@context": "https://schema.org",
-      "@graph": [
+    "@context": "https://schema.org",
+    "@graph": [
         {
-          "@type": "ProfilePage",
-          "@id": "https://dominikphotofficial.lt/ru/biography/#webpage",
-          "url": "https://dominikphotofficial.lt/ru/biography/",
-          "name": "Dominik Šuškevič – Fotografas Kaune | DP.PORTFOLIO",
-          "description": "Творческая биография фотографа и режиссёра Доминика Шушкевича: фотосерии с 2023 года и победа на фестивале FEST 2026.",
-          "inLanguage": "ru",
-          "isPartOf": {
-            "@id": "https://dominikphotofficial.lt/#website"
-          },
-          "breadcrumb": {
-            "@id": "https://dominikphotofficial.lt/biography/#breadcrumb"
-          },
-          "mainEntity": {
-            "@id": "https://dominikphotofficial.lt/biography/#dominik"
-          }
-        },
-        {
-          "@type": "BreadcrumbList",
-          "@id": "https://dominikphotofficial.lt/biography/#breadcrumb",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "Главная",
-              "item": "https://dominikphotofficial.lt/ru/"
+            "@type": "ProfilePage",
+            "@id": "https://dominikphotofficial.lt/ru/biography/#webpage",
+            "url": "https://dominikphotofficial.lt/ru/biography/",
+            "name": "Доминик Шушкевич – Фотограф в Каунасе | DP.PORTFOLIO",
+            "description": "Фотограф и видеограф в Каунасе из Швянчёнеляй. С 2023 г. снимаю персональные, автомобильные и природные серии, а также фильм — победитель FEST 2026.",
+            "inLanguage": "ru",
+            "isPartOf": {
+                "@id": "https://dominikphotofficial.lt/#website"
             },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "Biografija",
-              "item": "https://dominikphotofficial.lt/ru/biography/"
+            "breadcrumb": {
+                "@id": "https://dominikphotofficial.lt/ru/biography/#breadcrumb"
+            },
+            "mainEntity": {
+                "@id": "https://dominikphotofficial.lt/ru/biography/#dominik"
             }
-          ]
         },
         {
-          "@type": "Person",
-          "@id": "https://dominikphotofficial.lt/biography/#dominik",
-          "name": "Dominik Šuškevič",
-          "image": "https://dominikphotofficial.lt/assets/dominik-portretas.jpg",
-          "jobTitle": "Fotografas ir vaizdo kūrėjas",
-          "url": "https://dominikphotofficial.lt/biography/",
-          "homeLocation": {
-            "@type": "Place",
-            "name": "Kaunas, Lietuva"
-          },
-          "knowsAbout": [
-            "Asmeninė fotografija",
-            "Automobilių fotografija",
-            "Renginių fotografija",
-            "Gamtos fotografija",
-            "Ilgesnio formato vaizdo įrašai"
-          ],
-          "award": "I-oji vieta jaunesniojoje kategorijoje – 6-asis tarptautinis mokinių kino festivalis „Ąžuolynas“ (FEST 2026)",
-          "worksFor": {
-            "@id": "https://dominikphotofficial.lt/#organization"
-          },
-          "sameAs": [
-            "https://www.instagram.com/dominikphotofficial/",
-            "https://www.youtube.com/@dominikphotofficial",
-            "https://www.imdb.com/title/tt42315532/"
-          ],
-          "description": "Lietuvos fotografas ir vaizdo kūrėjas Kaune iš Švenčionėlių. Dirba su asmeninėmis, automobilių, gamtos fotosesijomis ir ilgesnio formato vaizdo įrašais."
+            "@type": "BreadcrumbList",
+            "@id": "https://dominikphotofficial.lt/ru/biography/#breadcrumb",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "name": "Главная",
+                    "item": "https://dominikphotofficial.lt/ru/"
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "name": "Биография",
+                    "item": "https://dominikphotofficial.lt/ru/biography/"
+                }
+            ]
+        },
+        {
+            "@type": "Person",
+            "@id": "https://dominikphotofficial.lt/ru/biography/#dominik",
+            "name": "Доминик Шушкевич",
+            "image": "https://dominikphotofficial.lt/assets/dominik-portretas.jpg",
+            "jobTitle": "Фотограф и видеограф",
+            "url": "https://dominikphotofficial.lt/ru/biography/",
+            "homeLocation": {
+                "@type": "Place",
+                "name": "Каунас, Литва"
+            },
+            "knowsAbout": [
+                "Asmeninė fotografija",
+                "Automobilių fotografija",
+                "Renginių fotografija",
+                "Gamtos fotografija",
+                "Ilgesnio formato vaizdo įrašai"
+            ],
+            "award": "1-е место в младшей категории – 6-й Международный школьный кинофестиваль «Ąžuolynas» (FEST 2026)",
+            "worksFor": {
+                "@id": "https://dominikphotofficial.lt/#organization"
+            },
+            "sameAs": [
+                "https://www.instagram.com/dominikphotofficial/",
+                "https://www.youtube.com/@dominikphotofficial",
+                "https://www.imdb.com/title/tt42315532/"
+            ],
+            "description": "Литовский фотограф и видеограф из Швянчёнеляй, работающий в Каунасе. Снимает портреты, автомобили, природу и горизонтальные видео."
         }
-      ]
-    }
+    ]
+}
     </script>
     <style>
         .bio-profile-grid {
@@ -269,7 +282,7 @@
         <div class="header-container">
             <a href="/ru/" class="logo" aria-label="DP.PORTFOLIO">
                 <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" width="44" height="44" decoding="async" alt="DP.PORTFOLIO" class="logo-img"></span>
-                <span class="logo-sub">Portfolio</span>
+                <span class="logo-sub">Портфолио</span>
             </a>
             <button type="button" class="burger" id="burger-menu" aria-label="Открыть меню" aria-expanded="false" aria-controls="nav-overlay">
                 <span></span>
@@ -288,18 +301,18 @@
                 </div>
                 <nav class="mobile-nav">
                     <a href="/ru/" class="nav-link"><span class="nav-num">01</span><span class="nav-label-text">Работы</span></a>
-                    <a href="/ru/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">TFP Регистрация</span></a>
+                    <a href="/ru/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">TFP Заявка</span></a>
                     <a href="/ru/services/" class="nav-link"><span class="nav-num">03</span><span class="nav-label-text">Услуги</span></a>
                     <a href="/ru/biography/" class="nav-link active"><span class="nav-num">04</span><span class="nav-label-text">Биография</span></a>
                     <a href="/ru/about/" class="nav-link"><span class="nav-num">05</span><span class="nav-label-text">О проекте</span></a>
                     <a href="/ru/contacts/" class="nav-link"><span class="nav-num">06</span><span class="nav-label-text">Контакты</span></a>
-                    <a href="/ru/faq/" class="nav-link nav-secondary"><span class="nav-label-text">FAQ</span></a>
+                    <a href="/ru/faq/" class="nav-link nav-secondary"><span class="nav-label-text">Частые вопросы</span></a>
                     <a href="/ru/privacy-policy/" class="nav-link nav-secondary"><span class="nav-label-text">Политика конфиденциальности</span></a>
                     <a href="/ru/terms-of-service/" class="nav-link nav-secondary"><span class="nav-label-text">Условия оказания услуг</span></a>
                 </nav>
             </div>
             <div class="nav-panel-footer">
-                <div class="nav-panel-langs" aria-label="Kalba">
+                <div class="nav-panel-langs" aria-label="Язык">
                     <a href="/biography/">LT</a>
                     <a href="/en/biography/">EN</a>
                     <a href="/pl/biography/">PL</a>
@@ -317,36 +330,36 @@
     <main class="container">
         <section class="card-surface bio-profile-grid fade-in-up">
             <div>
-                <div class="bio-portrait-frame"><img src="/assets/dominik-portretas.jpg" width="500" height="800" fetchpriority="high" loading="eager" decoding="async" alt="Fotografas Dominik Šuškevič"></div>
+                <div class="bio-portrait-frame"><img src="/assets/dominik-portretas.jpg" width="500" height="800" fetchpriority="high" loading="eager" decoding="async" alt="Фотограф Доминик Шушкевич"></div>
                 <section class="portfolio-additions" hidden><div class="portrait-grid"></div></section>
-                <p class="bio-portrait-caption" data-copy="biography-1">Dominik Šuškevič &middot; Fotografija &amp; Vaizdo įrašai</p>
+                <p class="bio-portrait-caption" data-copy="biography-1">Доминик Шушкевич · Фотография и Видео</p>
             </div>
 
             <div>
-                <span class="feature-kicker" style="display: block; margin-bottom: var(--sp-2);">Biografija &middot; Fotografas ir vaizdo kūrėjas</span>
-                <h1 style="font-size: var(--fs-xl); margin-bottom: var(--sp-2);">Dominik Šuškevič</h1>
-                <p style="font-size: var(--fs-sm); color: var(--text-muted); margin-bottom: var(--sp-3);">Fotografas &middot; Каунас и Швенчёнеляй</p>
+                <span class="feature-kicker" style="display: block; margin-bottom: var(--sp-2);">Биография · Фотограф и видеограф</span>
+                <h1 style="font-size: var(--fs-xl); margin-bottom: var(--sp-2);">Доминик Шушкевич</h1>
+                <p style="font-size: var(--fs-sm); color: var(--text-muted); margin-bottom: var(--sp-3);">Фотограф · Каунас и Швянчёнеляй</p>
 
                 <p style="margin-bottom: var(--sp-4);">
-                    Fotografuoti ir filmuoti pradėjau norėdamas užfiksuoti tikrus žmones, automobilius ir vietas taip, kaip jie atrodo iš tikrųjų – be dirbtinio pagražinimo ir perteklinių efektų.
+                    Я начал снимать фото и видео, чтобы показывать реальных людей, машины и места такими, какие они есть на самом деле — без искусственных украшений и лишних эффектов.
                 </p>
 
                 <div class="bio-facts-grid">
                     <div>
-                        <span class="bio-fact-label">Gimimo data</span>
-                        <span class="bio-fact-val">2011 m. spalio 5 d.</span>
+                        <span class="bio-fact-label">Дата рождения</span>
+                        <span class="bio-fact-val">5 октября 2011 г.</span>
                     </div>
                     <div>
-                        <span class="bio-fact-label">Kilmė</span>
-                        <span class="bio-fact-val">Švenčionėliai, Lietuva</span>
+                        <span class="bio-fact-label">Родной город</span>
+                        <span class="bio-fact-val">Швянчёнеляй, Литва</span>
                     </div>
                     <div>
-                        <span class="bio-fact-label">Pagrindinė lokacija</span>
-                        <span class="bio-fact-val">Kaunas</span>
+                        <span class="bio-fact-label">Основная локация</span>
+                        <span class="bio-fact-val">Каунас</span>
                     </div>
                     <div>
-                        <span class="bio-fact-label">Veiklos kryptys</span>
-                        <span class="bio-fact-val">Fotografija ir ilgesni vaizdo įrašai</span>
+                        <span class="bio-fact-label">Направления</span>
+                        <span class="bio-fact-val">Фотография и длинные видеоролики</span>
                     </div>
                 </div>
             </div>
@@ -356,42 +369,42 @@
             <article class="card-surface bio-chapter fade-in-up">
                 <div class="bio-chapter-head">
                     <span class="bio-chapter-num">01</span>
-                    <h2 data-copy="biography-2">Kur dirbu ir kas įkvepia</h2>
+                    <h2 data-copy="biography-2">Где снимаю и что вдохновляет</h2>
                 </div>
-                <p data-copy="biography-3">Nors šiuo metu gyvenu ir daugiausia dirbu Kaune, nemaža dalis mano gamtos ir žiemos serijų gimsta gimtuosiuose Švenčionėliuose bei Švenčionių rajone – prie Žeimenos upės, Cirkliškio dvaro ir Sirvėtos parke.</p>
-                <p data-copy="biography-4">Fotografuoju tiek gamtą bei žirgus, tiek miesto gatves, automobilių susitikimus ir žmones. Man svarbiausia – tinkama šviesa, tikra nuotaika ir švarus, tvarkingas kadras.</p>
+                <p data-copy="biography-3">Хотя сейчас я живу и в основном работаю в Каунасе, значительная часть моих природных и зимних серий рождается в родных Швянчёнеляй и Швянчёнском районе — у реки Жеймяны, усадьбы Цирклишкис и в парке Сирвета.</p>
+                <p data-copy="biography-4">Я снимаю природу и лошадей, городские улицы, автосходки и людей. Главное для меня — верный свет, живое настроение и чистый, выверенный кадр.</p>
             </article>
 
             <article class="card-surface bio-chapter fade-in-up">
                 <div class="bio-chapter-head">
                     <span class="bio-chapter-num">02</span>
-                    <h2 data-copy="biography-5">Kelias nuo 2023 m.</h2>
+                    <h2 data-copy="biography-5">Путь с 2023 года</h2>
                 </div>
-                <p data-copy="biography-6">Nuo 2023 metų nuosekliai dirbu su fotografija ir vaizdo įrašais. Nuo pirmųjų gamtos ir gatvės kadrų perėjau prie užsakomų asmeninių bei automobilių fotosesijų, renginių reportažų, TFP projektų ir trumpojo kino.</p>
-                <p data-copy="biography-7">Kiekvienas projektas padėjo išgryninti stilių: tiksli kompozicija, natūralios spalvos ir atsakingas retušas be dirbtinių filtrų.</p>
+                <p data-copy="biography-6">С 2023 года я последовательно занимаюсь фотографией и видео. От первых природных и уличных кадров перешёл к заказным портретным и автомобильным фотосессиям, репортажам, TFP-проектам и короткометражному кино.</p>
+                <p data-copy="biography-7">Каждый проект помог отточить стиль: точная композиция, естественные цвета и аккуратная ретушь без навязчивых фильтров.</p>
             </article>
 
             <article class="card-surface bio-chapter fade-in-up">
                 <div class="bio-chapter-head">
                     <span class="bio-chapter-num">03</span>
-                    <h2 data-copy="biography-8">Filmas „Frozen Time: What If“ – I-oji vieta FEST 2026</h2>
+                    <h2 data-copy="biography-8">Фильм «Frozen Time: What If» – 1-е место FEST 2026</h2>
                 </div>
-                <p style="font-size: var(--fs-sm); color: var(--accent); font-weight: var(--fw-medium);">I-oji vieta jaunesniojoje kategorijoje &middot; 6-asis „Ąžuolyno“ kino festivalis (FEST 2026)</p>
+                <p style="font-size: var(--fs-sm); color: var(--accent); font-weight: var(--fw-medium);">1-е место в младшей категории · 6-й кинофестиваль «Ąžuolynas» (FEST 2026)</p>
                 <div class="bio-film-grid">
                     <div>
                         <p style="margin-bottom: var(--sp-3);">
-                            Svarbus įvertinimas – mano režisuotas trumpametražis filmas <strong>„Frozen Time: What If“</strong>, kuris <strong>2026 m. balandžio 30 d.</strong> 6-ajame tarptautiniame mokinių kino festivalyje „Ąžuolynas“ (Kauno tarptautinė gimnazija) laimėjo <strong>I-ąją vietą jaunesniojoje kategorijoje</strong>.
+                            Важное достижение — снятый мной короткометражный фильм <strong>«Frozen Time: What If»</strong>, который <strong>30 апреля 2026 г.</strong> на 6-м Международном школьном кинофестивале «Ąžuolynas» (Каунасская международная гимназия) занял <strong>1-е место в младшей категории</strong>.
                         </p>
                         <p style="color: var(--text-muted); margin-bottom: var(--sp-4);">
-                            Nufilmuotas 2026 m. sausį Cirkliškio dvaro apylinkėse, filmas pasakoja apie šeimą, gamtą ir prisiminimus, kurie šildo net ir šalčiausią žiemą.
+                            Снятый в январе 2026 года в окрестностях усадьбы Цирклишкис фильм рассказывает о семье, природе и воспоминаниях, которые согревают даже самой холодной зимой.
                         </p>
                         <div class="feature-cta-row">
-                            <a href="/ru/frozen-time/" class="btn-primary">Plačiau apie filmą &rarr;</a>
-                            <a href="https://www.imdb.com/title/tt42315532/" target="_blank" rel="noopener noreferrer" class="btn-secondary">IMDb profilis &#8599;</a>
+                            <a href="/ru/frozen-time/" class="btn-primary">Подробнее о фильме →</a>
+                            <a href="https://www.imdb.com/title/tt42315532/" target="_blank" rel="noopener noreferrer" class="btn-secondary">Профиль IMDb &#8599;</a>
                         </div>
                     </div>
                     <a href="/ru/frozen-time/" class="bio-poster-link">
-                        <img src="https://i.postimg.cc/9FtL9g39/Frozen-Time-poster.png" width="533" height="800" loading="lazy" decoding="async" alt="Frozen Time: What If Plakatas">
+                        <img src="https://i.postimg.cc/9FtL9g39/Frozen-Time-poster.png" width="533" height="800" loading="lazy" decoding="async" alt="Постер фильма Frozen Time: What If">
                     </a>
                 </div>
             </article>
@@ -399,21 +412,21 @@
             <article class="card-surface bio-chapter fade-in-up">
                 <div class="bio-chapter-head">
                     <span class="bio-chapter-num">04</span>
-                    <h2 data-copy="biography-9">Kryptis nuo 2026-ųjų</h2>
+                    <h2 data-copy="biography-9">Курс с 2026 года</h2>
                 </div>
-                <p data-copy="biography-10">2026-aisiais toliau plečiu asmeninių ir automobilių fotosesijų kryptį Kaune bei filmuoju ilgesnio formato renginių ir YouTube vaizdo įrašus su tvarkingu baziniu montažu.</p>
-                <p data-copy="biography-11">Kiekviename užsakyme siekiu aiškios komunikacijos, sklandaus proceso ir nuotraukų ar vaizdo įrašų, į kuriuos norisi sugrįžti po metų.</p>
+                <p data-copy="biography-10">В 2026 году я продолжаю развивать персональные и автомобильные фотосессии в Каунасе, а также снимаю длинные ролики с мероприятий и для YouTube с аккуратным базовым монтажом.</p>
+                <p data-copy="biography-11">В каждом заказе для меня важны чёткая коммуникация, спокойный процесс и снимки или видео, к которым приятно возвращаться спустя годы.</p>
             </article>
 
             <div class="bio-quote-block fade-in-up">
-                <p class="bio-quote-text" data-copy="biography-12">„Kai atsiranda idėja – atsiranda energija.“</p>
-                <span class="bio-quote-author">&mdash; Dominik Šuškevič</span>
+                <p class="bio-quote-text" data-copy="biography-12">«Когда появляется идея — появляется энергия.»</p>
+                <span class="bio-quote-author">— Доминик Шушкевич</span>
             </div>
 
             <div class="bio-actions fade-in-up">
-                <a href="/ru/" class="btn-primary">Peržiūrėti Darbų Galeriją</a>
-                <a href="/ru/services/" class="btn-secondary">Fotosesijų Paslaugos</a>
-                <a href="/ru/tfp-booking/" class="btn-secondary">TFP Bendradarbiavimas</a>
+                <a href="/ru/" class="btn-primary">Смотреть Галерею Работ</a>
+                <a href="/ru/services/" class="btn-secondary">Услуги Фотосессий</a>
+                <a href="/ru/tfp-booking/" class="btn-secondary">TFP Сотрудничество</a>
                 <a href="/ru/contacts/" class="btn-secondary">Связаться</a>
             </div>
         </div>
@@ -425,15 +438,15 @@
                 <div class="footer-brand-col">
                     <a href="/ru/" class="footer-logo" aria-label="DP.PORTFOLIO">
                         <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" width="44" height="44" decoding="async" alt="DP.PORTFOLIO" class="logo-img"></span>
-                        <span class="logo-sub">Portfolio</span>
+                        <span class="logo-sub">Портфолио</span>
                     </a>
-                    <p class="footer-tagline">Портретная, автомобильная и репортажная фотография и видео · Каунас, Швенчёнеляй, Литва.</p>
+                    <p class="footer-tagline">Портретная, автомобильная и событийная фотография и видео · Каунас, Швянчёнеляй, Литва.</p>
                     <a href="mailto:info@dominikphotofficial.lt" class="footer-email">info@dominikphotofficial.lt</a>
                 </div>
                 <div class="footer-nav-col">
                     <span class="footer-col-label">Навигация</span>
                     <a href="/ru/">Работы</a>
-                    <a href="/ru/tfp-booking/">TFP Регистрация</a>
+                    <a href="/ru/tfp-booking/">TFP Заявка</a>
                     <a href="/ru/services/">Услуги</a>
                     <a href="/ru/biography/">Биография</a>
                 </div>
@@ -441,7 +454,7 @@
                     <span class="footer-col-label">Информация</span>
                     <a href="/ru/about/">О проекте</a>
                     <a href="/ru/contacts/">Контакты</a>
-                    <a href="/ru/faq/">FAQ</a>
+                    <a href="/ru/faq/">Частые вопросы</a>
                     <a href="/ru/privacy-policy/">Политика конфиденциальности</a>
                     <a href="/ru/terms-of-service/">Условия оказания услуг</a>
                 </div>

@@ -12,28 +12,41 @@
       'ad_user_data': 'denied',
       'ad_personalization': 'denied',
       'analytics_storage': 'denied',
-      'functionality_storage': 'granted',
+      'functionality_storage': 'denied',
+      'personalization_storage': 'denied',
       'security_storage': 'granted',
       'wait_for_update': 500
     });
     (function(){
       try {
-        var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
-        var v = (localStorage.getItem('dp_cookie_consent') || (m && decodeURIComponent(m[1])) || '').toLowerCase();
-        if (v === 'all') {
+        var raw = localStorage.getItem('dp_cookie_consent');
+        if (!raw) {
+          var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
+          raw = m ? decodeURIComponent(m[1]) : '';
+        }
+        var c = null;
+        if (raw) {
+          var lower = raw.trim().toLowerCase();
+          if (lower === 'all') c = { analytics: true, marketing: true };
+          else if (lower === 'necessary') c = { analytics: false, marketing: false };
+          else if (raw.trim().charAt(0) === '{') c = JSON.parse(raw);
+        }
+        if (c && (c.analytics || c.marketing)) {
           gtag('consent', 'update', {
-            'ad_storage': 'granted',
-            'ad_user_data': 'granted',
-            'ad_personalization': 'granted',
-            'analytics_storage': 'granted'
+            'analytics_storage': c.analytics ? 'granted' : 'denied',
+            'functionality_storage': (c.analytics || c.marketing) ? 'granted' : 'denied',
+            'ad_storage': c.marketing ? 'granted' : 'denied',
+            'ad_user_data': c.marketing ? 'granted' : 'denied',
+            'ad_personalization': c.marketing ? 'granted' : 'denied',
+            'personalization_storage': c.marketing ? 'granted' : 'denied'
           });
-          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
         }
       } catch(e){}
     })();
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
     </script>
-    <title>작가 사진 컬렉션 | DP.PORTFOLIO</title>
-    <meta name="description" content="DP.PORTFOLIO 갤러리에 공개된 Dominik Šuškevič의 작가 사진 컬렉션입니다.">
+    <title>오리지널 포토 앨범 | DP.PORTFOLIO</title>
+    <meta name="description" content="DP.PORTFOLIO 갤러리의 도미니크 슈슈케비치 오리지널 사진 컬렉션: 리투아니아 인물 촬영, 행사 및 창작 프로젝트.">
     <meta name="author" content="Dominik Šuškevič, DP.PORTFOLIO">
     <meta name="robots" content="noindex, follow">
     <link rel="canonical" href="https://dominikphotofficial.lt/kr/albums/collection/">
@@ -46,8 +59,8 @@
     <meta property="og:url" content="https://dominikphotofficial.lt/kr/albums/collection/">
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="DP.PORTFOLIO">
-    <meta property="og:title" content="작가 사진 컬렉션 | DP.PORTFOLIO">
-    <meta property="og:description" content="DP.PORTFOLIO 갤러리에 공개된 Dominik Šuškevič의 작가 사진 컬렉션입니다.">
+    <meta property="og:title" content="오리지널 포토 앨범 | DP.PORTFOLIO">
+    <meta property="og:description" content="DP.PORTFOLIO 갤러리의 도미니크 슈슈케비치 사진 컬렉션.">
     <meta property="og:image" content="https://dominikphotofficial.lt/assets/paslaugos-02.jpg">
     <meta property="og:locale" content="ko_KR">
     <meta property="og:locale:alternate" content="lt_LT">
@@ -55,48 +68,48 @@
     <meta property="og:locale:alternate" content="pl_PL">
     <meta property="og:locale:alternate" content="ru_RU">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="작가 사진 컬렉션 | DP.PORTFOLIO">
-    <meta name="twitter:description" content="DP.PORTFOLIO 갤러리에 공개된 Dominik Šuškevič의 작가 사진 컬렉션입니다.">
+    <meta name="twitter:title" content="오리지널 포토 앨범 | DP.PORTFOLIO">
+    <meta name="twitter:description" content="DP.PORTFOLIO 갤러리의 도미니크 슈슈케비치 사진 컬렉션.">
     <meta name="twitter:image" content="https://dominikphotofficial.lt/assets/paslaugos-02.jpg">
     <link rel="stylesheet" href="/style.css">
     <link rel="icon" type="image/png" href="https://iili.io/fjNLbs4.png">
     <link rel="manifest" href="/site.webmanifest">
     <script type="application/ld+json">
     {
-      "@context": "https://schema.org",
-      "@graph": [
+    "@context": "https://schema.org",
+    "@graph": [
         {
-          "@type": "ImageGallery",
-          "name": "작가 사진 컬렉션 | DP.PORTFOLIO",
-          "description": "DP.PORTFOLIO 갤러리에 공개된 Dominik Šuškevič의 작가 사진 컬렉션입니다.",
-          "url": "https://dominikphotofficial.lt/kr/albums/collection/",
-          "inLanguage": "ko",
-          "author": {
-            "@id": "https://dominikphotofficial.lt/biography/#dominik"
-          },
-          "publisher": {
-            "@id": "https://dominikphotofficial.lt/#organization"
-          }
+            "@type": "ImageGallery",
+            "name": "오리지널 포토 앨범 | DP.PORTFOLIO",
+            "description": "DP.PORTFOLIO 갤러리의 도미니크 슈슈케비치 사진 컬렉션.",
+            "url": "https://dominikphotofficial.lt/kr/albums/collection/",
+            "inLanguage": "ko",
+            "author": {
+                "@id": "https://dominikphotofficial.lt/kr/biography/#dominik"
+            },
+            "publisher": {
+                "@id": "https://dominikphotofficial.lt/#organization"
+            }
         },
         {
-          "@type": "BreadcrumbList",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "홈",
-              "item": "https://dominikphotofficial.lt/kr/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "작가 앨범",
-              "item": "https://dominikphotofficial.lt/kr/albums/collection/"
-            }
-          ]
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "name": "홈",
+                    "item": "https://dominikphotofficial.lt/kr/"
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "name": "오리지널 앨범",
+                    "item": "https://dominikphotofficial.lt/kr/albums/collection/"
+                }
+            ]
         }
-      ]
-    }
+    ]
+}
     </script>
 </head>
 <body class="series-urban">
@@ -107,7 +120,7 @@
         <div class="header-container">
             <a href="/kr/" class="logo" aria-label="DP.PORTFOLIO">
                 <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" width="44" height="44" decoding="async" alt="DP.PORTFOLIO" class="logo-img"></span>
-                <span class="logo-sub">Portfolio</span>
+                <span class="logo-sub">포트폴리오</span>
             </a>
             <button type="button" class="burger" id="burger-menu" aria-label="메뉴 열기" aria-expanded="false" aria-controls="nav-overlay">
                 <span></span>
@@ -125,10 +138,10 @@
                     <button type="button" class="nav-close" id="nav-close" aria-label="메뉴 닫기">&times;</button>
                 </div>
                 <nav class="mobile-nav">
-                    <a href="/kr/" class="nav-link active"><span class="nav-num">01</span><span class="nav-label-text">포트폴리오</span></a>
+                    <a href="/kr/" class="nav-link active"><span class="nav-num">01</span><span class="nav-label-text">작업물</span></a>
                     <a href="/kr/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">TFP 신청</span></a>
                     <a href="/kr/services/" class="nav-link"><span class="nav-num">03</span><span class="nav-label-text">서비스</span></a>
-                    <a href="/kr/biography/" class="nav-link"><span class="nav-num">04</span><span class="nav-label-text">작가 소개</span></a>
+                    <a href="/kr/biography/" class="nav-link"><span class="nav-num">04</span><span class="nav-label-text">프로필</span></a>
                     <a href="/kr/about/" class="nav-link"><span class="nav-num">05</span><span class="nav-label-text">소개</span></a>
                     <a href="/kr/contacts/" class="nav-link"><span class="nav-num">06</span><span class="nav-label-text">문의</span></a>
                     <a href="/kr/faq/" class="nav-link nav-secondary"><span class="nav-label-text">자주 묻는 질문</span></a>
@@ -137,7 +150,7 @@
                 </nav>
             </div>
             <div class="nav-panel-footer">
-                <div class="nav-panel-langs" aria-label="Kalba">
+                <div class="nav-panel-langs" aria-label="언어">
                     <a href="/albums/collection/">LT</a>
                     <a href="/en/albums/collection/">EN</a>
                     <a href="/pl/albums/collection/">PL</a>
@@ -152,24 +165,24 @@
         </div>
     </div>
 
-    <main class="container page-section"><a href="/kr/">← 앨범 목록</a><h1 id="collection-title">작가 앨범</h1><section class="portfolio-additions" hidden><div class="portrait-grid"></div></section></main>
+    <main class="container page-section"><a href="/kr/">← 앨범 목록</a><h1 id="collection-title">오리지널 앨범</h1><section class="portfolio-additions" hidden><div class="portrait-grid"></div></section></main>
     <footer class="footer-minimal">
         <div class="footer-min-container">
             <div class="footer-editorial-grid">
                 <div class="footer-brand-col">
                     <a href="/kr/" class="footer-logo" aria-label="DP.PORTFOLIO">
                         <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" width="44" height="44" decoding="async" alt="DP.PORTFOLIO" class="logo-img"></span>
-                        <span class="logo-sub">Portfolio</span>
+                        <span class="logo-sub">포트폴리오</span>
                     </a>
-                    <p class="footer-tagline">인물·자동차·행사 사진 및 영상 촬영 · 리투아니아 카우나스 & 슈벤쵸넬랴이</p>
+                    <p class="footer-tagline">인물·자동차·행사 사진 및 영상 촬영 · 리투아니아 카우나스, 슈벤쵸넬랴이.</p>
                     <a href="mailto:info@dominikphotofficial.lt" class="footer-email">info@dominikphotofficial.lt</a>
                 </div>
                 <div class="footer-nav-col">
                     <span class="footer-col-label">내비게이션</span>
-                    <a href="/kr/">포트폴리오</a>
+                    <a href="/kr/">작업물</a>
                     <a href="/kr/tfp-booking/">TFP 신청</a>
                     <a href="/kr/services/">서비스</a>
-                    <a href="/kr/biography/">작가 소개</a>
+                    <a href="/kr/biography/">프로필</a>
                 </div>
                 <div class="footer-nav-col">
                     <span class="footer-col-label">정보</span>
@@ -208,7 +221,7 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
         </button>
         <div class="lightbox-image-wrapper">
-            <img id="lightbox-img" src="" alt="사진 미리보기">
+            <img id="lightbox-img" src="" alt="사진 크게 보기">
         </div>
         <button type="button" class="lightbox-next" aria-label="다음 사진">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>

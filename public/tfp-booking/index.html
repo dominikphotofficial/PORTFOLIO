@@ -15,25 +15,38 @@
       'ad_user_data': 'denied',
       'ad_personalization': 'denied',
       'analytics_storage': 'denied',
-      'functionality_storage': 'granted',
+      'functionality_storage': 'denied',
+      'personalization_storage': 'denied',
       'security_storage': 'granted',
       'wait_for_update': 500
     });
     (function(){
       try {
-        var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
-        var v = (localStorage.getItem('dp_cookie_consent') || (m && decodeURIComponent(m[1])) || '').toLowerCase();
-        if (v === 'all') {
+        var raw = localStorage.getItem('dp_cookie_consent');
+        if (!raw) {
+          var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
+          raw = m ? decodeURIComponent(m[1]) : '';
+        }
+        var c = null;
+        if (raw) {
+          var lower = raw.trim().toLowerCase();
+          if (lower === 'all') c = { analytics: true, marketing: true };
+          else if (lower === 'necessary') c = { analytics: false, marketing: false };
+          else if (raw.trim().charAt(0) === '{') c = JSON.parse(raw);
+        }
+        if (c && (c.analytics || c.marketing)) {
           gtag('consent', 'update', {
-            'ad_storage': 'granted',
-            'ad_user_data': 'granted',
-            'ad_personalization': 'granted',
-            'analytics_storage': 'granted'
+            'analytics_storage': c.analytics ? 'granted' : 'denied',
+            'functionality_storage': (c.analytics || c.marketing) ? 'granted' : 'denied',
+            'ad_storage': c.marketing ? 'granted' : 'denied',
+            'ad_user_data': c.marketing ? 'granted' : 'denied',
+            'ad_personalization': c.marketing ? 'granted' : 'denied',
+            'personalization_storage': c.marketing ? 'granted' : 'denied'
           });
-          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
         }
       } catch(e){}
     })();
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
     </script>
     <title>TFP Fotosesija Kaune – Registracija | DP.PORTFOLIO</title>
     <meta name="description" content="Nemokamos TFP fotosesijos Kaune: portretai, automobiliai ir kūrybinės idėjos. Užpildykite anketą, aptarkime vietą ir gaukite 10–15 paruoštų nuotraukų.">
@@ -616,31 +629,31 @@
                             <div class="dp-carousel-track" role="list">
                                 <figure class="dp-carousel-slide is-active" role="listitem">
                                     <picture>
-                                        <source srcset="assets/tfp-01.webp" type="image/webp">
+                                        <source srcset="/assets/tfp-01.webp" type="image/webp">
                                         <img src="/assets/tfp-01.jpg" width="670" height="800" fetchpriority="high" loading="eager" decoding="async" alt="TFP portretinė fotosesija auksinių laukų šviesoje" style="object-position: center 22%;">
                                     </picture>
                                 </figure>
                                 <figure class="dp-carousel-slide" role="listitem">
                                     <picture>
-                                        <source srcset="assets/tfp-02.webp" type="image/webp">
+                                        <source srcset="/assets/tfp-02.webp" type="image/webp">
                                         <img src="/assets/tfp-02.jpg" width="600" height="800" loading="lazy" decoding="async" alt="Natūralus TFP moters portretas gamtos apsuptyje" style="object-position: center 20%;">
                                     </picture>
                                 </figure>
                                 <figure class="dp-carousel-slide" role="listitem">
                                     <picture>
-                                        <source srcset="assets/tfp-03.webp" type="image/webp">
+                                        <source srcset="/assets/tfp-03.webp" type="image/webp">
                                         <img src="/assets/tfp-03.jpg" width="600" height="800" loading="lazy" decoding="async" alt="TFP fotosesija automobilyje prie Audi vairo" style="object-position: center center;">
                                     </picture>
                                 </figure>
                                 <figure class="dp-carousel-slide" role="listitem">
                                     <picture>
-                                        <source srcset="assets/tfp-04.webp" type="image/webp">
+                                        <source srcset="/assets/tfp-04.webp" type="image/webp">
                                         <img src="/assets/tfp-04.jpg" width="600" height="800" loading="lazy" decoding="async" alt="TFP fotosesija su sidabriniu Audi automobiliu gamtoje" style="object-position: center 22%;">
                                     </picture>
                                 </figure>
                                 <figure class="dp-carousel-slide" role="listitem">
                                     <picture>
-                                        <source srcset="assets/tfp-05.webp" type="image/webp">
+                                        <source srcset="/assets/tfp-05.webp" type="image/webp">
                                         <img src="/assets/tfp-05.jpg" width="533" height="800" loading="lazy" decoding="async" alt="Šiltas mamos ir vaiko TFP portretas prie spalvotos sienos" style="object-position: center 25%;">
                                     </picture>
                                 </figure>

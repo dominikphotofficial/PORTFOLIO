@@ -15,25 +15,38 @@
       'ad_user_data': 'denied',
       'ad_personalization': 'denied',
       'analytics_storage': 'denied',
-      'functionality_storage': 'granted',
+      'functionality_storage': 'denied',
+      'personalization_storage': 'denied',
       'security_storage': 'granted',
       'wait_for_update': 500
     });
     (function(){
       try {
-        var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
-        var v = (localStorage.getItem('dp_cookie_consent') || (m && decodeURIComponent(m[1])) || '').toLowerCase();
-        if (v === 'all') {
+        var raw = localStorage.getItem('dp_cookie_consent');
+        if (!raw) {
+          var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
+          raw = m ? decodeURIComponent(m[1]) : '';
+        }
+        var c = null;
+        if (raw) {
+          var lower = raw.trim().toLowerCase();
+          if (lower === 'all') c = { analytics: true, marketing: true };
+          else if (lower === 'necessary') c = { analytics: false, marketing: false };
+          else if (raw.trim().charAt(0) === '{') c = JSON.parse(raw);
+        }
+        if (c && (c.analytics || c.marketing)) {
           gtag('consent', 'update', {
-            'ad_storage': 'granted',
-            'ad_user_data': 'granted',
-            'ad_personalization': 'granted',
-            'analytics_storage': 'granted'
+            'analytics_storage': c.analytics ? 'granted' : 'denied',
+            'functionality_storage': (c.analytics || c.marketing) ? 'granted' : 'denied',
+            'ad_storage': c.marketing ? 'granted' : 'denied',
+            'ad_user_data': c.marketing ? 'granted' : 'denied',
+            'ad_personalization': c.marketing ? 'granted' : 'denied',
+            'personalization_storage': c.marketing ? 'granted' : 'denied'
           });
-          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
         }
       } catch(e){}
     })();
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
     </script>
     <title>Fotosesijos Kaune – Paslaugos ir Kainos | DP.PORTFOLIO</title>
     <meta name="description" content="Fotosesijos Kaune nuo 15 €: Mini (15 €), Standartinė (30 €), Maksi (45 €) ir ilgesnio formato vaizdo filmavimas (60 €). Aiškios kainos ir Wfolio galerija.">
@@ -669,7 +682,7 @@
             <div class="service-card fade-in-up">
                 <div class="service-img-wrapper">
                     <picture>
-                        <source srcset="assets/paslaugos-01.webp" type="image/webp">
+                        <source srcset="/assets/paslaugos-01.webp" type="image/webp">
                         <img src="/assets/paslaugos-01.jpg" width="533" height="800" loading="lazy" decoding="async" alt="Automobilių renginys – juodas kupė su ugnies liepsnomis iš duslintuvų" class="service-img" style="object-position: center 80%;">
                     </picture>
                 </div>
@@ -696,7 +709,7 @@
                 <span class="featured-badge">Populiariausias</span>
                 <div class="service-img-wrapper">
                     <picture>
-                        <source srcset="assets/paslaugos-02.webp" type="image/webp">
+                        <source srcset="/assets/paslaugos-02.webp" type="image/webp">
                         <img src="/assets/paslaugos-02.jpg" width="1200" height="800" loading="lazy" decoding="async" alt="Asmeninė fotosesija žalioje pievoje auksinės valandos šviesoje" class="service-img" style="object-position: center 45%;">
                     </picture>
                 </div>
@@ -722,7 +735,7 @@
             <div class="service-card fade-in-up">
                 <div class="service-img-wrapper">
                     <picture>
-                        <source srcset="assets/paslaugos-03.webp" type="image/webp">
+                        <source srcset="/assets/paslaugos-03.webp" type="image/webp">
                         <img src="/assets/paslaugos-03.jpg" width="1102" height="800" loading="lazy" decoding="async" alt="Žirgo ir raitelės šuolis per kliūtį Žeimenos žirgų stovykloje" class="service-img" style="object-position: center 35%;">
                     </picture>
                 </div>
@@ -774,19 +787,19 @@
                     <div class="dp-carousel-track" role="list">
                         <figure class="dp-carousel-slide is-active" role="listitem">
                             <picture>
-                                <source srcset="assets/paslaugos-01.webp" type="image/webp">
+                                <source srcset="/assets/paslaugos-01.webp" type="image/webp">
                                 <img src="/assets/paslaugos-01.jpg" width="533" height="800" fetchpriority="high" loading="eager" decoding="async" alt="Automobilių renginys – juodas kupė su ugnies liepsnomis iš duslintuvų">
                             </picture>
                         </figure>
                         <figure class="dp-carousel-slide" role="listitem">
                             <picture>
-                                <source srcset="assets/paslaugos-02.webp" type="image/webp">
+                                <source srcset="/assets/paslaugos-02.webp" type="image/webp">
                                 <img src="/assets/paslaugos-02.jpg" width="1200" height="800" loading="lazy" decoding="async" alt="Asmeninė fotosesija žalioje pievoje auksinės valandos šviesoje">
                             </picture>
                         </figure>
                         <figure class="dp-carousel-slide" role="listitem">
                             <picture>
-                                <source srcset="assets/paslaugos-03.webp" type="image/webp">
+                                <source srcset="/assets/paslaugos-03.webp" type="image/webp">
                                 <img src="/assets/paslaugos-03.jpg" width="1102" height="800" loading="lazy" decoding="async" alt="Žirgo ir raitelės šuolis per kliūtį Žeimenos žirgų stovykloje">
                             </picture>
                         </figure>

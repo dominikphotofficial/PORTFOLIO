@@ -12,29 +12,42 @@
       'ad_user_data': 'denied',
       'ad_personalization': 'denied',
       'analytics_storage': 'denied',
-      'functionality_storage': 'granted',
+      'functionality_storage': 'denied',
+      'personalization_storage': 'denied',
       'security_storage': 'granted',
       'wait_for_update': 500
     });
     (function(){
       try {
-        var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
-        var v = (localStorage.getItem('dp_cookie_consent') || (m && decodeURIComponent(m[1])) || '').toLowerCase();
-        if (v === 'all') {
+        var raw = localStorage.getItem('dp_cookie_consent');
+        if (!raw) {
+          var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
+          raw = m ? decodeURIComponent(m[1]) : '';
+        }
+        var c = null;
+        if (raw) {
+          var lower = raw.trim().toLowerCase();
+          if (lower === 'all') c = { analytics: true, marketing: true };
+          else if (lower === 'necessary') c = { analytics: false, marketing: false };
+          else if (raw.trim().charAt(0) === '{') c = JSON.parse(raw);
+        }
+        if (c && (c.analytics || c.marketing)) {
           gtag('consent', 'update', {
-            'ad_storage': 'granted',
-            'ad_user_data': 'granted',
-            'ad_personalization': 'granted',
-            'analytics_storage': 'granted'
+            'analytics_storage': c.analytics ? 'granted' : 'denied',
+            'functionality_storage': (c.analytics || c.marketing) ? 'granted' : 'denied',
+            'ad_storage': c.marketing ? 'granted' : 'denied',
+            'ad_user_data': c.marketing ? 'granted' : 'denied',
+            'ad_personalization': c.marketing ? 'granted' : 'denied',
+            'personalization_storage': c.marketing ? 'granted' : 'denied'
           });
-          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
         }
       } catch(e){}
     })();
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
     </script>
-    <title>Dominik Šuškevič – Fotograf i twórca wideo | DP.PORTFOLIO</title>
-    <meta name="description" content="Biografia fotografa i twórcy filmowego Dominika Šuškeviča: albumy od 2023 r. oraz I miejsce na festiwalu filmowym FEST 2026.">
-    <meta name="keywords" content="Dominik Šuškevič biografia, fotograf Kowno, FEST 2026">
+    <title>Dominik Šuškevič – Fotograf w Kownie | DP.PORTFOLIO</title>
+    <meta name="description" content="Fotograf i twórca wideo w Kownie, pochodzący ze Święcianek. Od 2023 r. realizuję sesje indywidualne, motoryzacyjne, przyrodnicze oraz nagrodzony film FEST 2026.">
+    <meta name="keywords" content="Dominik Šuškevič, fotograf Kowno, biografia, wideo, Frozen Time What If, festiwal filmowy Ąžuolynas FEST 2026, DP.PORTFOLIO">
     <meta name="author" content="Dominik Šuškevič, DP.PORTFOLIO">
     <meta name="robots" content="index, follow, max-image-preview:large, max-video-preview:-1">
     <link rel="canonical" href="https://dominikphotofficial.lt/pl/biography/">
@@ -46,10 +59,10 @@
     <link rel="alternate" hreflang="x-default" href="https://dominikphotofficial.lt/biography/">
     <meta property="og:type" content="profile">
     <meta property="og:site_name" content="DP.PORTFOLIO">
-    <meta property="og:title" content="Dominik Šuškevič – Fotograf i twórca wideo | DP.PORTFOLIO">
-    <meta property="og:description" content="Biografia fotografa i twórcy filmowego Dominika Šuškeviča: albumy od 2023 r. oraz I miejsce na festiwalu filmowym FEST 2026.">
+    <meta property="og:title" content="Dominik Šuškevič – Fotograf w Kownie | DP.PORTFOLIO">
+    <meta property="og:description" content="Fotograf i twórca wideo w Kownie, pochodzący ze Święcianek. Od 2023 r. realizuję sesje indywidualne, motoryzacyjne, przyrodnicze oraz nagrodzony film FEST 2026.">
     <meta property="og:image" content="https://dominikphotofficial.lt/assets/dominik-portretas.jpg">
-    <meta property="og:image:alt" content="Dominik Šuškevič portretas">
+    <meta property="og:image:alt" content="Portret Dominika Šuškeviča">
     <meta property="og:url" content="https://dominikphotofficial.lt/pl/biography/">
     <meta property="og:locale" content="pl_PL">
     <meta property="og:locale:alternate" content="lt_LT">
@@ -57,9 +70,9 @@
     <meta property="og:locale:alternate" content="ru_RU">
     <meta property="og:locale:alternate" content="ko_KR">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Dominik Šuškevič – Fotograf i twórca wideo | DP.PORTFOLIO">
-    <meta name="twitter:description" content="Biografia fotografa i twórcy filmowego Dominika Šuškeviča: albumy od 2023 r. oraz I miejsce na festiwalu filmowym FEST 2026.">
-    <meta name="twitter:image:alt" content="Dominik Šuškevič portretas">
+    <meta name="twitter:title" content="Dominik Šuškevič – Fotograf w Kownie | DP.PORTFOLIO">
+    <meta name="twitter:description" content="Fotograf i twórca wideo w Kownie ze Święcianek. Droga twórcza od 2023 r. oraz nagroda FEST 2026.">
+    <meta name="twitter:image:alt" content="Portret Dominika Šuškeviča">
     <meta name="twitter:image" content="https://dominikphotofficial.lt/assets/dominik-portretas.jpg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -69,74 +82,74 @@
     <link rel="manifest" href="/site.webmanifest">
     <script type="application/ld+json">
     {
-      "@context": "https://schema.org",
-      "@graph": [
+    "@context": "https://schema.org",
+    "@graph": [
         {
-          "@type": "ProfilePage",
-          "@id": "https://dominikphotofficial.lt/pl/biography/#webpage",
-          "url": "https://dominikphotofficial.lt/pl/biography/",
-          "name": "Dominik Šuškevič – Fotografas Kaune | DP.PORTFOLIO",
-          "description": "Biografia fotografa i twórcy filmowego Dominika Šuškeviča: albumy od 2023 r. oraz I miejsce na festiwalu filmowym FEST 2026.",
-          "inLanguage": "pl",
-          "isPartOf": {
-            "@id": "https://dominikphotofficial.lt/#website"
-          },
-          "breadcrumb": {
-            "@id": "https://dominikphotofficial.lt/biography/#breadcrumb"
-          },
-          "mainEntity": {
-            "@id": "https://dominikphotofficial.lt/biography/#dominik"
-          }
-        },
-        {
-          "@type": "BreadcrumbList",
-          "@id": "https://dominikphotofficial.lt/biography/#breadcrumb",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "Strona główna",
-              "item": "https://dominikphotofficial.lt/pl/"
+            "@type": "ProfilePage",
+            "@id": "https://dominikphotofficial.lt/pl/biography/#webpage",
+            "url": "https://dominikphotofficial.lt/pl/biography/",
+            "name": "Dominik Šuškevič – Fotograf w Kownie | DP.PORTFOLIO",
+            "description": "Fotograf i twórca wideo w Kownie, pochodzący ze Święcianek. Od 2023 r. realizuję sesje indywidualne, motoryzacyjne, przyrodnicze oraz nagrodzony film FEST 2026.",
+            "inLanguage": "pl",
+            "isPartOf": {
+                "@id": "https://dominikphotofficial.lt/#website"
             },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "Biografija",
-              "item": "https://dominikphotofficial.lt/pl/biography/"
+            "breadcrumb": {
+                "@id": "https://dominikphotofficial.lt/pl/biography/#breadcrumb"
+            },
+            "mainEntity": {
+                "@id": "https://dominikphotofficial.lt/pl/biography/#dominik"
             }
-          ]
         },
         {
-          "@type": "Person",
-          "@id": "https://dominikphotofficial.lt/biography/#dominik",
-          "name": "Dominik Šuškevič",
-          "image": "https://dominikphotofficial.lt/assets/dominik-portretas.jpg",
-          "jobTitle": "Fotografas ir vaizdo kūrėjas",
-          "url": "https://dominikphotofficial.lt/biography/",
-          "homeLocation": {
-            "@type": "Place",
-            "name": "Kaunas, Lietuva"
-          },
-          "knowsAbout": [
-            "Asmeninė fotografija",
-            "Automobilių fotografija",
-            "Renginių fotografija",
-            "Gamtos fotografija",
-            "Ilgesnio formato vaizdo įrašai"
-          ],
-          "award": "I-oji vieta jaunesniojoje kategorijoje – 6-asis tarptautinis mokinių kino festivalis „Ąžuolynas“ (FEST 2026)",
-          "worksFor": {
-            "@id": "https://dominikphotofficial.lt/#organization"
-          },
-          "sameAs": [
-            "https://www.instagram.com/dominikphotofficial/",
-            "https://www.youtube.com/@dominikphotofficial",
-            "https://www.imdb.com/title/tt42315532/"
-          ],
-          "description": "Lietuvos fotografas ir vaizdo kūrėjas Kaune iš Švenčionėlių. Dirba su asmeninėmis, automobilių, gamtos fotosesijomis ir ilgesnio formato vaizdo įrašais."
+            "@type": "BreadcrumbList",
+            "@id": "https://dominikphotofficial.lt/pl/biography/#breadcrumb",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "name": "Strona główna",
+                    "item": "https://dominikphotofficial.lt/pl/"
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "name": "Biografia",
+                    "item": "https://dominikphotofficial.lt/pl/biography/"
+                }
+            ]
+        },
+        {
+            "@type": "Person",
+            "@id": "https://dominikphotofficial.lt/pl/biography/#dominik",
+            "name": "Dominik Šuškevič",
+            "image": "https://dominikphotofficial.lt/assets/dominik-portretas.jpg",
+            "jobTitle": "Fotograf i twórca wideo",
+            "url": "https://dominikphotofficial.lt/pl/biography/",
+            "homeLocation": {
+                "@type": "Place",
+                "name": "Kowno, Litwa"
+            },
+            "knowsAbout": [
+                "Asmeninė fotografija",
+                "Automobilių fotografija",
+                "Renginių fotografija",
+                "Gamtos fotografija",
+                "Ilgesnio formato vaizdo įrašai"
+            ],
+            "award": "I miejsce w kategorii młodszej – 6. Międzynarodowy Festiwal Filmów Uczniowskich „Ąžuolynas” (FEST 2026)",
+            "worksFor": {
+                "@id": "https://dominikphotofficial.lt/#organization"
+            },
+            "sameAs": [
+                "https://www.instagram.com/dominikphotofficial/",
+                "https://www.youtube.com/@dominikphotofficial",
+                "https://www.imdb.com/title/tt42315532/"
+            ],
+            "description": "Litewski fotograf i twórca wideo działający w Kownie i Święciankach. Zajmuje się sesjami indywidualnymi, motoryzacyjnymi, przyrodniczymi oraz dłuższymi formami wideo."
         }
-      ]
-    }
+    ]
+}
     </script>
     <style>
         .bio-profile-grid {
@@ -288,18 +301,18 @@
                 </div>
                 <nav class="mobile-nav">
                     <a href="/pl/" class="nav-link"><span class="nav-num">01</span><span class="nav-label-text">Prace</span></a>
-                    <a href="/pl/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">Rejestracja TFP</span></a>
+                    <a href="/pl/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">Zgłoszenie TFP</span></a>
                     <a href="/pl/services/" class="nav-link"><span class="nav-num">03</span><span class="nav-label-text">Usługi</span></a>
                     <a href="/pl/biography/" class="nav-link active"><span class="nav-num">04</span><span class="nav-label-text">Biografia</span></a>
-                    <a href="/pl/about/" class="nav-link"><span class="nav-num">05</span><span class="nav-label-text">O projekcie</span></a>
+                    <a href="/pl/about/" class="nav-link"><span class="nav-num">05</span><span class="nav-label-text">O mnie</span></a>
                     <a href="/pl/contacts/" class="nav-link"><span class="nav-num">06</span><span class="nav-label-text">Kontakt</span></a>
                     <a href="/pl/faq/" class="nav-link nav-secondary"><span class="nav-label-text">FAQ</span></a>
                     <a href="/pl/privacy-policy/" class="nav-link nav-secondary"><span class="nav-label-text">Polityka prywatności</span></a>
-                    <a href="/pl/terms-of-service/" class="nav-link nav-secondary"><span class="nav-label-text">Warunki usług</span></a>
+                    <a href="/pl/terms-of-service/" class="nav-link nav-secondary"><span class="nav-label-text">Regulamin</span></a>
                 </nav>
             </div>
             <div class="nav-panel-footer">
-                <div class="nav-panel-langs" aria-label="Kalba">
+                <div class="nav-panel-langs" aria-label="Język">
                     <a href="/biography/">LT</a>
                     <a href="/en/biography/">EN</a>
                     <a href="/pl/biography/" class="active">PL</a>
@@ -317,36 +330,36 @@
     <main class="container">
         <section class="card-surface bio-profile-grid fade-in-up">
             <div>
-                <div class="bio-portrait-frame"><img src="/assets/dominik-portretas.jpg" width="500" height="800" fetchpriority="high" loading="eager" decoding="async" alt="Fotografas Dominik Šuškevič"></div>
+                <div class="bio-portrait-frame"><img src="/assets/dominik-portretas.jpg" width="500" height="800" fetchpriority="high" loading="eager" decoding="async" alt="Fotograf Dominik Šuškevič"></div>
                 <section class="portfolio-additions" hidden><div class="portrait-grid"></div></section>
-                <p class="bio-portrait-caption" data-copy="biography-1">Dominik Šuškevič &middot; Fotografija &amp; Vaizdo įrašai</p>
+                <p class="bio-portrait-caption" data-copy="biography-1">Dominik Šuškevič · Fotografia & Wideo</p>
             </div>
 
             <div>
-                <span class="feature-kicker" style="display: block; margin-bottom: var(--sp-2);">Biografija &middot; Fotografas ir vaizdo kūrėjas</span>
+                <span class="feature-kicker" style="display: block; margin-bottom: var(--sp-2);">Biografia · Fotograf i twórca wideo</span>
                 <h1 style="font-size: var(--fs-xl); margin-bottom: var(--sp-2);">Dominik Šuškevič</h1>
-                <p style="font-size: var(--fs-sm); color: var(--text-muted); margin-bottom: var(--sp-3);">Fotografas &middot; Kowno i Švenčionėliai</p>
+                <p style="font-size: var(--fs-sm); color: var(--text-muted); margin-bottom: var(--sp-3);">Fotograf · Kowno i Święcianki</p>
 
                 <p style="margin-bottom: var(--sp-4);">
-                    Fotografuoti ir filmuoti pradėjau norėdamas užfiksuoti tikrus žmones, automobilius ir vietas taip, kaip jie atrodo iš tikrųjų – be dirbtinio pagražinimo ir perteklinių efektų.
+                    Zacząłem fotografować i filmować, aby pokazywać prawdziwych ludzi, samochody i miejsca takimi, jakie są naprawdę – bez sztucznego upiększania i przesadnych efektów.
                 </p>
 
                 <div class="bio-facts-grid">
                     <div>
-                        <span class="bio-fact-label">Gimimo data</span>
-                        <span class="bio-fact-val">2011 m. spalio 5 d.</span>
+                        <span class="bio-fact-label">Data urodzenia</span>
+                        <span class="bio-fact-val">5 października 2011 r.</span>
                     </div>
                     <div>
-                        <span class="bio-fact-label">Kilmė</span>
-                        <span class="bio-fact-val">Švenčionėliai, Lietuva</span>
+                        <span class="bio-fact-label">Pochodzenie</span>
+                        <span class="bio-fact-val">Święcianki, Litwa</span>
                     </div>
                     <div>
-                        <span class="bio-fact-label">Pagrindinė lokacija</span>
-                        <span class="bio-fact-val">Kaunas</span>
+                        <span class="bio-fact-label">Główna lokalizacja</span>
+                        <span class="bio-fact-val">Kowno</span>
                     </div>
                     <div>
-                        <span class="bio-fact-label">Veiklos kryptys</span>
-                        <span class="bio-fact-val">Fotografija ir ilgesni vaizdo įrašai</span>
+                        <span class="bio-fact-label">Kierunki pracy</span>
+                        <span class="bio-fact-val">Fotografia i dłuższe filmy</span>
                     </div>
                 </div>
             </div>
@@ -356,42 +369,42 @@
             <article class="card-surface bio-chapter fade-in-up">
                 <div class="bio-chapter-head">
                     <span class="bio-chapter-num">01</span>
-                    <h2 data-copy="biography-2">Kur dirbu ir kas įkvepia</h2>
+                    <h2 data-copy="biography-2">Gdzie pracuję i co mnie inspiruje</h2>
                 </div>
-                <p data-copy="biography-3">Nors šiuo metu gyvenu ir daugiausia dirbu Kaune, nemaža dalis mano gamtos ir žiemos serijų gimsta gimtuosiuose Švenčionėliuose bei Švenčionių rajone – prie Žeimenos upės, Cirkliškio dvaro ir Sirvėtos parke.</p>
-                <p data-copy="biography-4">Fotografuoju tiek gamtą bei žirgus, tiek miesto gatves, automobilių susitikimus ir žmones. Man svarbiausia – tinkama šviesa, tikra nuotaika ir švarus, tvarkingas kadras.</p>
+                <p data-copy="biography-3">Choć obecnie mieszkam i pracuję głównie w Kownie, wiele moich serii przyrodniczych i zimowych powstaje w rodzinnych Święciankach i rejonie święciańskim – nad Żejmianą, w Cirkliškis i parku Sirvėta.</p>
+                <p data-copy="biography-4">Fotografuję zarówno przyrodę i konie, jak i ulice miasta, zloty samochodowe oraz ludzi. Najważniejsze są dla mnie światło, autentyczny nastrój i czysty, uporządkowany kadr.</p>
             </article>
 
             <article class="card-surface bio-chapter fade-in-up">
                 <div class="bio-chapter-head">
                     <span class="bio-chapter-num">02</span>
-                    <h2 data-copy="biography-5">Kelias nuo 2023 m.</h2>
+                    <h2 data-copy="biography-5">Droga od 2023 roku</h2>
                 </div>
-                <p data-copy="biography-6">Nuo 2023 metų nuosekliai dirbu su fotografija ir vaizdo įrašais. Nuo pirmųjų gamtos ir gatvės kadrų perėjau prie užsakomų asmeninių bei automobilių fotosesijų, renginių reportažų, TFP projektų ir trumpojo kino.</p>
-                <p data-copy="biography-7">Kiekvienas projektas padėjo išgryninti stilių: tiksli kompozicija, natūralios spalvos ir atsakingas retušas be dirbtinių filtrų.</p>
+                <p data-copy="biography-6">Od 2023 roku konsekwentnie rozwijam fotografię i wideo. Od pierwszych kadrów przyrody i ulicy przeszedłem do komercyjnych sesji portretowych i samochodowych, reportaży z wydarzeń, projektów TFP oraz krótkiego metrażu.</p>
+                <p data-copy="biography-7">Każdy projekt pomógł wyklarować styl: przemyślana kompozycja, naturalne barwy i staranny retusz bez sztucznych filtrów.</p>
             </article>
 
             <article class="card-surface bio-chapter fade-in-up">
                 <div class="bio-chapter-head">
                     <span class="bio-chapter-num">03</span>
-                    <h2 data-copy="biography-8">Filmas „Frozen Time: What If“ – I-oji vieta FEST 2026</h2>
+                    <h2 data-copy="biography-8">Film „Frozen Time: What If” – I miejsce FEST 2026</h2>
                 </div>
-                <p style="font-size: var(--fs-sm); color: var(--accent); font-weight: var(--fw-medium);">I-oji vieta jaunesniojoje kategorijoje &middot; 6-asis „Ąžuolyno“ kino festivalis (FEST 2026)</p>
+                <p style="font-size: var(--fs-sm); color: var(--accent); font-weight: var(--fw-medium);">I miejsce w kategorii młodszej · 6. Festiwal Filmowy „Ąžuolynas” (FEST 2026)</p>
                 <div class="bio-film-grid">
                     <div>
                         <p style="margin-bottom: var(--sp-3);">
-                            Svarbus įvertinimas – mano režisuotas trumpametražis filmas <strong>„Frozen Time: What If“</strong>, kuris <strong>2026 m. balandžio 30 d.</strong> 6-ajame tarptautiniame mokinių kino festivalyje „Ąžuolynas“ (Kauno tarptautinė gimnazija) laimėjo <strong>I-ąją vietą jaunesniojoje kategorijoje</strong>.
+                            Ważne wyróżnienie – wyreżyserowany przeze mnie film krótkometrażowy <strong>„Frozen Time: What If”</strong>, który <strong>30 kwietnia 2026 r.</strong> na 6. Międzynarodowym Festiwalu Filmów Szkolnych „Ąžuolynas” (Gimnazjum Międzynarodowe w Kownie) zdobył <strong>I miejsce w kategorii młodszej</strong>.
                         </p>
                         <p style="color: var(--text-muted); margin-bottom: var(--sp-4);">
-                            Nufilmuotas 2026 m. sausį Cirkliškio dvaro apylinkėse, filmas pasakoja apie šeimą, gamtą ir prisiminimus, kurie šildo net ir šalčiausią žiemą.
+                            Nakręcony w styczniu 2026 r. w okolicach dworu Cirkliškis film opowiada o rodzinie, naturze i wspomnieniach, które grzeją nawet w najchłodniejszą zimę.
                         </p>
                         <div class="feature-cta-row">
-                            <a href="/pl/frozen-time/" class="btn-primary">Plačiau apie filmą &rarr;</a>
-                            <a href="https://www.imdb.com/title/tt42315532/" target="_blank" rel="noopener noreferrer" class="btn-secondary">IMDb profilis &#8599;</a>
+                            <a href="/pl/frozen-time/" class="btn-primary">Więcej o filmie →</a>
+                            <a href="https://www.imdb.com/title/tt42315532/" target="_blank" rel="noopener noreferrer" class="btn-secondary">Profil IMDb &#8599;</a>
                         </div>
                     </div>
                     <a href="/pl/frozen-time/" class="bio-poster-link">
-                        <img src="https://i.postimg.cc/9FtL9g39/Frozen-Time-poster.png" width="533" height="800" loading="lazy" decoding="async" alt="Frozen Time: What If Plakatas">
+                        <img src="https://i.postimg.cc/9FtL9g39/Frozen-Time-poster.png" width="533" height="800" loading="lazy" decoding="async" alt="Plakat filmu Frozen Time: What If">
                     </a>
                 </div>
             </article>
@@ -399,21 +412,21 @@
             <article class="card-surface bio-chapter fade-in-up">
                 <div class="bio-chapter-head">
                     <span class="bio-chapter-num">04</span>
-                    <h2 data-copy="biography-9">Kryptis nuo 2026-ųjų</h2>
+                    <h2 data-copy="biography-9">Kierunek od 2026 roku</h2>
                 </div>
-                <p data-copy="biography-10">2026-aisiais toliau plečiu asmeninių ir automobilių fotosesijų kryptį Kaune bei filmuoju ilgesnio formato renginių ir YouTube vaizdo įrašus su tvarkingu baziniu montažu.</p>
-                <p data-copy="biography-11">Kiekviename užsakyme siekiu aiškios komunikacijos, sklandaus proceso ir nuotraukų ar vaizdo įrašų, į kuriuos norisi sugrįžti po metų.</p>
+                <p data-copy="biography-10">W 2026 roku rozwijam sesje indywidualne i motoryzacyjne w Kownie oraz realizuję dłuższe reportaże wideo z wydarzeń i na YouTube z solidnym montażem bazowym.</p>
+                <p data-copy="biography-11">Przy każdym zleceniu dbam o jasną komunikację, sprawny przebieg i zdjęcia lub filmy, do których chce się wracać po latach.</p>
             </article>
 
             <div class="bio-quote-block fade-in-up">
-                <p class="bio-quote-text" data-copy="biography-12">„Kai atsiranda idėja – atsiranda energija.“</p>
-                <span class="bio-quote-author">&mdash; Dominik Šuškevič</span>
+                <p class="bio-quote-text" data-copy="biography-12">„Gdy pojawia się pomysł – pojawia się energia.”</p>
+                <span class="bio-quote-author">— Dominik Šuškevič</span>
             </div>
 
             <div class="bio-actions fade-in-up">
-                <a href="/pl/" class="btn-primary">Peržiūrėti Darbų Galeriją</a>
-                <a href="/pl/services/" class="btn-secondary">Fotosesijų Paslaugos</a>
-                <a href="/pl/tfp-booking/" class="btn-secondary">TFP Bendradarbiavimas</a>
+                <a href="/pl/" class="btn-primary">Zobacz Galerię Prac</a>
+                <a href="/pl/services/" class="btn-secondary">Usługi Fotograficzne</a>
+                <a href="/pl/tfp-booking/" class="btn-secondary">Współpraca TFP</a>
                 <a href="/pl/contacts/" class="btn-secondary">Skontaktuj się</a>
             </div>
         </div>
@@ -427,23 +440,23 @@
                         <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" width="44" height="44" decoding="async" alt="DP.PORTFOLIO" class="logo-img"></span>
                         <span class="logo-sub">Portfolio</span>
                     </a>
-                    <p class="footer-tagline">Fotografia portretowa, motoryzacyjna i eventowa oraz wideo · Kowno, Švenčionėliai, Litwa.</p>
+                    <p class="footer-tagline">Fotografia portretowa, motoryzacyjna i eventowa oraz wideo · Kowno, Święcianki, Litwa.</p>
                     <a href="mailto:info@dominikphotofficial.lt" class="footer-email">info@dominikphotofficial.lt</a>
                 </div>
                 <div class="footer-nav-col">
                     <span class="footer-col-label">Nawigacja</span>
                     <a href="/pl/">Prace</a>
-                    <a href="/pl/tfp-booking/">Rejestracja TFP</a>
+                    <a href="/pl/tfp-booking/">Zgłoszenie TFP</a>
                     <a href="/pl/services/">Usługi</a>
                     <a href="/pl/biography/">Biografia</a>
                 </div>
                 <div class="footer-nav-col">
                     <span class="footer-col-label">Informacje</span>
-                    <a href="/pl/about/">O projekcie</a>
+                    <a href="/pl/about/">O mnie</a>
                     <a href="/pl/contacts/">Kontakt</a>
                     <a href="/pl/faq/">FAQ</a>
                     <a href="/pl/privacy-policy/">Polityka prywatności</a>
-                    <a href="/pl/terms-of-service/">Warunki usług</a>
+                    <a href="/pl/terms-of-service/">Regulamin</a>
                 </div>
             </div>
             <div class="footer-min-bottom">

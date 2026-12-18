@@ -15,29 +15,42 @@
       'ad_user_data': 'denied',
       'ad_personalization': 'denied',
       'analytics_storage': 'denied',
-      'functionality_storage': 'granted',
+      'functionality_storage': 'denied',
+      'personalization_storage': 'denied',
       'security_storage': 'granted',
       'wait_for_update': 500
     });
     (function(){
       try {
-        var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
-        var v = (localStorage.getItem('dp_cookie_consent') || (m && decodeURIComponent(m[1])) || '').toLowerCase();
-        if (v === 'all') {
+        var raw = localStorage.getItem('dp_cookie_consent');
+        if (!raw) {
+          var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
+          raw = m ? decodeURIComponent(m[1]) : '';
+        }
+        var c = null;
+        if (raw) {
+          var lower = raw.trim().toLowerCase();
+          if (lower === 'all') c = { analytics: true, marketing: true };
+          else if (lower === 'necessary') c = { analytics: false, marketing: false };
+          else if (raw.trim().charAt(0) === '{') c = JSON.parse(raw);
+        }
+        if (c && (c.analytics || c.marketing)) {
           gtag('consent', 'update', {
-            'ad_storage': 'granted',
-            'ad_user_data': 'granted',
-            'ad_personalization': 'granted',
-            'analytics_storage': 'granted'
+            'analytics_storage': c.analytics ? 'granted' : 'denied',
+            'functionality_storage': (c.analytics || c.marketing) ? 'granted' : 'denied',
+            'ad_storage': c.marketing ? 'granted' : 'denied',
+            'ad_user_data': c.marketing ? 'granted' : 'denied',
+            'ad_personalization': c.marketing ? 'granted' : 'denied',
+            'personalization_storage': c.marketing ? 'granted' : 'denied'
           });
-          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
         }
       } catch(e){}
     })();
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
     </script>
-    <title>WINTER | LITHUANIA – Monochrome Series | DP.PORTFOLIO</title>
-    <meta name="description" content="Black-and-white winter photography across snowy Lithuanian forests and rural paths (22 photos).">
-    <meta name="keywords" content="Winter Lithuania, nespalvota fotografija, Cirkliškis, Šventa, žiemos ciklas, DP.PORTFOLIO">
+    <title>WINTER | LITHUANIA – Winter Cycle | DP.PORTFOLIO</title>
+    <meta name="description" content="WINTER | LITHUANIA – a two-part monochrome winter photo cycle from Cirkliškis and Šventa. 2 series.">
+    <meta name="keywords" content="Winter Lithuania, monochrome photography, Cirkliškis, Šventa, winter cycle, DP.PORTFOLIO">
     <meta name="author" content="Dominik Šuškevič, DP.PORTFOLIO">
     <meta name="robots" content="index, follow, max-image-preview:large, max-video-preview:-1">
     <link rel="canonical" href="https://dominikphotofficial.lt/en/albums/winter/">
@@ -50,11 +63,11 @@
 
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="DP.PORTFOLIO">
-    <meta property="og:title" content="WINTER | LITHUANIA – Monochrome Series | DP.PORTFOLIO">
-    <meta property="og:description" content="Black-and-white winter photography across snowy Lithuanian forests and rural paths (22 photos).">
+    <meta property="og:title" content="WINTER | LITHUANIA – Winter Cycle | DP.PORTFOLIO">
+    <meta property="og:description" content="WINTER | LITHUANIA – a two-part monochrome winter photo cycle from Cirkliškis and Šventa. 2 series.">
     <meta property="og:url" content="https://dominikphotofficial.lt/en/albums/winter/">
     <meta property="og:image" content="https://i.postimg.cc/G3SvWg4k/winter-album-cirkliskis-01.jpg">
-    <meta property="og:image:alt" content="WINTER | LITHUANIA nespalvotos žiemos ciklas">
+    <meta property="og:image:alt" content="WINTER | LITHUANIA monochrome winter cycle">
     <meta property="og:locale" content="en_US">
     <meta property="og:locale:alternate" content="lt_LT">
     <meta property="og:locale:alternate" content="pl_PL">
@@ -62,10 +75,10 @@
     <meta property="og:locale:alternate" content="ko_KR">
 
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="WINTER | LITHUANIA – Monochrome Series | DP.PORTFOLIO">
-    <meta name="twitter:description" content="Black-and-white winter photography across snowy Lithuanian forests and rural paths (22 photos).">
+    <meta name="twitter:title" content="WINTER | LITHUANIA – Winter Cycle | DP.PORTFOLIO">
+    <meta name="twitter:description" content="WINTER | LITHUANIA – a two-part monochrome winter photo cycle from Cirkliškis and Šventa. 2 series.">
     <meta name="twitter:image" content="https://i.postimg.cc/G3SvWg4k/winter-album-cirkliskis-01.jpg">
-    <meta name="twitter:image:alt" content="WINTER | LITHUANIA nespalvotos žiemos ciklas">
+    <meta name="twitter:image:alt" content="WINTER | LITHUANIA monochrome winter cycle">
 
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/style.css">
@@ -73,60 +86,60 @@
     <link rel="manifest" href="/site.webmanifest">
     <script type="application/ld+json">
     {
-      "@context": "https://schema.org",
-      "@graph": [
+    "@context": "https://schema.org",
+    "@graph": [
         {
-          "@type": "CollectionPage",
-          "@id": "https://dominikphotofficial.lt/en/albums/winter/#gallery",
-          "name": "WINTER | LITHUANIA – Monochrome Series | DP.PORTFOLIO",
-          "headline": "WINTER | LITHUANIA – Monochrome Series | DP.PORTFOLIO",
-          "description": "Black-and-white winter photography across snowy Lithuanian forests and rural paths (22 photos).",
-          "url": "https://dominikphotofficial.lt/en/albums/winter/",
-          "inLanguage": "en",
-          "image": {
-            "@type": "ImageObject",
-            "url": "https://i.postimg.cc/G3SvWg4k/winter-album-cirkliskis-01.jpg"
-          },
-          "contentLocation": {
-            "@type": "Place",
-            "name": "Lietuva"
-          },
-          "author": {
-            "@type": "Person",
-            "@id": "https://dominikphotofficial.lt/biography/#dominik",
-            "name": "Dominik Šuškevič",
-            "url": "https://dominikphotofficial.lt/biography/"
-          },
-          "publisher": {
-            "@type": "Organization",
-            "@id": "https://dominikphotofficial.lt/#organization",
-            "name": "DP.PORTFOLIO",
-            "logo": {
-              "@type": "ImageObject",
-              "url": "https://iili.io/fjNLbs4.png"
+            "@type": "CollectionPage",
+            "@id": "https://dominikphotofficial.lt/en/albums/winter/#gallery",
+            "name": "WINTER | LITHUANIA",
+            "headline": "WINTER | LITHUANIA – Winter Cycle | DP.PORTFOLIO",
+            "description": "WINTER | LITHUANIA – a two-part monochrome winter photo cycle from Cirkliškis and Šventa. 2 series.",
+            "url": "https://dominikphotofficial.lt/en/albums/winter/",
+            "inLanguage": "en",
+            "image": {
+                "@type": "ImageObject",
+                "url": "https://i.postimg.cc/G3SvWg4k/winter-album-cirkliskis-01.jpg"
+            },
+            "contentLocation": {
+                "@type": "Place",
+                "name": "Lithuania"
+            },
+            "author": {
+                "@type": "Person",
+                "@id": "https://dominikphotofficial.lt/en/biography/#dominik",
+                "name": "Dominik Šuškevič",
+                "url": "https://dominikphotofficial.lt/en/biography/"
+            },
+            "publisher": {
+                "@type": "Organization",
+                "@id": "https://dominikphotofficial.lt/#organization",
+                "name": "DP.PORTFOLIO",
+                "logo": {
+                    "@type": "ImageObject",
+                    "url": "https://iili.io/fjNLbs4.png"
+                }
             }
-          }
         },
         {
-          "@type": "BreadcrumbList",
-          "@id": "https://dominikphotofficial.lt/albums/winter/#breadcrumb",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "Home",
-              "item": "https://dominikphotofficial.lt/en/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "WINTER | LITHUANIA",
-              "item": "https://dominikphotofficial.lt/en/albums/winter/"
-            }
-          ]
+            "@type": "BreadcrumbList",
+            "@id": "https://dominikphotofficial.lt/en/albums/winter/#breadcrumb",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "name": "Home",
+                    "item": "https://dominikphotofficial.lt/en/"
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "name": "WINTER | LITHUANIA",
+                    "item": "https://dominikphotofficial.lt/en/albums/winter/"
+                }
+            ]
         }
-      ]
-    }
+    ]
+}
     </script>
 </head>
 <body class="has-hero series-portraits">
@@ -155,8 +168,8 @@
                     <button type="button" class="nav-close" id="nav-close" aria-label="Close menu">&times;</button>
                 </div>
                 <nav class="mobile-nav">
-                    <a href="/en/" class="nav-link active"><span class="nav-num">01</span><span class="nav-label-text">Portfolio</span></a>
-                    <a href="/en/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">TFP Registration</span></a>
+                    <a href="/en/" class="nav-link active"><span class="nav-num">01</span><span class="nav-label-text">Works</span></a>
+                    <a href="/en/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">TFP Booking</span></a>
                     <a href="/en/services/" class="nav-link"><span class="nav-num">03</span><span class="nav-label-text">Services</span></a>
                     <a href="/en/biography/" class="nav-link"><span class="nav-num">04</span><span class="nav-label-text">Biography</span></a>
                     <a href="/en/about/" class="nav-link"><span class="nav-num">05</span><span class="nav-label-text">About</span></a>
@@ -167,7 +180,7 @@
                 </nav>
             </div>
             <div class="nav-panel-footer">
-                <div class="nav-panel-langs" aria-label="Kalba">
+                <div class="nav-panel-langs" aria-label="Language">
                     <a href="/albums/winter/">LT</a>
                     <a href="/en/albums/winter/" class="active">EN</a>
                     <a href="/pl/albums/winter/">PL</a>
@@ -187,7 +200,7 @@
         <div class="album-hero-scrim" aria-hidden="true"></div>
         <div class="album-hero-inner">
             <a href="/en/" class="album-back-link">← Albums</a>
-            <span class="album-hero-sub" data-copy="winter-1">Nespalvota žiema · 2 series</span>
+            <span class="album-hero-sub" data-copy="winter-1">Monochrome winter · 2 series</span>
             <h1 class="album-hero-title" data-copy="winter-2">WINTER | LITHUANIA</h1>
         </div>
     </section>
@@ -198,12 +211,12 @@
 <h2 data-copy="winter-3">WINTER | LITHUANIA</h2>
         <div class="divider"></div>
         <p>
-            Šis ciklas kviečia sustoti ir pajusti žiemą per nespalvotus kadrus ir tylos estetiką. Nuo Cirkliškio dvaro kasdienybės fragmentų iki laukinių Šventos upės vaizdų. Čia žiema yra ramybė, laukimas ir sniego girgždesys. Pasirinkite seriją peržiūrai.
+            A two-part black-and-white winter series from Cirkliškis and Šventa—from quiet winter scenes around Cirkliškis Manor to the snowy Šventa River. Pick a series below.
         </p>
             </div>
             <div class="album-intro-meta">
                 <div class="album-intro-meta-row">
-                    <span class="album-info-label">Scope</span>
+                    <span class="album-info-label">Size</span>
                     <span class="album-info-value">2 series</span>
                 </div>
                 <div class="album-intro-meta-row">
@@ -229,21 +242,21 @@
         <div class="album-grid-columns">
             <a href="/en/albums/winter-cirkliskis/" class="album-card">
                 <div class="album-card-media">
-                    <img decoding="async" src="https://i.postimg.cc/G3SvWg4k/winter-album-cirkliskis-01.jpg" width="600" height="800" alt="WINTER | CIRKLIŠKIS nespalvota žiemos fotografija" loading="lazy">
+                    <img decoding="async" src="https://i.postimg.cc/G3SvWg4k/winter-album-cirkliskis-01.jpg" width="600" height="800" alt="WINTER | CIRKLIŠKIS monochrome winter photography" loading="lazy">
                 </div>
                 <div class="album-card-body">
                     <h3 class="album-card-title">WINTER | CIRKLIŠKIS</h3>
-                    <span class="album-card-meta">Nespalvota žiema &middot; 36 photos</span>
+                    <span class="album-card-meta">Monochrome winter · 36 frames</span>
                     <span class="album-card-action">View album →</span>
                 </div>
             </a>
             <a href="/en/albums/winter-sventa/" class="album-card">
                 <div class="album-card-media">
-                    <img decoding="async" src="https://i.postimg.cc/y605WPPP/winter-album-sventa-01.jpg" width="1067" height="800" alt="WINTER | ŠVENTA nespalvota žiemos fotografija" loading="lazy">
+                    <img decoding="async" src="https://i.postimg.cc/y605WPPP/winter-album-sventa-01.jpg" width="1067" height="800" alt="WINTER | ŠVENTA monochrome winter photography" loading="lazy">
                 </div>
                 <div class="album-card-body">
                     <h3 class="album-card-title">WINTER | ŠVENTA</h3>
-                    <span class="album-card-meta">Nespalvota žiema &middot; 13 kadrų</span>
+                    <span class="album-card-meta">Monochrome winter · 13 frames</span>
                     <span class="album-card-action">View album →</span>
                 </div>
             </a>
@@ -255,16 +268,16 @@
         <div class="album-info-band">
             <div class="album-info-grid">
                 <div class="album-info-col">
-                    <span class="album-info-label">Serija</span>
-                    <span class="album-info-value">WINTER | LITHUANIA &bull; Nespalvota žiema</span>
+                    <span class="album-info-label">Series</span>
+                    <span class="album-info-value">WINTER | LITHUANIA • Monochrome winter</span>
                 </div>
                 <div class="album-info-col">
                     <span class="album-info-label">Author</span>
                     <span class="album-info-value">Dominik Šuškevič &bull; DP.PORTFOLIO</span>
                 </div>
                 <div class="album-info-col">
-                    <span class="album-info-label">Galerija</span>
-                    <span class="album-info-value">2 series &bull; <a href="/en/" class="album-info-link">Visi albumai &rarr;</a></span>
+                    <span class="album-info-label">Gallery</span>
+                    <span class="album-info-value">2 series • <a href="/en/" class="album-info-link">All albums →</a></span>
                 </div>
             </div>
         </div>
@@ -288,13 +301,13 @@
                         <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" width="44" height="44" decoding="async" alt="DP.PORTFOLIO" class="logo-img"></span>
                         <span class="logo-sub">Portfolio</span>
                     </a>
-                    <p class="footer-tagline">Portrait, automotive & event photography and video · Kaunas, Švenčionėliai, Lithuania.</p>
+                    <p class="footer-tagline">Portrait, automotive and event photography & video · Kaunas, Švenčionėliai, Lithuania.</p>
                     <a href="mailto:info@dominikphotofficial.lt" class="footer-email">info@dominikphotofficial.lt</a>
                 </div>
                 <div class="footer-nav-col">
                     <span class="footer-col-label">Navigation</span>
-                    <a href="/en/">Portfolio</a>
-                    <a href="/en/tfp-booking/">TFP Registration</a>
+                    <a href="/en/">Works</a>
+                    <a href="/en/tfp-booking/">TFP Booking</a>
                     <a href="/en/services/">Services</a>
                     <a href="/en/biography/">Biography</a>
                 </div>

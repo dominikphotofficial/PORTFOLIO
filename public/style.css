@@ -5203,7 +5203,7 @@ body.film-page .footer-minimal {
 }
 
 /* ==========================================================================
-   Cookie Consent Banner & Footer Preferences Trigger
+   Cookie Consent Banner, Settings Panel & Footer Preferences Trigger
    ========================================================================== */
 .footer-cookie-btn {
   display: inline-flex;
@@ -5240,8 +5240,10 @@ body.film-page .footer-minimal {
   border: 1px solid var(--border);
   border-top: 2px solid var(--accent);
   border-radius: var(--radius);
-  box-shadow: 0 14px 36px rgba(17, 57, 57, 0.12);
+  box-shadow: 0 14px 36px rgba(17, 57, 57, 0.14);
   padding: 16px 18px;
+  max-height: calc(100svh - 24px);
+  overflow-y: auto;
 }
 
 @media (min-width: 768px) {
@@ -5249,7 +5251,7 @@ body.film-page .footer-minimal {
     left: 24px;
     right: 24px;
     bottom: 20px;
-    max-width: 980px;
+    max-width: 1020px;
     margin-inline: auto;
     padding: 18px 24px;
   }
@@ -5261,7 +5263,7 @@ body.film-page .footer-minimal {
   gap: 14px;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 860px) {
   .cookie-consent-inner {
     flex-direction: row;
     align-items: center;
@@ -5303,21 +5305,32 @@ body.film-page .footer-minimal {
 }
 
 .cookie-btn-primary,
-.cookie-btn-secondary {
+.cookie-btn-secondary,
+.cookie-btn-ghost {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  padding: 0 18px;
+  padding: 0 16px;
   border-radius: var(--radius);
   font-family: var(--font);
   font-size: var(--fs-xs);
   font-weight: var(--fw-medium);
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   white-space: nowrap;
   cursor: pointer;
   transition: background-color 200ms var(--ease), color 200ms var(--ease), border-color 200ms var(--ease);
+}
+
+@media (max-width: 639px) {
+  .cookie-consent-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .cookie-consent-actions .cookie-btn-primary {
+    grid-column: 1 / -1;
+  }
 }
 
 .cookie-btn-primary {
@@ -5343,6 +5356,129 @@ body.film-page .footer-minimal {
   border-color: var(--accent);
   color: var(--accent);
 }
+
+.cookie-btn-ghost {
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--border);
+}
+
+.cookie-btn-ghost:hover,
+.cookie-btn-ghost:focus-visible,
+.cookie-btn-ghost[aria-expanded="true"] {
+  border-color: var(--accent);
+  background: var(--bg-soft);
+}
+
+.cookie-settings-panel {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.cookie-settings-panel[hidden] {
+  display: none;
+}
+
+.cookie-settings-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+@media (min-width: 768px) {
+  .cookie-settings-list {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.cookie-cat-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.cookie-cat-info strong {
+  display: block;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  color: var(--text);
+  margin-bottom: 3px;
+}
+
+.cookie-cat-info span {
+  display: block;
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.cookie-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.cookie-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.cookie-switch-track {
+  position: relative;
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  background: #cbd5d5;
+  transition: background-color 200ms var(--ease);
+}
+
+.cookie-switch-track::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform 200ms var(--ease);
+}
+
+.cookie-switch input:checked + .cookie-switch-track {
+  background: var(--accent);
+}
+
+.cookie-switch input:checked + .cookie-switch-track::after {
+  transform: translateX(18px);
+}
+
+.cookie-switch input:focus-visible + .cookie-switch-track {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.cookie-switch input:disabled + .cookie-switch-track {
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+
+.cookie-settings-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
 
 
 

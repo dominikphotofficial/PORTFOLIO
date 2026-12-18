@@ -15,29 +15,42 @@
       'ad_user_data': 'denied',
       'ad_personalization': 'denied',
       'analytics_storage': 'denied',
-      'functionality_storage': 'granted',
+      'functionality_storage': 'denied',
+      'personalization_storage': 'denied',
       'security_storage': 'granted',
       'wait_for_update': 500
     });
     (function(){
       try {
-        var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
-        var v = (localStorage.getItem('dp_cookie_consent') || (m && decodeURIComponent(m[1])) || '').toLowerCase();
-        if (v === 'all') {
+        var raw = localStorage.getItem('dp_cookie_consent');
+        if (!raw) {
+          var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
+          raw = m ? decodeURIComponent(m[1]) : '';
+        }
+        var c = null;
+        if (raw) {
+          var lower = raw.trim().toLowerCase();
+          if (lower === 'all') c = { analytics: true, marketing: true };
+          else if (lower === 'necessary') c = { analytics: false, marketing: false };
+          else if (raw.trim().charAt(0) === '{') c = JSON.parse(raw);
+        }
+        if (c && (c.analytics || c.marketing)) {
           gtag('consent', 'update', {
-            'ad_storage': 'granted',
-            'ad_user_data': 'granted',
-            'ad_personalization': 'granted',
-            'analytics_storage': 'granted'
+            'analytics_storage': c.analytics ? 'granted' : 'denied',
+            'functionality_storage': (c.analytics || c.marketing) ? 'granted' : 'denied',
+            'ad_storage': c.marketing ? 'granted' : 'denied',
+            'ad_user_data': c.marketing ? 'granted' : 'denied',
+            'ad_personalization': c.marketing ? 'granted' : 'denied',
+            'personalization_storage': c.marketing ? 'granted' : 'denied'
           });
-          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
         }
       } catch(e){}
     })();
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
     </script>
-    <title>DP.PORTFOLIO 소개 – 카우나스 사진 및 영상</title>
-    <meta name="description" content="리투아니아 카우나스 사진작가 Dominik Šuškevič의 자연광 중심 작업 철학과 Wfolio 고해상도 갤러리 전달 방식.">
-    <meta name="keywords" content="DP.PORTFOLIO 소개, Dominik Šuškevič">
+    <title>DP.PORTFOLIO 소개 – 카우나스·슈벤쵸니스 사진 작업</title>
+    <meta name="description" content="카우나스와 슈벤쵸넬랴이에서 활동하는 DP.PORTFOLIO 포토그래퍼 도미니크 슈슈케비치의 작업 방식: 콘셉트 논의부터 자연스러운 보정과 롱폼 영상 제작까지.">
+    <meta name="keywords" content="DP.PORTFOLIO, 소개, 카우나스 포토그래퍼, 영상 촬영, 도미니크 슈슈케비치, 자동차 사진">
     <meta name="author" content="Dominik Šuškevič, DP.PORTFOLIO">
     <meta name="robots" content="index, follow, max-image-preview:large, max-video-preview:-1">
     <link rel="canonical" href="https://dominikphotofficial.lt/kr/about/">
@@ -49,23 +62,23 @@
     <link rel="alternate" hreflang="x-default" href="https://dominikphotofficial.lt/about/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="DP.PORTFOLIO">
-    <meta property="og:title" content="DP.PORTFOLIO 소개 – 카우나스 사진 및 영상">
-    <meta property="og:description" content="리투아니아 카우나스 사진작가 Dominik Šuškevič의 자연광 중심 작업 철학과 Wfolio 고해상도 갤러리 전달 방식.">
+    <meta property="og:title" content="DP.PORTFOLIO 소개 – 카우나스·슈벤쵸니스 사진 작업">
+    <meta property="og:description" content="카우나스와 슈벤쵸넬랴이에서 활동하는 DP.PORTFOLIO 포토그래퍼 도미니크 슈슈케비치의 작업 방식: 콘셉트 논의부터 자연스러운 보정과 롱폼 영상 제작까지.">
     <meta property="og:url" content="https://dominikphotofficial.lt/kr/about/">
     <meta property="og:image" content="https://i.postimg.cc/Jnv9KRSs/IMG-7441.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="800">
-    <meta property="og:image:alt" content="DP.PORTFOLIO – Apie projektą">
+    <meta property="og:image:alt" content="DP.PORTFOLIO – 프로젝트 소개">
     <meta property="og:locale" content="ko_KR">
     <meta property="og:locale:alternate" content="lt_LT">
     <meta property="og:locale:alternate" content="en_US">
     <meta property="og:locale:alternate" content="pl_PL">
     <meta property="og:locale:alternate" content="ru_RU">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="DP.PORTFOLIO 소개 – 카우나스 사진 및 영상">
-    <meta name="twitter:description" content="리투아니아 카우나스 사진작가 Dominik Šuškevič의 자연광 중심 작업 철학과 Wfolio 고해상도 갤러리 전달 방식.">
+    <meta name="twitter:title" content="DP.PORTFOLIO 소개 – 카우나스·슈벤쵸니스 사진 작업">
+    <meta name="twitter:description" content="카우나스·슈벤쵸넬랴이 포토그래퍼 도미니크 슈슈케비치의 작업 과정.">
     <meta name="twitter:image" content="https://i.postimg.cc/Jnv9KRSs/IMG-7441.jpg">
-    <meta name="twitter:image:alt" content="DP.PORTFOLIO – Apie projektą">
+    <meta name="twitter:image:alt" content="DP.PORTFOLIO – 프로젝트 소개">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/style.css">
     <link rel="icon" type="image/png" href="https://iili.io/fjNLbs4.png">
@@ -73,52 +86,52 @@
 
     <script type="application/ld+json">
     {
-      "@context": "https://schema.org",
-      "@graph": [
+    "@context": "https://schema.org",
+    "@graph": [
         {
-          "@type": "AboutPage",
-          "@id": "https://dominikphotofficial.lt/kr/about/#webpage",
-          "url": "https://dominikphotofficial.lt/kr/about/",
-          "name": "DP.PORTFOLIO 소개 – 카우나스 사진 및 영상",
-          "description": "리투아니아 카우나스 사진작가 Dominik Šuškevič의 자연광 중심 작업 철학과 Wfolio 고해상도 갤러리 전달 방식.",
-          "inLanguage": "ko",
-          "isPartOf": {
-            "@id": "https://dominikphotofficial.lt/#website"
-          },
-          "breadcrumb": {
-            "@id": "https://dominikphotofficial.lt/about/#breadcrumb"
-          },
-          "mainEntity": {
-            "@type": [
-              "ProfessionalService",
-              "LocalBusiness"
-            ],
-            "@id": "https://dominikphotofficial.lt/#organization",
-            "name": "DP.PORTFOLIO",
-            "telephone": "+37062337615",
-            "email": "info@dominikphotofficial.lt"
-          }
+            "@type": "AboutPage",
+            "@id": "https://dominikphotofficial.lt/kr/about/#webpage",
+            "url": "https://dominikphotofficial.lt/kr/about/",
+            "name": "DP.PORTFOLIO 소개 – 카우나스·슈벤쵸니스 사진 작업",
+            "description": "카우나스와 슈벤쵸넬랴이에서 활동하는 DP.PORTFOLIO 포토그래퍼 도미니크 슈슈케비치의 작업 방식: 콘셉트 논의부터 자연스러운 보정과 롱폼 영상 제작까지.",
+            "inLanguage": "ko",
+            "isPartOf": {
+                "@id": "https://dominikphotofficial.lt/#website"
+            },
+            "breadcrumb": {
+                "@id": "https://dominikphotofficial.lt/kr/about/#breadcrumb"
+            },
+            "mainEntity": {
+                "@type": [
+                    "ProfessionalService",
+                    "LocalBusiness"
+                ],
+                "@id": "https://dominikphotofficial.lt/#organization",
+                "name": "DP.PORTFOLIO",
+                "telephone": "+37062337615",
+                "email": "info@dominikphotofficial.lt"
+            }
         },
         {
-          "@type": "BreadcrumbList",
-          "@id": "https://dominikphotofficial.lt/about/#breadcrumb",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "홈",
-              "item": "https://dominikphotofficial.lt/kr/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "Apie projektą",
-              "item": "https://dominikphotofficial.lt/kr/about/"
-            }
-          ]
+            "@type": "BreadcrumbList",
+            "@id": "https://dominikphotofficial.lt/kr/about/#breadcrumb",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "name": "홈",
+                    "item": "https://dominikphotofficial.lt/kr/"
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "name": "프로젝트 소개",
+                    "item": "https://dominikphotofficial.lt/kr/about/"
+                }
+            ]
         }
-      ]
-    }
+    ]
+}
     </script>
 </head>
 <body>
@@ -129,7 +142,7 @@
         <div class="header-container">
             <a href="/kr/" class="logo" aria-label="DP.PORTFOLIO">
                 <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" width="44" height="44" decoding="async" alt="DP.PORTFOLIO" class="logo-img"></span>
-                <span class="logo-sub">Portfolio</span>
+                <span class="logo-sub">포트폴리오</span>
             </a>
             <button type="button" class="burger" id="burger-menu" aria-label="메뉴 열기" aria-expanded="false" aria-controls="nav-overlay">
                 <span></span>
@@ -147,10 +160,10 @@
                     <button type="button" class="nav-close" id="nav-close" aria-label="메뉴 닫기">&times;</button>
                 </div>
                 <nav class="mobile-nav">
-                    <a href="/kr/" class="nav-link"><span class="nav-num">01</span><span class="nav-label-text">포트폴리오</span></a>
+                    <a href="/kr/" class="nav-link"><span class="nav-num">01</span><span class="nav-label-text">작업물</span></a>
                     <a href="/kr/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">TFP 신청</span></a>
                     <a href="/kr/services/" class="nav-link"><span class="nav-num">03</span><span class="nav-label-text">서비스</span></a>
-                    <a href="/kr/biography/" class="nav-link"><span class="nav-num">04</span><span class="nav-label-text">작가 소개</span></a>
+                    <a href="/kr/biography/" class="nav-link"><span class="nav-num">04</span><span class="nav-label-text">프로필</span></a>
                     <a href="/kr/about/" class="nav-link active"><span class="nav-num">05</span><span class="nav-label-text">소개</span></a>
                     <a href="/kr/contacts/" class="nav-link"><span class="nav-num">06</span><span class="nav-label-text">문의</span></a>
                     <a href="/kr/faq/" class="nav-link nav-secondary"><span class="nav-label-text">자주 묻는 질문</span></a>
@@ -159,7 +172,7 @@
                 </nav>
             </div>
             <div class="nav-panel-footer">
-                <div class="nav-panel-langs" aria-label="Kalba">
+                <div class="nav-panel-langs" aria-label="언어">
                     <a href="/about/">LT</a>
                     <a href="/en/about/">EN</a>
                     <a href="/pl/about/">PL</a>
@@ -176,35 +189,35 @@
 
     <main class="container">
         <div class="fade-in-up section-heading-group">
-            <h1 style="font-size: var(--fs-xl); margin-bottom: var(--sp-2);">Apie DP.PORTFOLIO</h1>
+            <h1 style="font-size: var(--fs-xl); margin-bottom: var(--sp-2);">DP.PORTFOLIO 소개</h1>
             <div class="divider"></div>
         </div>
 
         <div class="feature-board fade-in-up">
             <div class="feature-board-body">
-                <span class="feature-kicker">Požiūris į darbą</span>
-                <h2 data-copy="about-1">Švarus kadras ir tikra nuotaika</h2>
+                <span class="feature-kicker">작업 철학</span>
+                <h2 data-copy="about-1">깨끗한 프레임과 진솔한 분위기</h2>
                 <p>
-                    <strong>DP.PORTFOLIO</strong> – mano asmeninis fotografijos ir vaizdo įrašų projektas Kaune bei Švenčionėliuose. Dirbu su asmeninėmis fotosesijomis, automobiliais, renginiais ir gamtos serijomis.
+                    <strong>DP.PORTFOLIO</strong>는 카우나스와 슈벤쵸넬랴이를 중심으로 활동하는 개인 사진·영상 프로젝트입니다. 인물 촬영, 자동차, 행사 스케치, 자연 시리즈를 작업합니다.
                 </p>
                 <p>
-                    Svarbiausia man – natūrali šviesa, tikros spalvos ir kadrai be dirbtinių perdėjimų. Paruoštas nuotraukas visada pateikiu privačioje Wfolio galerijoje pilna raiška, be kokybės glaudinimo.
+                    가장 중요하게 여기는 것은 자연광, 본연의 색감, 과장 없는 담백한 시선입니다. 완성된 사진은 항상 비공개 Wfolio 갤러리에 압축 없는 원본 해상도로 전달합니다.
                 </p>
             </div>
             <div class="feature-board-media">
-                <img src="https://i.postimg.cc/Jnv9KRSs/IMG-7441.jpg" width="1200" height="800" fetchpriority="high" loading="eager" decoding="async" alt="DP.PORTFOLIO fotografija">
+                <img src="https://i.postimg.cc/Jnv9KRSs/IMG-7441.jpg" width="1200" height="800" fetchpriority="high" loading="eager" decoding="async" alt="DP.PORTFOLIO 포토그래피">
             </div>
         </div>
 
         <div class="card-surface fade-in-up" style="text-align: center;">
-            <span class="feature-kicker" style="display: block; margin-bottom: var(--sp-2);">Autorius ir darbo principas</span>
-            <h2 style="font-size: var(--fs-xl); margin-bottom: var(--sp-3);">Dominik Šuškevič</h2>
+            <span class="feature-kicker" style="display: block; margin-bottom: var(--sp-2);">작가 및 작업 원칙</span>
+            <h2 style="font-size: var(--fs-xl); margin-bottom: var(--sp-3);">도미니크 슈슈케비치</h2>
             <p style="color: var(--text-muted); max-width: 720px; margin-inline: auto; margin-bottom: var(--sp-4);">
-                Visą procesą atlieku pats – nuo idėjos ir vietos aptarimo iki fotografavimo, nuotraukų retušo ar ilgesnio formato horizontalaus vaizdo įrašo bazinio montažo. Trumpų „Reels“ ar „TikTok“ klipų nekuriu ir sudėtingo kino montažo neatlieku – susitelkiu į kokybišką rezultatą fotografijoje ir ilgesniuose vaizdo įrašuose.
+                아이디어·장소 논의부터 촬영, 색감 보정, 가로형 롱폼 영상의 기본 편집까지 전 과정을 직접 진행합니다. 짧은 Reels/TikTok 클립이나 화려한 특수 편집 대신, 완성도 높은 사진과 차분한 롱폼 영상에 집중합니다.
             </p>
             <div class="feature-cta-row" style="justify-content: center;">
-                <a href="/kr/services/" class="btn-primary">Paslaugos ir kainos</a>
-                <a href="/kr/biography/" class="btn-secondary">Autoriaus biografija</a>
+                <a href="/kr/services/" class="btn-primary">서비스 및 요금</a>
+                <a href="/kr/biography/" class="btn-secondary">작가 프로필</a>
             </div>
         </div>
     </main>
@@ -215,17 +228,17 @@
                 <div class="footer-brand-col">
                     <a href="/kr/" class="footer-logo" aria-label="DP.PORTFOLIO">
                         <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" width="44" height="44" decoding="async" alt="DP.PORTFOLIO" class="logo-img"></span>
-                        <span class="logo-sub">Portfolio</span>
+                        <span class="logo-sub">포트폴리오</span>
                     </a>
-                    <p class="footer-tagline">인물·자동차·행사 사진 및 영상 촬영 · 리투아니아 카우나스 & 슈벤쵸넬랴이</p>
+                    <p class="footer-tagline">인물·자동차·행사 사진 및 영상 촬영 · 리투아니아 카우나스, 슈벤쵸넬랴이.</p>
                     <a href="mailto:info@dominikphotofficial.lt" class="footer-email">info@dominikphotofficial.lt</a>
                 </div>
                 <div class="footer-nav-col">
                     <span class="footer-col-label">내비게이션</span>
-                    <a href="/kr/">포트폴리오</a>
+                    <a href="/kr/">작업물</a>
                     <a href="/kr/tfp-booking/">TFP 신청</a>
                     <a href="/kr/services/">서비스</a>
-                    <a href="/kr/biography/">작가 소개</a>
+                    <a href="/kr/biography/">프로필</a>
                 </div>
                 <div class="footer-nav-col">
                     <span class="footer-col-label">정보</span>

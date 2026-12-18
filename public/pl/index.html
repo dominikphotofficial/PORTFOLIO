@@ -15,30 +15,43 @@
       'ad_user_data': 'denied',
       'ad_personalization': 'denied',
       'analytics_storage': 'denied',
-      'functionality_storage': 'granted',
+      'functionality_storage': 'denied',
+      'personalization_storage': 'denied',
       'security_storage': 'granted',
       'wait_for_update': 500
     });
     (function(){
       try {
-        var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
-        var v = (localStorage.getItem('dp_cookie_consent') || (m && decodeURIComponent(m[1])) || '').toLowerCase();
-        if (v === 'all') {
+        var raw = localStorage.getItem('dp_cookie_consent');
+        if (!raw) {
+          var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
+          raw = m ? decodeURIComponent(m[1]) : '';
+        }
+        var c = null;
+        if (raw) {
+          var lower = raw.trim().toLowerCase();
+          if (lower === 'all') c = { analytics: true, marketing: true };
+          else if (lower === 'necessary') c = { analytics: false, marketing: false };
+          else if (raw.trim().charAt(0) === '{') c = JSON.parse(raw);
+        }
+        if (c && (c.analytics || c.marketing)) {
           gtag('consent', 'update', {
-            'ad_storage': 'granted',
-            'ad_user_data': 'granted',
-            'ad_personalization': 'granted',
-            'analytics_storage': 'granted'
+            'analytics_storage': c.analytics ? 'granted' : 'denied',
+            'functionality_storage': (c.analytics || c.marketing) ? 'granted' : 'denied',
+            'ad_storage': c.marketing ? 'granted' : 'denied',
+            'ad_user_data': c.marketing ? 'granted' : 'denied',
+            'ad_personalization': c.marketing ? 'granted' : 'denied',
+            'personalization_storage': c.marketing ? 'granted' : 'denied'
           });
-          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
         }
       } catch(e){}
     })();
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
     </script>
 
-    <title>Fotograf w Kownie | DP.PORTFOLIO – Sesje zdjęciowe i Wideo</title>
-    <meta name="description" content="Fotograf w Kownie i Švenčionėliai: sesje portretowe, motoryzacyjne i eventowe od 15 €, bezpłatne sesje TFP oraz dłuższe nagrania wideo.">
-    <meta name="keywords" content="Dominikphotofficial, DP.PORTFOLIO, fotograf Kowno, sesje zdjęciowe Litwa, fotografia motoryzacyjna, TFP Kowno">
+    <title>Fotograf w Kownie | DP.PORTFOLIO – Sesje zdjęciowe i wideo</title>
+    <meta name="description" content="Fotograf w Kownie i Święciankach: sesje portretowe, motoryzacyjne i eventowe od 15 €, bezpłatne zgłoszenia TFP oraz dłuższe materiały wideo.">
+    <meta name="keywords" content="Dominikphotofficial, DP.PORTFOLIO, fotograf Kowno, sesja zdjęciowa Kowno, fotografia motoryzacyjna, fotograf na event, TFP Kowno, wideo">
     <meta name="author" content="Dominik Šuškevič, DP.PORTFOLIO">
     <meta name="robots" content="index, follow, max-image-preview:large, max-video-preview:-1">
     <link rel="canonical" href="https://dominikphotofficial.lt/pl/">
@@ -51,13 +64,13 @@
 
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="DP.PORTFOLIO">
-    <meta property="og:title" content="Fotograf w Kownie | DP.PORTFOLIO – Sesje zdjęciowe i Wideo">
-    <meta property="og:description" content="Fotograf w Kownie i Švenčionėliai: sesje portretowe, motoryzacyjne i eventowe od 15 €, bezpłatne sesje TFP oraz dłuższe nagrania wideo.">
+    <meta property="og:title" content="Fotograf w Kownie | DP.PORTFOLIO – Sesje zdjęciowe i wideo">
+    <meta property="og:description" content="Fotograf w Kownie i Święciankach: sesje portretowe, motoryzacyjne i eventowe od 15 €, bezpłatne zgłoszenia TFP oraz dłuższe materiały wideo.">
     <meta property="og:url" content="https://dominikphotofficial.lt/pl/">
     <meta property="og:image" content="https://dominikphotofficial.lt/assets/paslaugos-02.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="800">
-    <meta property="og:image:alt" content="DP.PORTFOLIO – Asmeninė fotosesija gamtoje Kaune">
+    <meta property="og:image:alt" content="DP.PORTFOLIO – Plenerowa sesja portretowa w Kownie">
     <meta property="og:locale" content="pl_PL">
     <meta property="og:locale:alternate" content="lt_LT">
     <meta property="og:locale:alternate" content="en_US">
@@ -65,10 +78,10 @@
     <meta property="og:locale:alternate" content="ko_KR">
 
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Fotograf w Kownie | DP.PORTFOLIO – Sesje zdjęciowe i Wideo">
-    <meta name="twitter:description" content="Fotograf w Kownie i Švenčionėliai: sesje portretowe, motoryzacyjne i eventowe od 15 €, bezpłatne sesje TFP oraz dłuższe nagrania wideo.">
+    <meta name="twitter:title" content="Fotograf w Kownie | DP.PORTFOLIO – Sesje zdjęciowe i wideo">
+    <meta name="twitter:description" content="Fotograf w Kownie i Święciankach: sesje portretowe, motoryzacyjne i eventowe od 15 €, bezpłatne zgłoszenia TFP oraz dłuższe materiały wideo.">
     <meta name="twitter:image" content="https://dominikphotofficial.lt/assets/paslaugos-02.jpg">
-    <meta name="twitter:image:alt" content="DP.PORTFOLIO – Asmeninė fotosesija gamtoje Kaune">
+    <meta name="twitter:image:alt" content="DP.PORTFOLIO – Plenerowa sesja portretowa w Kownie">
 
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Montserrat:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&subset=latin-ext&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/style.css">
@@ -77,162 +90,162 @@
 
     <script type="application/ld+json">
     {
-      "@context": "https://schema.org",
-      "@graph": [
+    "@context": "https://schema.org",
+    "@graph": [
         {
-          "@type": "WebSite",
-          "@id": "https://dominikphotofficial.lt/pl/#website",
-          "name": "DP.PORTFOLIO",
-          "alternateName": "Dominikphotofficial",
-          "url": "https://dominikphotofficial.lt/pl/",
-          "inLanguage": "pl",
-          "description": "Fotograf w Kownie i Švenčionėliai: sesje portretowe, motoryzacyjne i eventowe od 15 €, bezpłatne sesje TFP oraz dłuższe nagrania wideo.",
-          "publisher": {
-            "@id": "https://dominikphotofficial.lt/#organization"
-          },
-          "author": {
-            "@id": "https://dominikphotofficial.lt/biography/#dominik"
-          }
+            "@type": "WebSite",
+            "@id": "https://dominikphotofficial.lt/#website",
+            "name": "DP.PORTFOLIO",
+            "alternateName": "Dominikphotofficial",
+            "url": "https://dominikphotofficial.lt/pl/",
+            "inLanguage": "pl",
+            "description": "Fotograf w Kownie i Święciankach: sesje portretowe, motoryzacyjne i eventowe od 15 €, bezpłatne zgłoszenia TFP oraz dłuższe materiały wideo.",
+            "publisher": {
+                "@id": "https://dominikphotofficial.lt/#organization"
+            },
+            "author": {
+                "@id": "https://dominikphotofficial.lt/pl/biography/#dominik"
+            }
         },
         {
-          "@type": [
-            "ProfessionalService",
-            "LocalBusiness"
-          ],
-          "@id": "https://dominikphotofficial.lt/#organization",
-          "name": "DP.PORTFOLIO",
-          "url": "https://dominikphotofficial.lt/",
-          "logo": {
-            "@type": "ImageObject",
-            "url": "https://iili.io/fjNLbs4.png"
-          },
-          "image": "https://dominikphotofficial.lt/assets/paslaugos-02.jpg",
-          "telephone": "+37062337615",
-          "email": "info@dominikphotofficial.lt",
-          "priceRange": "15 € - 60 €",
-          "address": {
-            "@type": "PostalAddress",
-            "addressLocality": "Kaunas",
-            "addressCountry": "LT"
-          },
-          "areaServed": [
-            {
-              "@type": "City",
-              "name": "Kaunas"
+            "@type": [
+                "ProfessionalService",
+                "LocalBusiness"
+            ],
+            "@id": "https://dominikphotofficial.lt/#organization",
+            "name": "DP.PORTFOLIO",
+            "url": "https://dominikphotofficial.lt/pl/",
+            "logo": {
+                "@type": "ImageObject",
+                "url": "https://iili.io/fjNLbs4.png"
             },
-            {
-              "@type": "City",
-              "name": "Švenčionėliai"
-            },
-            {
-              "@type": "Country",
-              "name": "Lithuania"
-            }
-          ],
-          "founder": {
-            "@id": "https://dominikphotofficial.lt/biography/#dominik"
-          },
-          "sameAs": [
-            "https://www.instagram.com/dominikphotofficial/",
-            "https://www.youtube.com/@dominikphotofficial"
-          ],
-          "knowsLanguage": [
-            "lt",
-            "en",
-            "pl",
-            "ru"
-          ],
-          "hasOfferCatalog": {
-            "@type": "OfferCatalog",
-            "name": "Fotosesijų ir vaizdo paslaugų paketai",
-            "itemListElement": [
-              {
-                "@type": "Offer",
-                "name": "Mini fotosesija",
-                "price": "15.00",
-                "priceCurrency": "EUR",
-                "url": "https://dominikphotofficial.lt/services/"
-              },
-              {
-                "@type": "Offer",
-                "name": "Standartinė fotosesija",
-                "price": "30.00",
-                "priceCurrency": "EUR",
-                "url": "https://dominikphotofficial.lt/services/"
-              },
-              {
-                "@type": "Offer",
-                "name": "Maksi (100+ nuotraukų)",
-                "price": "45.00",
-                "priceCurrency": "EUR",
-                "url": "https://dominikphotofficial.lt/services/"
-              },
-              {
-                "@type": "Offer",
-                "name": "Vaizdo filmavimas",
-                "price": "60.00",
-                "priceCurrency": "EUR",
-                "url": "https://dominikphotofficial.lt/services/"
-              },
-              {
-                "@type": "Offer",
-                "name": "TFP fotosesija",
-                "price": "0.00",
-                "priceCurrency": "EUR",
-                "url": "https://dominikphotofficial.lt/tfp-booking/"
-              }
-            ]
-          },
-          "contactPoint": {
-            "@type": "ContactPoint",
-            "contactType": "customer service",
+            "image": "https://dominikphotofficial.lt/assets/paslaugos-02.jpg",
             "telephone": "+37062337615",
             "email": "info@dominikphotofficial.lt",
-            "availableLanguage": [
-              "lt",
-              "en",
-              "pl",
-              "ru"
+            "priceRange": "15 € - 60 €",
+            "address": {
+                "@type": "PostalAddress",
+                "addressLocality": "Kaunas",
+                "addressCountry": "LT"
+            },
+            "areaServed": [
+                {
+                    "@type": "City",
+                    "name": "Kowno"
+                },
+                {
+                    "@type": "City",
+                    "name": "Święcianki"
+                },
+                {
+                    "@type": "Country",
+                    "name": "Litwa"
+                }
             ],
-            "url": "https://dominikphotofficial.lt/contacts/"
-          }
+            "founder": {
+                "@id": "https://dominikphotofficial.lt/pl/biography/#dominik"
+            },
+            "sameAs": [
+                "https://www.instagram.com/dominikphotofficial/",
+                "https://www.youtube.com/@dominikphotofficial"
+            ],
+            "knowsLanguage": [
+                "lt",
+                "en",
+                "pl",
+                "ru"
+            ],
+            "hasOfferCatalog": {
+                "@type": "OfferCatalog",
+                "name": "Pakiety sesji zdjęciowych i wideo",
+                "itemListElement": [
+                    {
+                        "@type": "Offer",
+                        "name": "Sesja Mini",
+                        "price": "15.00",
+                        "priceCurrency": "EUR",
+                        "url": "https://dominikphotofficial.lt/pl/services/"
+                    },
+                    {
+                        "@type": "Offer",
+                        "name": "Sesja Standard",
+                        "price": "30.00",
+                        "priceCurrency": "EUR",
+                        "url": "https://dominikphotofficial.lt/pl/services/"
+                    },
+                    {
+                        "@type": "Offer",
+                        "name": "Maxi (100+ zdjęć)",
+                        "price": "45.00",
+                        "priceCurrency": "EUR",
+                        "url": "https://dominikphotofficial.lt/pl/services/"
+                    },
+                    {
+                        "@type": "Offer",
+                        "name": "Filmowanie",
+                        "price": "60.00",
+                        "priceCurrency": "EUR",
+                        "url": "https://dominikphotofficial.lt/pl/services/"
+                    },
+                    {
+                        "@type": "Offer",
+                        "name": "Sesja TFP",
+                        "price": "0.00",
+                        "priceCurrency": "EUR",
+                        "url": "https://dominikphotofficial.lt/pl/tfp-booking/"
+                    }
+                ]
+            },
+            "contactPoint": {
+                "@type": "ContactPoint",
+                "contactType": "customer service",
+                "telephone": "+37062337615",
+                "email": "info@dominikphotofficial.lt",
+                "availableLanguage": [
+                    "lt",
+                    "en",
+                    "pl",
+                    "ru"
+                ],
+                "url": "https://dominikphotofficial.lt/pl/contacts/"
+            }
         },
         {
-          "@type": "Person",
-          "@id": "https://dominikphotofficial.lt/biography/#dominik",
-          "name": "Dominik Šuškevič",
-          "jobTitle": "Fotografas ir vaizdo kūrėjas",
-          "image": "https://dominikphotofficial.lt/assets/dominik-portretas.jpg",
-          "url": "https://dominikphotofficial.lt/biography/",
-          "award": "I-oji vieta jaunesniojoje kategorijoje – 6-asis tarptautinis mokinių kino festivalis „Ąžuolynas“ (FEST 2026)",
-          "worksFor": {
-            "@id": "https://dominikphotofficial.lt/#organization"
-          },
-          "sameAs": [
-            "https://www.instagram.com/dominikphotofficial/",
-            "https://www.youtube.com/@dominikphotofficial"
-          ]
+            "@type": "Person",
+            "@id": "https://dominikphotofficial.lt/pl/biography/#dominik",
+            "name": "Dominik Šuškevič",
+            "jobTitle": "Fotograf i twórca wideo",
+            "image": "https://dominikphotofficial.lt/assets/dominik-portretas.jpg",
+            "url": "https://dominikphotofficial.lt/pl/biography/",
+            "award": "I miejsce w kategorii młodszej – 6. Międzynarodowy Festiwal Filmów Uczniowskich „Ąžuolynas” (FEST 2026)",
+            "worksFor": {
+                "@id": "https://dominikphotofficial.lt/#organization"
+            },
+            "sameAs": [
+                "https://www.instagram.com/dominikphotofficial/",
+                "https://www.youtube.com/@dominikphotofficial"
+            ]
         },
         {
-          "@type": "CollectionPage",
-          "@id": "https://dominikphotofficial.lt/pl/#webpage",
-          "url": "https://dominikphotofficial.lt/pl/",
-          "name": "Fotograf w Kownie | DP.PORTFOLIO – Sesje zdjęciowe i Wideo",
-          "description": "Fotograf w Kownie i Švenčionėliai: sesje portretowe, motoryzacyjne i eventowe od 15 €, bezpłatne sesje TFP oraz dłuższe nagrania wideo.",
-          "inLanguage": "pl",
-          "isPartOf": {
-            "@id": "https://dominikphotofficial.lt/#website"
-          },
-          "about": {
-            "@id": "https://dominikphotofficial.lt/#organization"
-          },
-          "primaryImageOfPage": {
-            "@type": "ImageObject",
-            "url": "https://dominikphotofficial.lt/assets/paslaugos-02.jpg"
-          }
+            "@type": "CollectionPage",
+            "@id": "https://dominikphotofficial.lt/pl/#webpage",
+            "url": "https://dominikphotofficial.lt/pl/",
+            "name": "Fotograf w Kownie | DP.PORTFOLIO – Sesje zdjęciowe i wideo",
+            "description": "Fotograf w Kownie i Święciankach: sesje portretowe, motoryzacyjne i eventowe od 15 €, bezpłatne zgłoszenia TFP oraz dłuższe materiały wideo.",
+            "inLanguage": "pl",
+            "isPartOf": {
+                "@id": "https://dominikphotofficial.lt/#website"
+            },
+            "about": {
+                "@id": "https://dominikphotofficial.lt/#organization"
+            },
+            "primaryImageOfPage": {
+                "@type": "ImageObject",
+                "url": "https://dominikphotofficial.lt/assets/paslaugos-02.jpg"
+            }
         }
-      ]
-    }
+    ]
+}
     </script>
 </head>
 <body class="has-hero hero-light">
@@ -245,7 +258,7 @@
                 <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" width="44" height="44" decoding="async" alt="DP.PORTFOLIO" class="logo-img"></span>
                 <span class="logo-wordmark">DP.PORTFOLIO</span>
             </a>
-            <nav class="header-desktop-nav" aria-label="Nawigacja">
+            <nav class="header-desktop-nav" aria-label="Nawigacja główna">
                 <a href="#work-showcase" class="header-nav-link">Prace</a>
                 <a href="/pl/services/" class="header-nav-link">Usługi</a>
                 <a href="/pl/tfp-booking/" class="header-nav-link">TFP</a>
@@ -272,18 +285,18 @@
                 </div>
                 <nav class="mobile-nav">
                     <a href="/pl/" class="nav-link active"><span class="nav-num">01</span><span class="nav-label-text">Prace</span></a>
-                    <a href="/pl/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">Rejestracja TFP</span></a>
+                    <a href="/pl/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">Zgłoszenie TFP</span></a>
                     <a href="/pl/services/" class="nav-link"><span class="nav-num">03</span><span class="nav-label-text">Usługi</span></a>
                     <a href="/pl/biography/" class="nav-link"><span class="nav-num">04</span><span class="nav-label-text">Biografia</span></a>
-                    <a href="/pl/about/" class="nav-link"><span class="nav-num">05</span><span class="nav-label-text">O projekcie</span></a>
+                    <a href="/pl/about/" class="nav-link"><span class="nav-num">05</span><span class="nav-label-text">O mnie</span></a>
                     <a href="/pl/contacts/" class="nav-link"><span class="nav-num">06</span><span class="nav-label-text">Kontakt</span></a>
                     <a href="/pl/faq/" class="nav-link nav-secondary"><span class="nav-label-text">FAQ</span></a>
                     <a href="/pl/privacy-policy/" class="nav-link nav-secondary"><span class="nav-label-text">Polityka prywatności</span></a>
-                    <a href="/pl/terms-of-service/" class="nav-link nav-secondary"><span class="nav-label-text">Warunki usług</span></a>
+                    <a href="/pl/terms-of-service/" class="nav-link nav-secondary"><span class="nav-label-text">Regulamin</span></a>
                 </nav>
             </div>
             <div class="nav-panel-footer">
-                <div class="nav-panel-langs" aria-label="Kalba">
+                <div class="nav-panel-langs" aria-label="Język">
                     <a href="/">LT</a>
                     <a href="/en/">EN</a>
                     <a href="/pl/" class="active">PL</a>
@@ -302,9 +315,9 @@
         <div class="hero-theme-bar" aria-hidden="true"></div>
         <div class="hero-shell">
             <div class="hero-content">
-                <p class="hero-kicker">Kowno i Švenčionėliai, Litwa · Fotografia i Wideo</p>
-                <h1 class="hero-title" data-copy="index-1">Sesje zdjęciowe i wideo <em>od 15 &euro; w Kownie</em></h1>
-                <p class="hero-descriptors" data-copy="index-2">Spokojna pomoc w pozowaniu, naturalny retusz i pliki w pełnej rozdzielczości w galerii Wfolio — pakiety od 15 € lub bezpłatne sesje TFP.</p>
+                <p class="hero-kicker">Kowno i Święcianki · Fotografia i Wideo</p>
+                <h1 class="hero-title" data-copy="index-1">Sesje i wideo <em>w Kownie od 15 &euro;</em></h1>
+                <p class="hero-descriptors" data-copy="index-2">Spokojna sesja ze wskazówkami do pozowania, naturalny retusz i zdjęcia w pełnej rozdzielczości w prywatnej galerii Wfolio — pakiety od 15 € lub darmowe sesje TFP.</p>
                 <div class="hero-actions">
                     <a href="/pl/services/" class="hero-cta-link">
                         <span class="hero-cta-text">Wybierz pakiet</span>
@@ -316,37 +329,37 @@
                 </div>
             </div>
 
-            <div class="hero-stage" role="region" aria-roledescription="carousel" aria-label="Paslaugų ir TFP fotosesijų pavyzdžiai">
+            <div class="hero-stage" role="region" aria-roledescription="carousel" aria-label="Przykłady sesji płatnych i TFP">
                 <div class="hero-frame-canvas">
                     <div class="hero-slideshow-viewport">
-                        <figure class="hero-slide active" data-caption="Asmeninė fotosesija gamtoje · Paslaugos">
+                        <figure class="hero-slide active" data-caption="Sesja plenerowa · Usługi">
                             <picture>
-                                <source srcset="../assets/paslaugos-02.webp" type="image/webp">
-                                <img src="/assets/paslaugos-02.jpg" width="1200" height="800" fetchpriority="high" loading="eager" decoding="async" referrerpolicy="no-referrer" alt="Asmeninė fotosesija pievoje – DP.PORTFOLIO paslaugos">
+                                <source srcset="/assets/paslaugos-02.webp" type="image/webp">
+                                <img src="/assets/paslaugos-02.jpg" width="1200" height="800" fetchpriority="high" loading="eager" decoding="async" referrerpolicy="no-referrer" alt="Plenerowa sesja portretowa na łące – DP.PORTFOLIO">
                             </picture>
                         </figure>
-                        <figure class="hero-slide" data-caption="Portretinė fotosesija miško take · TFP">
+                        <figure class="hero-slide" data-caption="Portret na leśnej ścieżce · TFP">
                             <picture>
-                                <source srcset="../assets/tfp-02.webp" type="image/webp">
-                                <img src="/assets/tfp-02.jpg" width="600" height="800" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="TFP portretinė fotosesija gamtoje – DP.PORTFOLIO">
+                                <source srcset="/assets/tfp-02.webp" type="image/webp">
+                                <img src="/assets/tfp-02.jpg" width="600" height="800" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="Plenerowa sesja portretowa TFP – DP.PORTFOLIO">
                             </picture>
                         </figure>
-                        <figure class="hero-slide" data-caption="Automobilių renginio fotografavimas · Paslaugos">
+                        <figure class="hero-slide" data-caption="Fotografia zlotów motoryzacyjnych · Usługi">
                             <picture>
-                                <source srcset="../assets/paslaugos-01.webp" type="image/webp">
-                                <img src="/assets/paslaugos-01.jpg" width="533" height="800" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="Automobilių renginio fotografija – DP.PORTFOLIO paslaugos">
+                                <source srcset="/assets/paslaugos-01.webp" type="image/webp">
+                                <img src="/assets/paslaugos-01.jpg" width="533" height="800" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="Fotografia zlotu motoryzacyjnego – DP.PORTFOLIO">
                             </picture>
                         </figure>
-                        <figure class="hero-slide" data-caption="Kūrybinė fotosesija su automobiliu · TFP">
+                        <figure class="hero-slide" data-caption="Kreatywna sesja z samochodem · TFP">
                             <picture>
-                                <source srcset="../assets/tfp-04.webp" type="image/webp">
-                                <img src="/assets/tfp-04.jpg" width="600" height="800" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="TFP fotosesija su Audi automobiliu – DP.PORTFOLIO">
+                                <source srcset="/assets/tfp-04.webp" type="image/webp">
+                                <img src="/assets/tfp-04.jpg" width="600" height="800" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="Sesja TFP z samochodem Audi – DP.PORTFOLIO">
                             </picture>
                         </figure>
-                        <figure class="hero-slide" data-caption="Portretas auksinės valandos šviesoje · TFP">
+                        <figure class="hero-slide" data-caption="Portret o złotej godzinie · TFP">
                             <picture>
-                                <source srcset="../assets/tfp-01.webp" type="image/webp">
-                                <img src="/assets/tfp-01.jpg" width="670" height="800" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="TFP portretas auksinės valandos šviesoje – DP.PORTFOLIO">
+                                <source srcset="/assets/tfp-01.webp" type="image/webp">
+                                <img src="/assets/tfp-01.jpg" width="670" height="800" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="Portret TFP w świetle złotej godziny – DP.PORTFOLIO">
                             </picture>
                         </figure>
                         <div class="hero-scrim" aria-hidden="true"></div>
@@ -355,38 +368,38 @@
                 <div class="hero-stage-footer">
                     <div class="hero-stage-meta">
                         <span class="hero-slide-counter" id="hero-slide-counter">01 / 05</span>
-                        <span class="hero-slide-caption" id="hero-slide-caption">Asmeninė fotosesija gamtoje &middot; Paslaugos</span>
+                        <span class="hero-slide-caption" id="hero-slide-caption">Sesja plenerowa · Usługi</span>
                     </div>
                     <div class="hero-stage-controls">
-                        <div class="hero-thumbs" aria-label="Skaidrių miniatiūros">
-                            <button type="button" class="hero-thumb active" data-slide-to="0" aria-label="1 kadras: Asmeninė fotosesija">
-                                <img src="/assets/paslaugos-02.jpg" width="48" height="48" alt="Asmeninė fotosesija gamtoje miniatiūra" loading="eager" decoding="async">
+                        <div class="hero-thumbs" aria-label="Miniatury slajdów">
+                            <button type="button" class="hero-thumb active" data-slide-to="0" aria-label="Kadr 1: Sesja portretowa">
+                                <img src="/assets/paslaugos-02.jpg" width="48" height="48" alt="Miniatura sesji plenerowej" loading="eager" decoding="async">
                             </button>
-                            <button type="button" class="hero-thumb" data-slide-to="1" aria-label="2 kadras: Miško portretas">
-                                <img src="/assets/tfp-02.jpg" width="48" height="48" alt="Miško portretas miniatiūra" loading="eager" decoding="async">
+                            <button type="button" class="hero-thumb" data-slide-to="1" aria-label="Kadr 2: Portret w lesie">
+                                <img src="/assets/tfp-02.jpg" width="48" height="48" alt="Miniatura portretu w lesie" loading="eager" decoding="async">
                             </button>
-                            <button type="button" class="hero-thumb" data-slide-to="2" aria-label="3 kadras: Automobilių renginys">
-                                <img src="/assets/paslaugos-01.jpg" width="48" height="48" alt="Automobilių renginio miniatiūra" loading="eager" decoding="async">
+                            <button type="button" class="hero-thumb" data-slide-to="2" aria-label="Kadr 3: Zlot motoryzacyjny">
+                                <img src="/assets/paslaugos-01.jpg" width="48" height="48" alt="Miniatura zlotu aut" loading="eager" decoding="async">
                             </button>
-                            <button type="button" class="hero-thumb" data-slide-to="3" aria-label="4 kadras: Fotosesija su automobiliu">
-                                <img src="/assets/tfp-04.jpg" width="48" height="48" alt="Fotosesija su automobiliu miniatiūra" loading="eager" decoding="async">
+                            <button type="button" class="hero-thumb" data-slide-to="3" aria-label="Kadr 4: Sesja z samochodem">
+                                <img src="/assets/tfp-04.jpg" width="48" height="48" alt="Miniatura sesji samochodowej" loading="eager" decoding="async">
                             </button>
-                            <button type="button" class="hero-thumb" data-slide-to="4" aria-label="5 kadras: Auksinė valanda">
-                                <img src="/assets/tfp-01.jpg" width="48" height="48" alt="Auksinės valandos portretas miniatiūra" loading="eager" decoding="async">
+                            <button type="button" class="hero-thumb" data-slide-to="4" aria-label="Kadr 5: Złota godzina">
+                                <img src="/assets/tfp-01.jpg" width="48" height="48" alt="Miniatura portretu o złotej godzinie" loading="eager" decoding="async">
                             </button>
                         </div>
-                        <div class="hero-progress" aria-label="Skaidrių eiga">
-                            <button type="button" class="hero-progress-line active" data-slide-to="0" aria-label="1 kadras"></button>
-                            <button type="button" class="hero-progress-line" data-slide-to="1" aria-label="2 kadras"></button>
-                            <button type="button" class="hero-progress-line" data-slide-to="2" aria-label="3 kadras"></button>
-                            <button type="button" class="hero-progress-line" data-slide-to="3" aria-label="4 kadras"></button>
-                            <button type="button" class="hero-progress-line" data-slide-to="4" aria-label="5 kadras"></button>
+                        <div class="hero-progress" aria-label="Postęp slajdów">
+                            <button type="button" class="hero-progress-line active" data-slide-to="0" aria-label="Kadr 1"></button>
+                            <button type="button" class="hero-progress-line" data-slide-to="1" aria-label="Kadr 2"></button>
+                            <button type="button" class="hero-progress-line" data-slide-to="2" aria-label="Kadr 3"></button>
+                            <button type="button" class="hero-progress-line" data-slide-to="3" aria-label="Kadr 4"></button>
+                            <button type="button" class="hero-progress-line" data-slide-to="4" aria-label="Kadr 5"></button>
                         </div>
                         <div class="hero-slide-arrows">
-                            <button type="button" class="hero-slide-btn hero-prev" aria-label="Ankstesnis kadras">
+                            <button type="button" class="hero-slide-btn hero-prev" aria-label="Poprzedni kadr">
                                 <svg class="dp-icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
                             </button>
-                            <button type="button" class="hero-slide-btn hero-next" aria-label="Kitas kadras">
+                            <button type="button" class="hero-slide-btn hero-next" aria-label="Następny kadr">
                                 <svg class="dp-icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
                             </button>
                         </div>
@@ -395,47 +408,47 @@
             </div>
         </div>
 
-        <div class="hero-bottom-bar" aria-label="Pagrindiniai faktai">
+        <div class="hero-bottom-bar" aria-label="Najważniejsze informacje">
             <a href="/pl/services/" class="hero-bottom-item">
-                <span class="hero-bottom-kicker">01 &middot; Pakiety</span>
-                <span class="hero-bottom-val">Od 15 &euro; &middot; 15&ndash;100+ ujęć</span>
+                <span class="hero-bottom-kicker">01 · Pakiety</span>
+                <span class="hero-bottom-val">Od 15 € · 15–100+ kadrów</span>
             </a>
             <a href="/pl/tfp-booking/" class="hero-bottom-item">
-                <span class="hero-bottom-kicker">02 &middot; Wymiana TFP</span>
-                <span class="hero-bottom-val">0 &euro; &middot; 10&ndash;15 wybranych zdjęć</span>
+                <span class="hero-bottom-kicker">02 · Wymiana TFP</span>
+                <span class="hero-bottom-val">0 € · 10–15 wyselekcjonowanych zdjęć</span>
             </a>
             <a href="#how-booking-works" class="hero-bottom-item">
-                <span class="hero-bottom-kicker">03 &middot; Realizacja</span>
-                <span class="hero-bottom-val">5&ndash;14 dni &middot; Galeria Wfolio</span>
+                <span class="hero-bottom-kicker">03 · Czas realizacji</span>
+                <span class="hero-bottom-val">5–14 dni rob. · Galeria Wfolio</span>
             </a>
             <a href="/pl/contacts/" class="hero-bottom-item">
-                <span class="hero-bottom-kicker">04 &middot; Miasta</span>
-                <span class="hero-bottom-val">Kowno i Švenčionėliai</span>
+                <span class="hero-bottom-kicker">04 · Miasta</span>
+                <span class="hero-bottom-val">Kowno i Święcianki</span>
             </a>
         </div>
     </section>
 
     <main class="container">
-        <section id="custom-albums" class="page-section" hidden><h2>Albumy autorskie</h2><div class="album-grid-columns"></div></section>
+        <section id="custom-albums" class="page-section" hidden><h2>Autorskie albumy</h2><div class="album-grid-columns"></div></section>
 
         <!-- 1. What is Different + Services Overview -->
         <div class="film-promo-board fade-in-up" id="services-overview">
             <div class="promo-content">
-                <span class="promo-badge">Kuo skiriasi darbas &middot; Kowno i Švenčionėliai</span>
-                <h2 data-copy="index-5">Spokojna praca bez pośpiechu i sztuczności</h2>
-                <p data-copy="index-6">Fotografuoju žmones, poras, žirgus, automobilius ir renginius. Padedu su pozavimu, jei prieš kamerą stojate pirmą kartą, o nuotraukas sutvarkau natūraliai – be plastikinės odos ir perteklinių filtrų.</p>
+                <span class="promo-badge">Podejście · Kowno i Święcianki</span>
+                <h2 data-copy="index-5">Spokojne sesje bez pośpiechu i sztuczności</h2>
+                <p data-copy="index-6">Fotografuję osoby indywidualne, pary, konie, samochody i wydarzenia. Pomagam w pozowaniu osobom bez doświadczenia, a retusz zachowuję naturalny — bez plastikowej skóry i ciężkich filtrów.</p>
                 <ul class="feature-icon-list">
                     <li>
                         <svg class="dp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path><circle cx="12" cy="13" r="3"></circle></svg>
-                        <span>Mini (15 &euro;, 15 kadrų) &middot; Standartinė (30 &euro;, 40+ kadrų) &middot; Maksi (45 &euro;, 100+ kadrų)</span>
+                        <span>Mini (15 €, 15 zdjęć) · Standard (30 €, 40+ zdjęć) · Maxi (45 €, 100+ zdjęć)</span>
                     </li>
                     <li>
                         <svg class="dp-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m10 9 5 3-5 3V9z"></path></svg>
-                        <span>Horizontalus 16:9 vaizdo įrašas renginiams ir YouTube su baziniu montažu (60 &euro;)</span>
+                        <span>Poziome wideo 16:9 na wydarzenia i YouTube z podstawowym montażem (60 €)</span>
                     </li>
                     <li>
                         <svg class="dp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path><polyline points="9 14 11 16 15 12"></polyline></svg>
-                        <span>Pilnos raiškos paruošti kadrai be suspaudimo privačioje Wfolio galerijoje</span>
+                        <span>Gotowe zdjęcia w pełnej rozdzielczości bez kompresji w prywatnej galerii Wfolio</span>
                     </li>
                 </ul>
                 <div class="feature-cta-row">
@@ -445,44 +458,44 @@
             </div>
             <div class="promo-bg">
                 <picture>
-                    <source srcset="../assets/paslaugos-02.webp" type="image/webp">
-                    <img src="/assets/paslaugos-02.jpg" width="1200" height="800" decoding="async" alt="DP.PORTFOLIO Paslaugos – asmeninė fotosesija gamtoje" loading="lazy" style="object-position: center 45%;">
+                    <source srcset="/assets/paslaugos-02.webp" type="image/webp">
+                    <img src="/assets/paslaugos-02.jpg" width="1200" height="800" decoding="async" alt="Usługi DP.PORTFOLIO – sesja w plenerze" loading="lazy" style="object-position: center 45%;">
                 </picture>
             </div>
         </div>
 
         <!-- Client Key Facts Strip -->
-        <div class="client-facts-bar fade-in-up" aria-label="Pagrindinė užsakymo informacija">
+        <div class="client-facts-bar fade-in-up" aria-label="Szczegóły rezerwacji">
             <div class="client-fact-item">
-                <span class="client-fact-kicker">01 &middot; Skaidrios kainos</span>
-                <span class="client-fact-title">Fotosesijos nuo 15 &euro;</span>
-                <span class="client-fact-desc">Aiškūs paketai be paslėptų priedų arba nemokama TFP atranka.</span>
+                <span class="client-fact-kicker">01 · Przejrzysty cennik</span>
+                <span class="client-fact-title">Sesje od 15 €</span>
+                <span class="client-fact-desc">Jasne pakiety bez ukrytych dopłat albo darmowe sesje TFP.</span>
             </div>
             <div class="client-fact-item">
-                <span class="client-fact-kicker">02 &middot; Paruošimas</span>
-                <span class="client-fact-title">Per 5–14 darbo dienų</span>
-                <span class="client-fact-desc">Šviesos ir spalvų korekcija, natūralus retušas, Wfolio galerija.</span>
+                <span class="client-fact-kicker">02 · Czas oddania</span>
+                <span class="client-fact-title">W 5–14 dni roboczych</span>
+                <span class="client-fact-desc">Korekcja światła i barw, naturalny retusz, galeria Wfolio.</span>
             </div>
             <div class="client-fact-item">
-                <span class="client-fact-kicker">03 &middot; Rezervacija</span>
-                <span class="client-fact-title">50 % avansas</span>
-                <span class="client-fact-desc">Suderinus laiką vieta užfiksuojama pavedimu arba PayPal; kvitai išrašomi.</span>
+                <span class="client-fact-kicker">03 · Rezerwacja</span>
+                <span class="client-fact-title">50% zaliczki</span>
+                <span class="client-fact-desc">Termin rezerwujesz przelewem lub przez PayPal; wystawiamy rachunek.</span>
             </div>
             <div class="client-fact-item">
-                <span class="client-fact-kicker">04 &middot; Komunikacija</span>
-                <span class="client-fact-title">Atsakau per 24 val.</span>
-                <span class="client-fact-desc">Padedame su vieta ir pozavimu &middot; tel. +370 623 37615.</span>
+                <span class="client-fact-kicker">04 · Kontakt</span>
+                <span class="client-fact-title">Odpowiedź w 24 godz.</span>
+                <span class="client-fact-desc">Pomagam wybrać miejsce i pozy · tel. +370 623 37615.</span>
             </div>
         </div>
 
         <!-- 2. How Booking Works -->
-        <section class="process-steps-section fade-in-up" id="how-booking-works" aria-label="Kaip vyksta užsakymas">
+        <section class="process-steps-section fade-in-up" id="how-booking-works" aria-label="Jak wygląda rezerwacja">
             <div class="process-steps-header">
                 <div>
-                    <span class="feature-kicker">Eiga nuo A iki Z</span>
-                    <h2>Kaip vyksta užsakymas</h2>
+                    <span class="feature-kicker">Krok po kroku</span>
+                    <h2>Jak wygląda rezerwacja</h2>
                 </div>
-                <p>Keturios aiškios stotelės nuo pirmo laiško iki pilnos raiškos galerijos jūsų kompiuteryje.</p>
+                <p>Cztery proste kroki od pierwszej wiadomości do gotowej galerii w pełnej jakości.</p>
             </div>
             <div class="process-steps-grid">
                 <div class="process-step-card">
@@ -490,32 +503,32 @@
                         <span class="process-step-num">01</span>
                         <svg class="dp-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
                     </div>
-                    <h3>Data ir paketas</h3>
-                    <p>Paslaugų arba TFP puslapyje pasirenkate datą ir trumpai parašote, ką norite fotografuoti.</p>
+                    <h3>Termin i pakiet</h3>
+                    <p>Na stronie usług lub TFP wybierasz datę i krótko opisujesz swój pomysł.</p>
                 </div>
                 <div class="process-step-card">
                     <div class="process-step-top">
                         <span class="process-step-num">02</span>
                         <svg class="dp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
                     </div>
-                    <h3>Vieta ir rezervacija</h3>
-                    <p>Per 24 val. patvirtinu laiką ir vietą Kaune ar Švenčionėliuose; mokamoms sesijoms taikomas 50 % avansas.</p>
+                    <h3>Miejsce i potwierdzenie</h3>
+                    <p>W ciągu 24 godz. potwierdzam termin i miejsce w Kownie lub Święciankach; sesje płatne wymagają 50% zaliczki.</p>
                 </div>
                 <div class="process-step-card">
                     <div class="process-step-top">
                         <span class="process-step-num">03</span>
                         <svg class="dp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path><circle cx="12" cy="13" r="3"></circle></svg>
                     </div>
-                    <h3>Rami fotosesija</h3>
-                    <p>Susitinkame sutartoje vietoje. Ramiai dirbame, parodau kadrus vietoje ir padedu jaustis laisvai.</p>
+                    <h3>Spokojna sesja</h3>
+                    <p>Spotykamy się na miejscu. Pracujemy bez pośpiechu, na bieżąco podglądając kadry.</p>
                 </div>
                 <div class="process-step-card">
                     <div class="process-step-top">
                         <span class="process-step-num">04</span>
                         <svg class="dp-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
                     </div>
-                    <h3>Wfolio galerija</h3>
-                    <p>Per 5–14 darbo dienų atsiunčiu privačią Wfolio nuorodą su pilnos raiškos paruoštomis nuotraukomis.</p>
+                    <h3>Galeria Wfolio</h3>
+                    <p>W 5–14 dni roboczych wysyłam prywatny link Wfolio ze zdjęciami w pełnej rozdzielczości.</p>
                 </div>
             </div>
         </section>
@@ -523,56 +536,56 @@
         <!-- Dedicated TFP Creative Collaboration Split + Portrait Carousel -->
         <section class="booking-block fade-in-up" id="tfp">
             <div class="booking-block-copy">
-                <span class="feature-kicker">Bezpłatna współpraca twórcza</span>
+                <span class="feature-kicker">Darmowa wymiana kreatywna</span>
                 <h2 data-copy="index-booking-title">Sesje TFP w Kownie</h2>
-                <p data-copy="index-intro">Jei turite įdomią vietą, automobilį ar idėją, galime susitikti TFP pagrindu (Time for Print) Kaune arba Švenčionėliuose. Už bendrą laiką prieš kamerą atsiunčiu 10–15 paruoštų kadrų pilna raiška jūsų ir mano portfolio.</p>
+                <p data-copy="index-intro">Masz ciekawy pomysł, auto lub lokalizację? Możemy zrealizować sesję TFP (Time for Print) w Kownie lub Święciankach. W zamian za czas przed obiektywem otrzymujesz 10–15 gotowych zdjęć w pełnej rozdzielczości.</p>
                 <div class="booking-facts-line">
-                    <span>0 &euro; (kūrybiniai mainai)</span>
+                    <span>0 € (wymiana kreatywna)</span>
                     <span aria-hidden="true">&middot;</span>
-                    <span>10&ndash;15 paruoštų kadrų</span>
+                    <span>10–15 gotowych zdjęć</span>
                     <span aria-hidden="true">&middot;</span>
-                    <span>Pozavimo patirtis nebūtina</span>
+                    <span>Doświadczenie w pozowaniu nie jest wymagane</span>
                 </div>
                 <div class="booking-links">
                     <a href="/pl/tfp-booking/" class="booking-tfp-link">
-                        Wypełnij formularz TFP
+                        Wypełnij zgłoszenie TFP
                         <svg class="dp-icon" style="margin-left:6px;" viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                     </a>
                     <a href="https://www.instagram.com/dominikphotofficial/" target="_blank" rel="noopener noreferrer" class="booking-ig-link">@dominikphotofficial</a>
                 </div>
             </div>
 
-            <div class="dp-carousel dp-carousel--portrait" data-carousel="tfp" aria-label="TFP fotosesijų nuotraukų karuselė">
+            <div class="dp-carousel dp-carousel--portrait" data-carousel="tfp" aria-label="Karuzela zdjęć TFP">
                 <div class="dp-carousel-viewport">
                     <div class="dp-carousel-track" role="list">
                         <figure class="dp-carousel-slide is-active" role="listitem">
                             <picture>
-                                <source srcset="../assets/tfp-01.webp" type="image/webp">
-                                <img src="/assets/tfp-01.jpg" width="670" height="800" loading="eager" decoding="async" alt="TFP portretinė fotosesija auksinių laukų šviesoje" style="object-position: center 22%;">
+                                <source srcset="/assets/tfp-01.webp" type="image/webp">
+                                <img src="/assets/tfp-01.jpg" width="670" height="800" loading="eager" decoding="async" alt="Sesja portretowa TFP w świetle pól" style="object-position: center 22%;">
                             </picture>
                         </figure>
                         <figure class="dp-carousel-slide" role="listitem">
                             <picture>
-                                <source srcset="../assets/tfp-02.webp" type="image/webp">
-                                <img src="/assets/tfp-02.jpg" width="600" height="800" loading="lazy" decoding="async" alt="Natūralus TFP moters portretas gamtos apsuptyje" style="object-position: center 20%;">
+                                <source srcset="/assets/tfp-02.webp" type="image/webp">
+                                <img src="/assets/tfp-02.jpg" width="600" height="800" loading="lazy" decoding="async" alt="Naturalny portret TFP w plenerze" style="object-position: center 20%;">
                             </picture>
                         </figure>
                         <figure class="dp-carousel-slide" role="listitem">
                             <picture>
-                                <source srcset="../assets/tfp-03.webp" type="image/webp">
-                                <img src="/assets/tfp-03.jpg" width="600" height="800" loading="lazy" decoding="async" alt="TFP fotosesija automobilyje prie Audi vairo" style="object-position: center center;">
+                                <source srcset="/assets/tfp-03.webp" type="image/webp">
+                                <img src="/assets/tfp-03.jpg" width="600" height="800" loading="lazy" decoding="async" alt="Sesja TFP za kierownicą Audi" style="object-position: center center;">
                             </picture>
                         </figure>
                         <figure class="dp-carousel-slide" role="listitem">
                             <picture>
-                                <source srcset="../assets/tfp-04.webp" type="image/webp">
-                                <img src="/assets/tfp-04.jpg" width="600" height="800" loading="lazy" decoding="async" alt="TFP fotosesija su sidabriniu Audi automobiliu gamtoje" style="object-position: center 22%;">
+                                <source srcset="/assets/tfp-04.webp" type="image/webp">
+                                <img src="/assets/tfp-04.jpg" width="600" height="800" loading="lazy" decoding="async" alt="Sesja TFP ze srebrnym Audi w plenerze" style="object-position: center 22%;">
                             </picture>
                         </figure>
                         <figure class="dp-carousel-slide" role="listitem">
                             <picture>
-                                <source srcset="../assets/tfp-05.webp" type="image/webp">
-                                <img src="/assets/tfp-05.jpg" width="533" height="800" loading="lazy" decoding="async" alt="Šiltas mamos ir vaiko TFP portretas prie spalvotos sienos" style="object-position: center 25%;">
+                                <source srcset="/assets/tfp-05.webp" type="image/webp">
+                                <img src="/assets/tfp-05.jpg" width="533" height="800" loading="lazy" decoding="async" alt="Ciepły portret mamy i dziecka TFP przy kolorowej ścianie" style="object-position: center 25%;">
                             </picture>
                         </figure>
                     </div>
@@ -584,24 +597,24 @@
                     </button>
                 </div>
                 <div class="dp-carousel-footer">
-                    <div class="dp-carousel-thumbs" role="tablist" aria-label="TFP skaidrės"></div>
+                    <div class="dp-carousel-thumbs" role="tablist" aria-label="Slajdy TFP"></div>
                 </div>
             </div>
         </section>
 
         <!-- 3. Works Showcase & Interactive Category Scan Filter -->
-        <section id="work-showcase" aria-label="Darbų galerija">
+        <section id="work-showcase" aria-label="Galeria prac">
             <div class="works-showcase-header fade-in-up">
                 <div class="works-showcase-heading">
                     <span class="feature-kicker">Zrealizowane serie</span>
-                    <h2>Wybrane prace</h2>
-                    <p>Visi 20 nuotraukų albumų – pasirinkite temą, kad greičiau peržiūrėtumėte aktualius kadrus.</p>
+                    <h2>Wybrane projekty</h2>
+                    <p>Wszystkie 20 albumów fotograficznych — wybierz kategorię, aby przeglądać wybrane serie.</p>
                 </div>
-                <div class="works-filter-bar" role="tablist" aria-label="Albumų kategorijos">
+                <div class="works-filter-bar" role="tablist" aria-label="Kategorie albumów">
                     <button type="button" class="works-filter-btn active" data-works-filter="all" role="tab" aria-selected="true">Wszystkie (20)</button>
                     <button type="button" class="works-filter-btn" data-works-filter="nature" role="tab" aria-selected="false">Konie i przyroda (7)</button>
                     <button type="button" class="works-filter-btn" data-works-filter="gallery" role="tab" aria-selected="false">Ąžuolynas (2)</button>
-                    <button type="button" class="works-filter-btn" data-works-filter="winter" role="tab" aria-selected="false">Winter (2)</button>
+                    <button type="button" class="works-filter-btn" data-works-filter="winter" role="tab" aria-selected="false">Zima (2)</button>
                     <button type="button" class="works-filter-btn" data-works-filter="cars" role="tab" aria-selected="false">Motoryzacja (4)</button>
                     <button type="button" class="works-filter-btn" data-works-filter="heritage" role="tab" aria-selected="false">Architektura (5)</button>
                 </div>
@@ -611,20 +624,20 @@
         <div class="zeimenos-feature-board works-category-group fade-in-up" id="zeimenos-feature" data-works-cat="nature">
             <div class="zeimenos-feature-img">
                 <picture>
-                    <source srcset="../assets/hero-zeimenos-zirgai.webp" type="image/webp">
-                    <img src="/assets/hero-zeimenos-zirgai.jpg" width="1086" height="800" decoding="async" alt="Žeimenos Žirgai Švenčionėliuose – raitelė ir šuolis per kliūtį" loading="lazy" style="object-position: 35% 45%;">
+                    <source srcset="/assets/hero-zeimenos-zirgai.webp" type="image/webp">
+                    <img src="/assets/hero-zeimenos-zirgai.jpg" width="1086" height="800" decoding="async" alt="Žeimenos Žirgai w Święciankach – skok przez przeszkodę" loading="lazy" style="object-position: 35% 45%;">
                 </picture>
             </div>
             <div class="zeimenos-feature-content">
-                <span class="zeimenos-badge">Žirgynas &middot; Švenčionėliai, Lietuva</span>
+                <span class="zeimenos-badge">Ośrodek jeździecki · Święcianki, Litwa</span>
                 <h2 data-copy="index-7">ŽEIMENOS ŽIRGAI</h2>
-                <p data-copy="index-8">Žirgynas Švenčionėliuose prie Žeimenos upės. Vasaros stovyklos, jojimo pamokos, šventės ir fotosesijos gamtoje su žirgais.</p>
+                <p data-copy="index-8">Stajnia w Święciankach nad rzeką Żejmianą. Obozy letnie, lekcje jazdy konnej, imprezy okolicznościowe i sesje z końmi.</p>
                 <div class="zeimenos-tag-pills">
-                    <span>Vasaros stovyklos</span>
+                    <span>Obozy letnie</span>
                     <span aria-hidden="true">&middot;</span>
-                    <span>Jojimo pamokos</span>
+                    <span>Lekcje jazdy konnej</span>
                     <span aria-hidden="true">&middot;</span>
-                    <span>Šventės ir fotosesijos</span>
+                    <span>Imprezy i sesje</span>
                 </div>
                 <div class="zeimenos-cta-row">
                     <a href="/pl/albums/zeimenos-zirgai/" class="btn-primary">Zobacz galerię</a>
@@ -645,67 +658,67 @@
                     </div>
                     <div class="album-card-body">
                         <h3 class="album-card-title">Žeimenos Žirgai</h3>
-                        <span class="album-card-meta">Žirgai &amp; Gamta &middot; 28 zdjęć</span>
+                        <span class="album-card-meta">Konie i Przyroda · 28 kadrów</span>
                         <span class="album-card-action">Zobacz album →</span>
                     </div>
                 </a>
                 <a href="/pl/albums/geles/" class="album-card fade-in-up">
                     <div class="album-card-media">
-                        <img src="https://i.postimg.cc/Dy2Q1ryc/Flower-01.jpg" width="1200" height="900" decoding="async" alt="Gamtos makro fotografija Lietuva Gėlės" loading="lazy">
+                        <img src="https://i.postimg.cc/Dy2Q1ryc/Flower-01.jpg" width="1200" height="900" decoding="async" alt="Makrofotografia przyrodnicza Litwa Kwiaty" loading="lazy">
                     </div>
                     <div class="album-card-body">
-                        <h3 class="album-card-title">Gėlės</h3>
-                        <span class="album-card-meta">Gamta &middot; 26 zdjęć</span>
+                        <h3 class="album-card-title">Kwiaty</h3>
+                        <span class="album-card-meta">Przyroda · 26 kadrów</span>
                         <span class="album-card-action">Zobacz album →</span>
                     </div>
                 </a>
                 <a href="/pl/albums/baltoji-kiele/" class="album-card fade-in-up">
                     <div class="album-card-media">
-                        <img src="https://i.postimg.cc/KYbYwNkK/bird-01.jpg" width="800" height="1000" decoding="async" alt="Laukinės gamtos fotografija Baltoji kielė" loading="lazy">
+                        <img src="https://i.postimg.cc/KYbYwNkK/bird-01.jpg" width="800" height="1000" decoding="async" alt="Fotografia dzikiej przyrody Pliszka siwa" loading="lazy">
                     </div>
                     <div class="album-card-body">
-                        <h3 class="album-card-title">Baltoji kielė</h3>
-                        <span class="album-card-meta">Laukinė gamta &middot; 8 zdjęć</span>
+                        <h3 class="album-card-title">Pliszka siwa</h3>
+                        <span class="album-card-meta">Dzika przyroda · 8 kadrów</span>
                         <span class="album-card-action">Zobacz album →</span>
                     </div>
                 </a>
                 <a href="/pl/albums/sirvetos-parkas/" class="album-card fade-in-up">
                     <div class="album-card-media">
-                        <img src="https://i.postimg.cc/NF6TM5F4/srp-02.jpg" width="1200" height="900" decoding="async" alt="Gamtos peizažų fotografija Sirvėtos regioninis parkas" loading="lazy">
+                        <img src="https://i.postimg.cc/NF6TM5F4/srp-02.jpg" width="1200" height="900" decoding="async" alt="Fotografia krajobrazowa Park Regionalny Sirvėta" loading="lazy">
                     </div>
                     <div class="album-card-body">
-                        <h3 class="album-card-title">Sirvėtos parkas</h3>
-                        <span class="album-card-meta">Gamta &middot; 13 kadrų</span>
+                        <h3 class="album-card-title">Park Regionalny Sirvėta</h3>
+                        <span class="album-card-meta">Przyroda · 13 kadrów</span>
                         <span class="album-card-action">Zobacz album →</span>
                     </div>
                 </a>
                 <a href="/pl/albums/sventa/" class="album-card fade-in-up">
                     <div class="album-card-media">
-                        <img src="https://i.postimg.cc/QM6Nbm4p/venta-0.jpg" width="800" height="1000" decoding="async" alt="Kraštovaizdžio fotografija Šventos upė" loading="lazy">
+                        <img src="https://i.postimg.cc/QM6Nbm4p/venta-0.jpg" width="800" height="1000" decoding="async" alt="Fotografia krajobrazu rzeka Šventa" loading="lazy">
                     </div>
                     <div class="album-card-body">
                         <h3 class="album-card-title">Šventa</h3>
-                        <span class="album-card-meta">Kraštovaizdis &middot; 18 kadrų</span>
+                        <span class="album-card-meta">Krajobraz · 18 kadrów</span>
                         <span class="album-card-action">Zobacz album →</span>
                     </div>
                 </a>
                 <a href="/pl/albums/vdu-sodas/" class="album-card fade-in-up">
                     <div class="album-card-media">
-                        <img src="https://i.postimg.cc/HL0Fv0Xk/vdu-botanikos-sodas-01.jpg" width="1200" height="900" decoding="async" alt="Botanikos sodo fotografija Kaunas VDU Botanikos sodas" loading="lazy">
+                        <img src="https://i.postimg.cc/HL0Fv0Xk/vdu-botanikos-sodas-01.jpg" width="1200" height="900" decoding="async" alt="Fotografia ogrodu botanicznego Kowno WDU" loading="lazy">
                     </div>
                     <div class="album-card-body">
-                        <h3 class="album-card-title">VDU Sodas</h3>
-                        <span class="album-card-meta">Botanika &middot; 18 kadrų</span>
+                        <h3 class="album-card-title">Ogród Botaniczny WDU</h3>
+                        <span class="album-card-meta">Botanika · 18 kadrów</span>
                         <span class="album-card-action">Zobacz album →</span>
                     </div>
                 </a>
                 <a href="/pl/albums/gandras/" class="album-card fade-in-up">
                     <div class="album-card-media">
-                        <img src="https://i.postimg.cc/KYtMgjLT/Gandras-01.jpg" width="1200" height="900" decoding="async" alt="Paukščių fotografija Lietuva Gandras" loading="lazy">
+                        <img src="https://i.postimg.cc/KYtMgjLT/Gandras-01.jpg" width="1200" height="900" decoding="async" alt="Fotografia ptaków Litwa Bocian" loading="lazy">
                     </div>
                     <div class="album-card-body">
-                        <h3 class="album-card-title">Gandras</h3>
-                        <span class="album-card-meta">Laukinė gamta &middot; 11 kadrų</span>
+                        <h3 class="album-card-title">Bocian</h3>
+                        <span class="album-card-meta">Dzika przyroda · 11 kadrów</span>
                         <span class="album-card-action">Zobacz album →</span>
                     </div>
                 </a>
@@ -714,28 +727,28 @@
 
         <section class="page-section works-category-group" id="gallery" data-works-cat="gallery">
             <div class="section-header-editorial fade-in-up">
-                <h2 class="section-label-caps">Ąžuolynas &amp; Kaunas</h2>
-                <span class="section-count-muted">2 serii</span>
+                <h2 class="section-label-caps">Ąžuolynas & Kowno</h2>
+                <span class="section-count-muted">2 serie</span>
             </div>
             <div class="album-grid-columns">
                 <a href="/pl/albums/azuolynas/" class="album-card fade-in-up">
                     <div class="album-card-media">
-                        <img src="https://i.postimg.cc/B60zcQNx/street-nature-01.jpg" width="1200" height="900" decoding="async" alt="Gamtos ir miesto fotografija Kaunas Street Ąžuolynas" loading="lazy">
+                        <img src="https://i.postimg.cc/B60zcQNx/street-nature-01.jpg" width="1200" height="900" decoding="async" alt="Fotografia miejska i przyrodnicza Kowno Street Ąžuolynas" loading="lazy">
                     </div>
                     <div class="album-card-body">
                         <h3 class="album-card-title">Ąžuolynas</h3>
-                        <span class="album-card-meta">Gamtos ir miesto &middot; 51 kadras &middot; 2026</span>
+                        <span class="album-card-meta">Miasto i przyroda · 51 kadrów · 2026</span>
                         <span class="album-card-action">Zobacz album →</span>
                     </div>
                 </a>
 
                 <a href="/pl/albums/azuolyno-parkas/" class="album-card fade-in-up">
                     <div class="album-card-media">
-                        <img src="https://i.postimg.cc/8PmLjkfL/street_azuolynas_33.jpg" width="800" height="1000" decoding="async" alt="Profesionali fotografija Lietuva Ąžuolyno Parkas Kaune" loading="lazy">
+                        <img src="https://i.postimg.cc/8PmLjkfL/street_azuolynas_33.jpg" width="800" height="1000" decoding="async" alt="Profesjonalna fotografia Litwa Park Ąžuolynas w Kownie" loading="lazy">
                     </div>
                     <div class="album-card-body">
-                        <h3 class="album-card-title">Ąžuolyno Parkas</h3>
-                        <span class="album-card-meta">Gamtos ir miesto &middot; 55 zdjęć</span>
+                        <h3 class="album-card-title">Park Ąžuolynas</h3>
+                        <span class="album-card-meta">Miasto i przyroda · 55 kadrów</span>
                         <span class="album-card-action">Zobacz album →</span>
                     </div>
                 </a>
@@ -745,15 +758,15 @@
         <!-- Recommendation Feature Board: Winter Cirkliškis & Šventa + YouTube Videos -->
         <div class="feature-board winter-feature-board works-category-group fade-in-up" id="winter-recommendation" data-works-cat="winter">
             <div class="feature-board-media">
-                <img src="https://i.postimg.cc/y605WPPP/winter-album-sventa-01.jpg" width="1067" height="800" decoding="async" loading="lazy" alt="Žiemos nespalvota fotografijų serija iš Cirkliškio ir Šventos" style="object-position: center center;">
+                <img src="https://i.postimg.cc/y605WPPP/winter-album-sventa-01.jpg" width="1067" height="800" decoding="async" loading="lazy" alt="Zimowa czarno-biała seria zdjęć z Cirkliškis i Šventa" style="object-position: center center;">
             </div>
             <div class="feature-board-body">
-                <span class="feature-kicker">Rekomendacija &middot; Seria zimowa</span>
-                <h2>Siūlome peržiūrėti „Winter“ seriją</h2>
-                <p>Dviejų dalių nespalvotas žiemos ciklas iš Cirkliškio ir Šventos – tyla, sniegas ir sustingęs laikas. Peržiūrėkite nuotraukų albumus ir žiemos vaizdo įrašus YouTube kanale.</p>
+                <span class="feature-kicker">Polecane · Seria zimowa</span>
+                <h2>Zobacz serię „Winter”</h2>
+                <p>Dwuczęściowy czarno-biały cykl zimowy z Cirkliškis i Šventa — śnieg, zamarznięta rzeka i zimowa cisza. Zobacz albumy oraz filmy zimowe na YouTube.</p>
                 <div class="feature-cta-row">
-                    <a href="/pl/albums/winter-cirkliskis/" class="btn-primary">WINTER | CIRKLIŠKIS (36 k.)</a>
-                    <a href="/pl/albums/winter-sventa/" class="btn-secondary">WINTER | ŠVENTA (13 k.)</a>
+                    <a href="/pl/albums/winter-cirkliskis/" class="btn-primary">WINTER | CIRKLIŠKIS (36)</a>
+                    <a href="/pl/albums/winter-sventa/" class="btn-secondary">WINTER | ŠVENTA (13)</a>
                 </div>
                 <div class="winter-video-links">
                     <a href="https://youtu.be/UHx5LrClink?si=C_FqG_lzavdhivVY" target="_blank" rel="noopener noreferrer" class="btn-secondary winter-yt-link">
@@ -770,27 +783,27 @@
 
         <section class="page-section works-category-group" id="winter-series" data-works-cat="winter">
             <div class="section-header-editorial fade-in-up">
-                <h2 class="section-label-caps">Winter &middot; Nespalvota žiema</h2>
-                <span class="section-count-muted">2 serii</span>
+                <h2 class="section-label-caps">Winter · Zima czarno-biała</h2>
+                <span class="section-count-muted">2 serie</span>
             </div>
             <div class="album-grid-columns">
                 <a href="/pl/albums/winter-cirkliskis/" class="album-card fade-in-up">
                     <div class="album-card-media">
-                        <img src="https://i.postimg.cc/G3SvWg4k/winter-album-cirkliskis-01.jpg" width="600" height="800" decoding="async" alt="WINTER | CIRKLIŠKIS nespalvota žiemos fotografija" loading="lazy">
+                        <img src="https://i.postimg.cc/G3SvWg4k/winter-album-cirkliskis-01.jpg" width="600" height="800" decoding="async" alt="WINTER | CIRKLIŠKIS czarno-biała fotografia zimowa" loading="lazy">
                     </div>
                     <div class="album-card-body">
                         <h3 class="album-card-title">WINTER | CIRKLIŠKIS</h3>
-                        <span class="album-card-meta">Nespalvota žiema &middot; 36 zdjęć</span>
+                        <span class="album-card-meta">Zima czarno-biała · 36 kadrów</span>
                         <span class="album-card-action">Zobacz album →</span>
                     </div>
                 </a>
                 <a href="/pl/albums/winter-sventa/" class="album-card fade-in-up">
                     <div class="album-card-media">
-                        <img src="https://i.postimg.cc/j2NTCz31/DSC00709.jpg" width="1067" height="800" decoding="async" alt="WINTER | ŠVENTA nespalvota žiemos fotografija" loading="lazy">
+                        <img src="https://i.postimg.cc/j2NTCz31/DSC00709.jpg" width="1067" height="800" decoding="async" alt="WINTER | ŠVENTA czarno-biała fotografia zimowa" loading="lazy">
                     </div>
                     <div class="album-card-body">
                         <h3 class="album-card-title">WINTER | ŠVENTA</h3>
-                        <span class="album-card-meta">Nespalvota žiema &middot; 13 kadrų</span>
+                        <span class="album-card-meta">Zima czarno-biała · 13 kadrów</span>
                         <span class="album-card-action">Zobacz album →</span>
                     </div>
                 </a>
@@ -800,46 +813,46 @@
         <section class="page-section works-category-group" id="cars-series" data-works-cat="cars">
             <div class="section-header-editorial fade-in-up">
                 <h2 class="section-label-caps">Motoryzacja i wydarzenia</h2>
-                <span class="section-count-muted">4 serii</span>
+                <span class="section-count-muted">4 serie</span>
             </div>
             <div class="album-grid-columns">
                 <a href="/pl/albums/autoshow-kaunas-09-05/" class="album-card fade-in-up">
                     <div class="album-card-media">
-                        <img src="https://i.postimg.cc/YSRMtRps/autoshow-kaunas-107.jpg" width="1200" height="900" decoding="async" alt="AUTOSHOW KAUNAS 09.05 automobilių paroda ir kultūra" loading="lazy">
+                        <img src="https://i.postimg.cc/YSRMtRps/autoshow-kaunas-107.jpg" width="1200" height="900" decoding="async" alt="AUTOSHOW KAUNAS 09.05 wystawa i kultura motoryzacyjna" loading="lazy">
                     </div>
                     <div class="album-card-body">
                         <h3 class="album-card-title">AUTOSHOW KAUNAS 09.05</h3>
-                        <span class="album-card-meta">Automobiliai &middot; 109 zdjęć &middot; 2026</span>
+                        <span class="album-card-meta">Motoryzacja · 109 kadrów · 2026</span>
                         <span class="album-card-action">Zobacz album →</span>
                     </div>
                 </a>
                 <a href="/pl/albums/car-meet-2026-05-26/" class="album-card fade-in-up">
                     <div class="album-card-media">
-                        <img src="https://i.postimg.cc/90JLjs3J/IMG-7652.jpg" width="800" height="1000" decoding="async" alt="CAR MEET | KAUNAS MEGA automobilių fotografija" loading="lazy">
+                        <img src="https://i.postimg.cc/90JLjs3J/IMG-7652.jpg" width="800" height="1000" decoding="async" alt="CAR MEET | KAUNAS MEGA fotografia samochodowa" loading="lazy">
                     </div>
                     <div class="album-card-body">
                         <h3 class="album-card-title">CAR MEET | KAUNAS MEGA</h3>
-                        <span class="album-card-meta">Automobiliai &middot; 37 zdjęć &middot; 2026</span>
+                        <span class="album-card-meta">Motoryzacja · 37 kadrów · 2026</span>
                         <span class="album-card-action">Zobacz album →</span>
                     </div>
                 </a>
                 <a href="/pl/albums/noka/" class="album-card fade-in-up">
                     <div class="album-card-media">
-                        <img src="https://i.postimg.cc/28SthTZg/noka-car-01.jpg" width="800" height="1000" decoding="async" alt="Automobilių renginių fotografija Kaunas NOKA Gathering" loading="lazy">
+                        <img src="https://i.postimg.cc/28SthTZg/noka-car-01.jpg" width="800" height="1000" decoding="async" alt="Fotografia wydarzeń motoryzacyjnych Kowno NOKA Gathering" loading="lazy">
                     </div>
                     <div class="album-card-body">
                         <h3 class="album-card-title">NOKA Gathering</h3>
-                        <span class="album-card-meta">Automobiliai &middot; 4 zdjęć</span>
+                        <span class="album-card-meta">Motoryzacja · 4 kadry</span>
                         <span class="album-card-action">Zobacz album →</span>
                     </div>
                 </a>
                 <a href="/pl/albums/bmw-e36/" class="album-card fade-in-up">
                     <div class="album-card-media">
-                        <img src="https://i.postimg.cc/vTpSGtSm/BMWE36-01.jpg" width="1200" height="900" decoding="async" alt="Automobilių fotografija BMW E36 naktinė estetika" loading="lazy">
+                        <img src="https://i.postimg.cc/vTpSGtSm/BMWE36-01.jpg" width="1200" height="900" decoding="async" alt="Fotografia samochodowa BMW E36 nocna estetyka" loading="lazy">
                     </div>
                     <div class="album-card-body">
                         <h3 class="album-card-title">BMW E36</h3>
-                        <span class="album-card-meta">Automobiliai &middot; 6 zdjęć</span>
+                        <span class="album-card-meta">Motoryzacja · 6 kadrów</span>
                         <span class="album-card-action">Zobacz album →</span>
                     </div>
                 </a>
@@ -854,51 +867,51 @@
             <div class="album-grid-columns">
                 <a href="/pl/albums/rundale/" class="album-card fade-in-up">
                     <div class="album-card-media">
-                        <img src="https://i.postimg.cc/4NqyTsg1/LATVIJA-2025-33.jpg" width="800" height="1000" decoding="async" alt="Architektūros fotografija Rundāle Palace" loading="lazy">
+                        <img src="https://i.postimg.cc/4NqyTsg1/LATVIJA-2025-33.jpg" width="800" height="1000" decoding="async" alt="Fotografia architektury Pałac w Rundāle" loading="lazy">
                     </div>
                     <div class="album-card-body">
                         <h3 class="album-card-title">Rundāle Palace</h3>
-                        <span class="album-card-meta">Architektūra &middot; 24 zdjęć</span>
+                        <span class="album-card-meta">Architektura · 24 kadry</span>
                         <span class="album-card-action">Zobacz album →</span>
                     </div>
                 </a>
                 <a href="/pl/albums/cirkliskis/" class="album-card fade-in-up">
                     <div class="album-card-media">
-                        <img src="https://i.postimg.cc/x8pRF86C/cirkliskis-01.jpg" width="1200" height="900" decoding="async" alt="Paveldo fotografija Lietuva Cirkliškio dvaras" loading="lazy">
+                        <img src="https://i.postimg.cc/x8pRF86C/cirkliskis-01.jpg" width="1200" height="900" decoding="async" alt="Fotografia dziedzictwa Litwa dwór w Cirkliškis" loading="lazy">
                     </div>
                     <div class="album-card-body">
                         <h3 class="album-card-title">Cirkliškis</h3>
-                        <span class="album-card-meta">Paveldas &middot; 14 kadrų</span>
+                        <span class="album-card-meta">Dziedzictwo · 14 kadrów</span>
                         <span class="album-card-action">Zobacz album →</span>
                     </div>
                 </a>
                 <a href="/pl/albums/valdovu-rumai/" class="album-card fade-in-up">
                     <div class="album-card-media">
-                        <img src="https://i.postimg.cc/C5XjhNy7/Vilniaus-muziejus.png" width="800" height="1000" decoding="async" alt="Istorinės architektūros fotografija Lietuva Valdovų Rūmai" loading="lazy">
+                        <img src="https://i.postimg.cc/C5XjhNy7/Vilniaus-muziejus.png" width="800" height="1000" decoding="async" alt="Fotografia architektury historycznej Litwa Pałac Wielkich Książąt" loading="lazy">
                     </div>
                     <div class="album-card-body">
-                        <h3 class="album-card-title">Valdovų Rūmai</h3>
-                        <span class="album-card-meta">Architektūra &middot; 10 kadrų</span>
+                        <h3 class="album-card-title">Pałac Wielkich Książąt</h3>
+                        <span class="album-card-meta">Architektura · 10 kadrów</span>
                         <span class="album-card-action">Zobacz album →</span>
                     </div>
                 </a>
                 <a href="/pl/albums/moletu-observatorija/" class="album-card fade-in-up">
                     <div class="album-card-media">
-                        <img src="https://i.postimg.cc/3x3PgfJH/Teleskopas-165-cm.png" width="800" height="1000" decoding="async" alt="Mokslo ir architektūros fotografija Molėtų observatorija" loading="lazy">
+                        <img src="https://i.postimg.cc/3x3PgfJH/Teleskopas-165-cm.png" width="800" height="1000" decoding="async" alt="Fotografia nauki i architektury Obserwatorium w Molėtai" loading="lazy">
                     </div>
                     <div class="album-card-body">
-                        <h3 class="album-card-title">Observatorija</h3>
-                        <span class="album-card-meta">Mokslas &middot; 3 zdjęć</span>
+                        <h3 class="album-card-title">Obserwatorium</h3>
+                        <span class="album-card-meta">Nauka · 3 kadry</span>
                         <span class="album-card-action">Zobacz album →</span>
                     </div>
                 </a>
                 <a href="/pl/albums/petrausku-namai/" class="album-card fade-in-up">
                     <div class="album-card-media">
-                        <img src="https://i.postimg.cc/8k0XLvTx/miko-ir-kipro-petrausku-namai-01.jpg" width="800" height="1000" decoding="async" alt="Muziejų ir istorijos fotografija Kaunas Miko ir Kipro Petrauskų namai" loading="lazy">
+                        <img src="https://i.postimg.cc/8k0XLvTx/miko-ir-kipro-petrausku-namai-01.jpg" width="800" height="1000" decoding="async" alt="Fotografia muzeów i historii Kowno Dom M. i K. Petrauskasów" loading="lazy">
                     </div>
                     <div class="album-card-body">
-                        <h3 class="album-card-title">Petrauskų Namai</h3>
-                        <span class="album-card-meta">Paveldas &middot; 14 kadrų</span>
+                        <h3 class="album-card-title">Dom Petrauskasów</h3>
+                        <span class="album-card-meta">Dziedzictwo · 14 kadrów</span>
                         <span class="album-card-action">Zobacz album →</span>
                     </div>
                 </a>
@@ -909,23 +922,23 @@
         <!-- Atsiliepimai pagal kategorijas (Mokamos paslaugos ir TFP projektai) -->
         <section id="reviews" class="reviews-section fade-in-up" style="display: none;">
             <div class="reviews-header">
-                <h2 data-copy="index-9">Opinie Klientów i Modeli</h2>
-                <p data-copy="index-10">Tikri įspūdžiai po fotosesijų, vaizdo projektų ir kūrybinio bendradarbiavimo Kaune.</p>
+                <h2 data-copy="index-9">Opinie klientów i modelek</h2>
+                <p data-copy="index-10">Prawdziwe wrażenia po sesjach zdjęciowych, projektach wideo i współpracach w Kownie.</p>
             </div>
 
             <div id="home-reviews-container"></div>
 
             <div class="reviews-cta-row">
-                <p style="font-size: var(--fs-sm); color: var(--text-muted); margin: 0;">Atsiliepimus gali pateikti tik klientai ir modeliai pagal asmeninį kvietimą el. paštu.</p>
+                <p style="font-size: var(--fs-sm); color: var(--text-muted); margin: 0;">Opinie mogą dodawać wyłącznie klienci i modele po zaproszeniu e-mailem.</p>
             </div>
         </section>
 
         <!-- 4. Final Contact & Booking CTA Section -->
-        <section id="contact-cta" class="contact-cta-section fade-in-up" aria-label="Kontaktai ir užsakymas">
+        <section id="contact-cta" class="contact-cta-section fade-in-up" aria-label="Kontakt i rezerwacja">
             <div class="contact-cta-copy">
                 <span class="feature-kicker">Kontakt i rezerwacja</span>
-                <h2>Zarezerwuj termin lub napisz do nas</h2>
-                <p>Jei žinote norimą datą – užpildykite užsakymo formą. Jei dar svarstote dėl vietos ar formato, parašykite žinutę ir kartu suplanuosime fotosesiją Kaune arba Švenčionėliuose.</p>
+                <h2>Zarezerwuj termin lub napisz</h2>
+                <p>Jeśli znasz już preferowany termin, wypełnij formularz rezerwacji. Wahasz się co do miejsca lub formatu? Napisz, a wspólnie zaplanujemy sesję w Kownie lub Święciankach.</p>
                 <div class="contact-cta-actions">
                     <a href="/pl/services/" class="btn-primary">Zamów usługę</a>
                     <a href="/pl/tfp-booking/" class="btn-secondary">Rejestracja TFP</a>
@@ -947,7 +960,7 @@
                 </div>
                 <div class="contact-cta-row">
                     <svg class="dp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                    <span>Kowno i Švenčionėliai, Lietuva</span>
+                    <span>Kowno i Święcianki, Litwa</span>
                 </div>
             </div>
         </section>
@@ -961,23 +974,23 @@
                         <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" width="44" height="44" decoding="async" alt="DP.PORTFOLIO" class="logo-img"></span>
                         <span class="logo-sub">Portfolio</span>
                     </a>
-                    <p class="footer-tagline">Fotografia portretowa, motoryzacyjna i eventowa oraz wideo · Kowno, Švenčionėliai, Litwa.</p>
+                    <p class="footer-tagline">Fotografia portretowa, motoryzacyjna i eventowa oraz wideo · Kowno, Święcianki, Litwa.</p>
                     <a href="mailto:info@dominikphotofficial.lt" class="footer-email">info@dominikphotofficial.lt</a>
                 </div>
                 <div class="footer-nav-col">
                     <span class="footer-col-label">Nawigacja</span>
                     <a href="/pl/">Prace</a>
-                    <a href="/pl/tfp-booking/">Rejestracja TFP</a>
+                    <a href="/pl/tfp-booking/">Zgłoszenie TFP</a>
                     <a href="/pl/services/">Usługi</a>
                     <a href="/pl/biography/">Biografia</a>
                 </div>
                 <div class="footer-nav-col">
                     <span class="footer-col-label">Informacje</span>
-                    <a href="/pl/about/">O projekcie</a>
+                    <a href="/pl/about/">O mnie</a>
                     <a href="/pl/contacts/">Kontakt</a>
                     <a href="/pl/faq/">FAQ</a>
                     <a href="/pl/privacy-policy/">Polityka prywatności</a>
-                    <a href="/pl/terms-of-service/">Warunki usług</a>
+                    <a href="/pl/terms-of-service/">Regulamin</a>
                 </div>
             </div>
             <div class="footer-min-bottom">
@@ -1004,13 +1017,13 @@
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
             </button>
         </div>
-        <button type="button" class="lightbox-prev" aria-label="Ankstesnė">
+        <button type="button" class="lightbox-prev" aria-label="Poprzednia">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
         </button>
         <div class="lightbox-image-wrapper">
             <img id="lightbox-img" src="" alt="Podgląd zdjęcia">
         </div>
-        <button type="button" class="lightbox-next" aria-label="Kita">
+        <button type="button" class="lightbox-next" aria-label="Następna">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
         </button>
     </div>
@@ -1052,9 +1065,9 @@
             const stars = starsCount
                 ? Array.from({ length: 5 }, (_, idx) => renderStarSvg(idx < starsCount)).join('')
                 : '';
-            const name = String(rev.clientName || 'Klientas').trim();
+            const name = String(rev.clientName || 'Klient').trim();
             const initial = name.charAt(0).toUpperCase() || 'D';
-            const typeLabel = rev.type === 'tfp' ? 'TFP projektas' : 'Mokama paslauga';
+            const typeLabel = rev.type === 'tfp' ? 'Projekt TFP' : 'Usługa płatna';
             const safeDate = escHtml(rev.date || '');
             const tag = escHtml(rev.sessionTag || typeLabel);
             const safeComment = escHtml(rev.comment || '');
@@ -1064,7 +1077,7 @@
                 <article class="review-card">
                     <div>
                         <div class="review-top">
-                            <span class="review-stars review-stars-svg" aria-label="${starsCount} iš 5 žvaigždučių">${stars}</span>
+                            <span class="review-stars review-stars-svg" aria-label="${starsCount} z 5 gwiazdek">${stars}</span>
                             <span class="review-badge">${typeLabel}${safeDate ? ` &middot; ${safeDate}` : ''}</span>
                         </div>
                         <p class="review-text" style="margin-top: var(--sp-2);">„${safeComment}“</p>
@@ -1077,7 +1090,7 @@
                                 <span class="review-session-note">${tag}</span>
                             </div>
                         </div>
-                        ${safeLink ? `<a href="${escHtml(safeLink)}" target="_blank" rel="noopener noreferrer" class="review-link-badge">Profilis &rarr;</a>` : ''}
+                        ${safeLink ? `<a href="${escHtml(safeLink)}" target="_blank" rel="noopener noreferrer" class="review-link-badge">Profil &rarr;</a>` : ''}
                     </div>
                 </article>
             `;
@@ -1104,14 +1117,14 @@
             if (currentCategoryFilter === 'service') {
                 reviewsContainer.innerHTML = serviceList.length
                     ? `<div class="reviews-grid">${serviceList.map(renderCard).join('')}</div>`
-                    : `<p style="text-align:center; color: var(--text-muted); padding: var(--sp-4) 0;">Kol kas nėra paskelbtų mokamų paslaugų atsiliepimų.</p>`;
+                    : `<p style="text-align:center; color: var(--text-muted); padding: var(--sp-4) 0;">Brak jeszcze opublikowanych opinii o płatnych sesjach.</p>`;
                 return;
             }
 
             if (currentCategoryFilter === 'tfp') {
                 reviewsContainer.innerHTML = tfpList.length
                     ? `<div class="reviews-grid">${tfpList.map(renderCard).join('')}</div>`
-                    : `<p style="text-align:center; color: var(--text-muted); padding: var(--sp-4) 0;">Kol kas nėra paskelbtų TFP projektų atsiliepimų.</p>`;
+                    : `<p style="text-align:center; color: var(--text-muted); padding: var(--sp-4) 0;">Brak jeszcze opublikowanych opinii o projektach TFP.</p>`;
                 return;
             }
 
@@ -1120,8 +1133,8 @@
                 blocks.push(`
                     <div class="reviews-category-group">
                         <div class="reviews-category-head">
-                            <h3 class="reviews-category-title">Mokamų paslaugų atsiliepimai</h3>
-                            <span class="reviews-category-count">${serviceList.length} atsiliep.</span>
+                            <h3 class="reviews-category-title">Opinie o sesjach płatnych</h3>
+                            <span class="reviews-category-count">${serviceList.length} op.</span>
                         </div>
                         <div class="reviews-grid">${serviceList.map(renderCard).join('')}</div>
                     </div>
@@ -1131,8 +1144,8 @@
                 blocks.push(`
                     <div class="reviews-category-group">
                         <div class="reviews-category-head">
-                            <h3 class="reviews-category-title">TFP projektų įspūdžiai</h3>
-                            <span class="reviews-category-count">${tfpList.length} atsiliep.</span>
+                            <h3 class="reviews-category-title">Wrażenia z projektów TFP</h3>
+                            <span class="reviews-category-count">${tfpList.length} op.</span>
                         </div>
                         <div class="reviews-grid">${tfpList.map(renderCard).join('')}</div>
                     </div>

@@ -15,29 +15,42 @@
       'ad_user_data': 'denied',
       'ad_personalization': 'denied',
       'analytics_storage': 'denied',
-      'functionality_storage': 'granted',
+      'functionality_storage': 'denied',
+      'personalization_storage': 'denied',
       'security_storage': 'granted',
       'wait_for_update': 500
     });
     (function(){
       try {
-        var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
-        var v = (localStorage.getItem('dp_cookie_consent') || (m && decodeURIComponent(m[1])) || '').toLowerCase();
-        if (v === 'all') {
+        var raw = localStorage.getItem('dp_cookie_consent');
+        if (!raw) {
+          var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
+          raw = m ? decodeURIComponent(m[1]) : '';
+        }
+        var c = null;
+        if (raw) {
+          var lower = raw.trim().toLowerCase();
+          if (lower === 'all') c = { analytics: true, marketing: true };
+          else if (lower === 'necessary') c = { analytics: false, marketing: false };
+          else if (raw.trim().charAt(0) === '{') c = JSON.parse(raw);
+        }
+        if (c && (c.analytics || c.marketing)) {
           gtag('consent', 'update', {
-            'ad_storage': 'granted',
-            'ad_user_data': 'granted',
-            'ad_personalization': 'granted',
-            'analytics_storage': 'granted'
+            'analytics_storage': c.analytics ? 'granted' : 'denied',
+            'functionality_storage': (c.analytics || c.marketing) ? 'granted' : 'denied',
+            'ad_storage': c.marketing ? 'granted' : 'denied',
+            'ad_user_data': c.marketing ? 'granted' : 'denied',
+            'ad_personalization': c.marketing ? 'granted' : 'denied',
+            'personalization_storage': c.marketing ? 'granted' : 'denied'
           });
-          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
         }
       } catch(e){}
     })();
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
     </script>
-    <title>NOKA Gathering – Zlot w Kownie | DP.PORTFOLIO</title>
-    <meta name="description" content="Fotografia motoryzacyjna ze spotkania NOKA Gathering w Kownie: samochody, detale i klimat wydarzenia (16 zdjęć).">
-    <meta name="keywords" content="NOKA Gathering, automobilių renginys, automobilių fotografija Lietuva, motorsportas, DP.PORTFOLIO">
+    <title>NOKA Gathering – Galeria Motoryzacyjna | DP.PORTFOLIO</title>
+    <meta name="description" content="NOKA Gathering – wydarzenie kultury motoryzacyjnej na Litwie. Dopracowane projekty, estetyka aut i atmosfera zlotu na zdjęciach.">
+    <meta name="keywords" content="NOKA Gathering, zlot samochodowy, fotografia motoryzacyjna Litwa, motorsport, DP.PORTFOLIO">
     <meta name="author" content="Dominik Šuškevič, DP.PORTFOLIO">
     <meta name="robots" content="index, follow, max-image-preview:large, max-video-preview:-1">
     <link rel="canonical" href="https://dominikphotofficial.lt/pl/albums/noka/">
@@ -50,11 +63,11 @@
 
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="DP.PORTFOLIO">
-    <meta property="og:title" content="NOKA Gathering – Zlot w Kownie | DP.PORTFOLIO">
-    <meta property="og:description" content="Fotografia motoryzacyjna ze spotkania NOKA Gathering w Kownie: samochody, detale i klimat wydarzenia (16 zdjęć).">
+    <meta property="og:title" content="NOKA Gathering – Galeria Motoryzacyjna | DP.PORTFOLIO">
+    <meta property="og:description" content="NOKA Gathering – wydarzenie kultury motoryzacyjnej na Litwie. Dopracowane projekty, estetyka aut i atmosfera zlotu na zdjęciach.">
     <meta property="og:url" content="https://dominikphotofficial.lt/pl/albums/noka/">
     <meta property="og:image" content="https://i.postimg.cc/28SthTZg/noka-car-01.jpg">
-    <meta property="og:image:alt" content="NOKA Gathering automobilių renginio fotografija">
+    <meta property="og:image:alt" content="Fotografia z wydarzenia motoryzacyjnego NOKA Gathering">
     <meta property="og:locale" content="pl_PL">
     <meta property="og:locale:alternate" content="lt_LT">
     <meta property="og:locale:alternate" content="en_US">
@@ -62,10 +75,10 @@
     <meta property="og:locale:alternate" content="ko_KR">
 
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="NOKA Gathering – Zlot w Kownie | DP.PORTFOLIO">
-    <meta name="twitter:description" content="Fotografia motoryzacyjna ze spotkania NOKA Gathering w Kownie: samochody, detale i klimat wydarzenia (16 zdjęć).">
+    <meta name="twitter:title" content="NOKA Gathering – Galeria Motoryzacyjna | DP.PORTFOLIO">
+    <meta name="twitter:description" content="NOKA Gathering – wydarzenie kultury motoryzacyjnej na Litwie. Dopracowane projekty, estetyka aut i atmosfera zlotu na zdjęciach.">
     <meta name="twitter:image" content="https://i.postimg.cc/28SthTZg/noka-car-01.jpg">
-    <meta name="twitter:image:alt" content="NOKA Gathering automobilių renginio fotografija">
+    <meta name="twitter:image:alt" content="Fotografia z wydarzenia motoryzacyjnego NOKA Gathering">
 
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/style.css">
@@ -73,61 +86,61 @@
     <link rel="manifest" href="/site.webmanifest">
     <script type="application/ld+json">
     {
-      "@context": "https://schema.org",
-      "@graph": [
+    "@context": "https://schema.org",
+    "@graph": [
         {
-          "@type": "ImageGallery",
-          "@id": "https://dominikphotofficial.lt/pl/albums/noka/#gallery",
-          "name": "NOKA Gathering – Zlot w Kownie | DP.PORTFOLIO",
-          "headline": "NOKA Gathering – Zlot w Kownie | DP.PORTFOLIO",
-          "description": "Fotografia motoryzacyjna ze spotkania NOKA Gathering w Kownie: samochody, detale i klimat wydarzenia (16 zdjęć).",
-          "url": "https://dominikphotofficial.lt/pl/albums/noka/",
-          "inLanguage": "pl",
-          "image": {
-            "@type": "ImageObject",
-            "url": "https://i.postimg.cc/28SthTZg/noka-car-01.jpg"
-          },
-          "numberOfItems": 4,
-          "contentLocation": {
-            "@type": "Place",
-            "name": "Lietuva"
-          },
-          "author": {
-            "@type": "Person",
-            "@id": "https://dominikphotofficial.lt/biography/#dominik",
-            "name": "Dominik Šuškevič",
-            "url": "https://dominikphotofficial.lt/biography/"
-          },
-          "publisher": {
-            "@type": "Organization",
-            "@id": "https://dominikphotofficial.lt/#organization",
-            "name": "DP.PORTFOLIO",
-            "logo": {
-              "@type": "ImageObject",
-              "url": "https://iili.io/fjNLbs4.png"
+            "@type": "ImageGallery",
+            "@id": "https://dominikphotofficial.lt/pl/albums/noka/#gallery",
+            "name": "NOKA Gathering",
+            "headline": "NOKA Gathering – Galeria Motoryzacyjna | DP.PORTFOLIO",
+            "description": "NOKA Gathering – wydarzenie kultury motoryzacyjnej na Litwie. Dopracowane projekty, estetyka aut i atmosfera zlotu na zdjęciach.",
+            "url": "https://dominikphotofficial.lt/pl/albums/noka/",
+            "inLanguage": "pl",
+            "image": {
+                "@type": "ImageObject",
+                "url": "https://i.postimg.cc/28SthTZg/noka-car-01.jpg"
+            },
+            "numberOfItems": 4,
+            "contentLocation": {
+                "@type": "Place",
+                "name": "Litwa"
+            },
+            "author": {
+                "@type": "Person",
+                "@id": "https://dominikphotofficial.lt/pl/biography/#dominik",
+                "name": "Dominik Šuškevič",
+                "url": "https://dominikphotofficial.lt/pl/biography/"
+            },
+            "publisher": {
+                "@type": "Organization",
+                "@id": "https://dominikphotofficial.lt/#organization",
+                "name": "DP.PORTFOLIO",
+                "logo": {
+                    "@type": "ImageObject",
+                    "url": "https://iili.io/fjNLbs4.png"
+                }
             }
-          }
         },
         {
-          "@type": "BreadcrumbList",
-          "@id": "https://dominikphotofficial.lt/albums/noka/#breadcrumb",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "Strona główna",
-              "item": "https://dominikphotofficial.lt/pl/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "NOKA Gathering",
-              "item": "https://dominikphotofficial.lt/pl/albums/noka/"
-            }
-          ]
+            "@type": "BreadcrumbList",
+            "@id": "https://dominikphotofficial.lt/pl/albums/noka/#breadcrumb",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "name": "Strona główna",
+                    "item": "https://dominikphotofficial.lt/pl/"
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "name": "NOKA Gathering",
+                    "item": "https://dominikphotofficial.lt/pl/albums/noka/"
+                }
+            ]
         }
-      ]
-    }
+    ]
+}
     </script>
 </head>
 <body class="has-hero series-urban">
@@ -157,18 +170,18 @@
                 </div>
                 <nav class="mobile-nav">
                     <a href="/pl/" class="nav-link active"><span class="nav-num">01</span><span class="nav-label-text">Prace</span></a>
-                    <a href="/pl/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">Rejestracja TFP</span></a>
+                    <a href="/pl/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">Zgłoszenie TFP</span></a>
                     <a href="/pl/services/" class="nav-link"><span class="nav-num">03</span><span class="nav-label-text">Usługi</span></a>
                     <a href="/pl/biography/" class="nav-link"><span class="nav-num">04</span><span class="nav-label-text">Biografia</span></a>
-                    <a href="/pl/about/" class="nav-link"><span class="nav-num">05</span><span class="nav-label-text">O projekcie</span></a>
+                    <a href="/pl/about/" class="nav-link"><span class="nav-num">05</span><span class="nav-label-text">O mnie</span></a>
                     <a href="/pl/contacts/" class="nav-link"><span class="nav-num">06</span><span class="nav-label-text">Kontakt</span></a>
                     <a href="/pl/faq/" class="nav-link nav-secondary"><span class="nav-label-text">FAQ</span></a>
                     <a href="/pl/privacy-policy/" class="nav-link nav-secondary"><span class="nav-label-text">Polityka prywatności</span></a>
-                    <a href="/pl/terms-of-service/" class="nav-link nav-secondary"><span class="nav-label-text">Warunki usług</span></a>
+                    <a href="/pl/terms-of-service/" class="nav-link nav-secondary"><span class="nav-label-text">Regulamin</span></a>
                 </nav>
             </div>
             <div class="nav-panel-footer">
-                <div class="nav-panel-langs" aria-label="Kalba">
+                <div class="nav-panel-langs" aria-label="Język">
                     <a href="/albums/noka/">LT</a>
                     <a href="/en/albums/noka/">EN</a>
                     <a href="/pl/albums/noka/" class="active">PL</a>
@@ -188,7 +201,7 @@
         <div class="album-hero-scrim" aria-hidden="true"></div>
         <div class="album-hero-inner">
             <a href="/pl/" class="album-back-link">← Albumy</a>
-            <span class="album-hero-sub" data-copy="noka-1">Automobiliai · 4 zdjęć</span>
+            <span class="album-hero-sub" data-copy="noka-1">Motoryzacja · 4 kadry</span>
             <h1 class="album-hero-title" data-copy="noka-2">NOKA Gathering</h1>
         </div>
     </section>
@@ -198,16 +211,16 @@
             <div class="album-intro-copy">
 <h2 data-copy="noka-3">NOKA Gathering</h2>
         <div class="divider"></div>
-        <p data-copy="noka-4">NOKA Gathering – tai išskirtinis automobilių kultūros renginys Lietuvoje, suburiantis entuziastus, vertinančius ne tik techniką, bet ir estetiką bei stilių. Čia susitinka kruopščiai restauruoti modeliai, modernūs projektai ir aistra automobilių sportui, kurianti unikalią bendruomenės atmosferą.</p>
+        <p data-copy="noka-4">„NOKA Gathering” to spotkanie kultury motoryzacyjnej na Litwie, łączące pasjonatów techniki i designu. W kadrach tej serii uchwyciłem starannie przygotowane auta i nastrój wydarzenia.</p>
             </div>
             <div class="album-intro-meta">
                 <div class="album-intro-meta-row">
                     <span class="album-info-label">Zakres</span>
-                    <span class="album-info-value">4 kadrų</span>
+                    <span class="album-info-value">4 kadry</span>
                 </div>
                 <div class="album-intro-meta-row">
-                    <span class="album-info-label">Lokalizacja</span>
-                    <span class="album-info-value">Kaunas</span>
+                    <span class="album-info-label">Miejsce</span>
+                    <span class="album-info-value">Kowno</span>
                 </div>
                 <div class="album-intro-meta-row">
                     <span class="album-info-label">Autor</span>
@@ -231,16 +244,16 @@
         <div class="album-info-band">
             <div class="album-info-grid">
                 <div class="album-info-col">
-                    <span class="album-info-label">Serija</span>
-                    <span class="album-info-value">NOKA Gathering &bull; Automobilių kultūra</span>
+                    <span class="album-info-label">Seria</span>
+                    <span class="album-info-value">NOKA Gathering • Kultura motoryzacyjna</span>
                 </div>
                 <div class="album-info-col">
                     <span class="album-info-label">Autor</span>
-                    <span class="album-info-value">Dominik Šuškevič &bull; DP.PORTFOLIO</span>
+                    <span class="album-info-value">Dominik Šuškevič • DP.PORTFOLIO</span>
                 </div>
                 <div class="album-info-col">
-                    <span class="album-info-label">Galerija</span>
-                    <span class="album-info-value">4 zdjęć &bull; <a href="/pl/" class="album-info-link">Visi albumai &rarr;</a></span>
+                    <span class="album-info-label">Galeria</span>
+                    <span class="album-info-value">4 kadry • <a href="/pl/" class="album-info-link">Wszystkie albumy →</a></span>
                 </div>
             </div>
         </div>
@@ -264,23 +277,23 @@
                         <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" width="44" height="44" decoding="async" alt="DP.PORTFOLIO" class="logo-img"></span>
                         <span class="logo-sub">Portfolio</span>
                     </a>
-                    <p class="footer-tagline">Fotografia portretowa, motoryzacyjna i eventowa oraz wideo · Kowno, Švenčionėliai, Litwa.</p>
+                    <p class="footer-tagline">Fotografia portretowa, motoryzacyjna i eventowa oraz wideo · Kowno, Święcianki, Litwa.</p>
                     <a href="mailto:info@dominikphotofficial.lt" class="footer-email">info@dominikphotofficial.lt</a>
                 </div>
                 <div class="footer-nav-col">
                     <span class="footer-col-label">Nawigacja</span>
                     <a href="/pl/">Prace</a>
-                    <a href="/pl/tfp-booking/">Rejestracja TFP</a>
+                    <a href="/pl/tfp-booking/">Zgłoszenie TFP</a>
                     <a href="/pl/services/">Usługi</a>
                     <a href="/pl/biography/">Biografia</a>
                 </div>
                 <div class="footer-nav-col">
                     <span class="footer-col-label">Informacje</span>
-                    <a href="/pl/about/">O projekcie</a>
+                    <a href="/pl/about/">O mnie</a>
                     <a href="/pl/contacts/">Kontakt</a>
                     <a href="/pl/faq/">FAQ</a>
                     <a href="/pl/privacy-policy/">Polityka prywatności</a>
-                    <a href="/pl/terms-of-service/">Warunki usług</a>
+                    <a href="/pl/terms-of-service/">Regulamin</a>
                 </div>
             </div>
             <div class="footer-min-bottom">

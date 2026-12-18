@@ -15,28 +15,41 @@
       'ad_user_data': 'denied',
       'ad_personalization': 'denied',
       'analytics_storage': 'denied',
-      'functionality_storage': 'granted',
+      'functionality_storage': 'denied',
+      'personalization_storage': 'denied',
       'security_storage': 'granted',
       'wait_for_update': 500
     });
     (function(){
       try {
-        var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
-        var v = (localStorage.getItem('dp_cookie_consent') || (m && decodeURIComponent(m[1])) || '').toLowerCase();
-        if (v === 'all') {
+        var raw = localStorage.getItem('dp_cookie_consent');
+        if (!raw) {
+          var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
+          raw = m ? decodeURIComponent(m[1]) : '';
+        }
+        var c = null;
+        if (raw) {
+          var lower = raw.trim().toLowerCase();
+          if (lower === 'all') c = { analytics: true, marketing: true };
+          else if (lower === 'necessary') c = { analytics: false, marketing: false };
+          else if (raw.trim().charAt(0) === '{') c = JSON.parse(raw);
+        }
+        if (c && (c.analytics || c.marketing)) {
           gtag('consent', 'update', {
-            'ad_storage': 'granted',
-            'ad_user_data': 'granted',
-            'ad_personalization': 'granted',
-            'analytics_storage': 'granted'
+            'analytics_storage': c.analytics ? 'granted' : 'denied',
+            'functionality_storage': (c.analytics || c.marketing) ? 'granted' : 'denied',
+            'ad_storage': c.marketing ? 'granted' : 'denied',
+            'ad_user_data': c.marketing ? 'granted' : 'denied',
+            'ad_personalization': c.marketing ? 'granted' : 'denied',
+            'personalization_storage': c.marketing ? 'granted' : 'denied'
           });
-          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
         }
       } catch(e){}
     })();
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
     </script>
     <title>AUTOSHOW KAUNAS 09.05 – Renginio Galerija | DP.PORTFOLIO</title>
-    <meta name="description" content="Išskirtinės nuotraukos iš AUTOSHOW KAUNAS 09.05 parodos. Modifikuoti automobiliai, JDM, stance projektai ir automobilių kultūra Kaune. 109 kadrai.">
+    <meta name="description" content="Nuotraukos iš 2026 m. rugsėjo 5 d. automobilių parodos AUTOSHOW KAUNAS 09.05. Modifikuoti automobiliai, stance, JDM ir renginio atmosfera Kaune. 109 kadrai.">
     <meta name="keywords" content="AUTOSHOW KAUNAS 09.05, automobilių paroda Kaunas, automobilių fotografija, JDM, stance, DP.PORTFOLIO">
     <meta name="author" content="Dominik Šuškevič, DP.PORTFOLIO">
     <meta name="robots" content="index, follow, max-image-preview:large, max-video-preview:-1">
@@ -51,7 +64,7 @@
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="DP.PORTFOLIO">
     <meta property="og:title" content="AUTOSHOW KAUNAS 09.05 – Renginio Galerija | DP.PORTFOLIO">
-    <meta property="og:description" content="Išskirtinės nuotraukos iš AUTOSHOW KAUNAS 09.05 parodos. Modifikuoti automobiliai, JDM, stance projektai ir automobilių kultūra Kaune. 109 kadrai.">
+    <meta property="og:description" content="Nuotraukos iš 2026 m. rugsėjo 5 d. automobilių parodos AUTOSHOW KAUNAS 09.05. Modifikuoti automobiliai, stance, JDM ir renginio atmosfera Kaune. 109 kadrai.">
     <meta property="og:url" content="https://dominikphotofficial.lt/albums/autoshow-kaunas-09-05/">
     <meta property="og:image" content="https://i.postimg.cc/YSRMtRps/autoshow-kaunas-107.jpg">
     <meta property="og:image:alt" content="AUTOSHOW KAUNAS 09.05 automobilių parodos fotografija">
@@ -63,7 +76,7 @@
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="AUTOSHOW KAUNAS 09.05 – Renginio Galerija | DP.PORTFOLIO">
-    <meta name="twitter:description" content="Išskirtinės nuotraukos iš AUTOSHOW KAUNAS 09.05 parodos. Modifikuoti automobiliai, JDM, stance projektai ir automobilių kultūra Kaune. 109 kadrai.">
+    <meta name="twitter:description" content="Nuotraukos iš 2026 m. rugsėjo 5 d. automobilių parodos AUTOSHOW KAUNAS 09.05. Modifikuoti automobiliai, stance, JDM ir renginio atmosfera Kaune. 109 kadrai.">
     <meta name="twitter:image" content="https://i.postimg.cc/YSRMtRps/autoshow-kaunas-107.jpg">
     <meta name="twitter:image:alt" content="AUTOSHOW KAUNAS 09.05 automobilių parodos fotografija">
 
@@ -80,7 +93,7 @@
           "@id": "https://dominikphotofficial.lt/albums/autoshow-kaunas-09-05/#gallery",
           "name": "AUTOSHOW KAUNAS 09.05",
           "headline": "AUTOSHOW KAUNAS 09.05 – Renginio Galerija | DP.PORTFOLIO",
-          "description": "Išskirtinės nuotraukos iš AUTOSHOW KAUNAS 09.05 parodos. Modifikuoti automobiliai, JDM, stance projektai ir automobilių kultūra Kaune. 109 kadrai.",
+          "description": "Nuotraukos iš 2026 m. rugsėjo 5 d. automobilių parodos AUTOSHOW KAUNAS 09.05. Modifikuoti automobiliai, stance, JDM ir renginio atmosfera Kaune. 109 kadrai.",
           "url": "https://dominikphotofficial.lt/albums/autoshow-kaunas-09-05/",
           "inLanguage": "lt",
           "image": {
@@ -197,15 +210,15 @@
     <section class="album-intro fade-in-up">
         <div class="album-intro-grid">
             <div class="album-intro-copy">
-<span class="album-kicker">🏁 AUTOMOTIVE EXHIBITION &amp; CULTURE</span>
+<span class="album-kicker">Automobilių paroda Kaune</span>
         <h2 data-copy="autoshow-kaunas-09-05-3">AUTOSHOW KAUNAS 09.05</h2>
         <div class="divider"></div>
-        <p data-copy="autoshow-kaunas-09-05-4">Didžioji rudens automobilių paroda ir kultūros renginys Kaune. Išskirtiniai kėbulo projektai, stance, JDM, superautomobiliai, inžinerinė precizika ir autoriniai fotografo kadrai.</p>
+        <p data-copy="autoshow-kaunas-09-05-4">Rudens automobilių paroda ir kultūros renginys Kaune. Parodoje užfiksuoti paruošti kėbulo projektai, „stance“, JDM, sportiniai automobiliai ir detalės iš arti.</p>
             </div>
             <div class="album-intro-meta">
                 <div class="album-intro-meta-row">
                     <span class="album-info-label">Apimtis</span>
-                    <span class="album-info-value">109 kadrų</span>
+                    <span class="album-info-value">109 kadrai</span>
                 </div>
                 <div class="album-intro-meta-row">
                     <span class="album-info-label">Vieta</span>
@@ -339,11 +352,11 @@
             <div class="album-info-grid">
                 <div class="album-info-col">
                     <span class="album-info-label">Renginys &amp; Vieta</span>
-                    <span class="album-info-value">2026.09.05 &bull; 📍 Kaunas &bull; 🏆 Autoshow Kaunas</span>
+                    <span class="album-info-value">2026.09.05 &bull; Kaunas &bull; Autoshow Kaunas</span>
                 </div>
                 <div class="album-info-col">
                     <span class="album-info-label">Tematika &amp; Apimtis</span>
-                    <span class="album-info-value">🏎️ Stance, JDM &amp; Supercars &bull; 📸 109 Autoriniai Kadrai</span>
+                    <span class="album-info-value">Stance, JDM ir sportiniai automobiliai &bull; 109 kadrai</span>
                 </div>
                 <div class="album-info-col">
                     <span class="album-info-label">Autorius &amp; Galerija</span>

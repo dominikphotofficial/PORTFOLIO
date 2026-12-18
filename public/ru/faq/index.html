@@ -15,29 +15,42 @@
       'ad_user_data': 'denied',
       'ad_personalization': 'denied',
       'analytics_storage': 'denied',
-      'functionality_storage': 'granted',
+      'functionality_storage': 'denied',
+      'personalization_storage': 'denied',
       'security_storage': 'granted',
       'wait_for_update': 500
     });
     (function(){
       try {
-        var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
-        var v = (localStorage.getItem('dp_cookie_consent') || (m && decodeURIComponent(m[1])) || '').toLowerCase();
-        if (v === 'all') {
+        var raw = localStorage.getItem('dp_cookie_consent');
+        if (!raw) {
+          var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
+          raw = m ? decodeURIComponent(m[1]) : '';
+        }
+        var c = null;
+        if (raw) {
+          var lower = raw.trim().toLowerCase();
+          if (lower === 'all') c = { analytics: true, marketing: true };
+          else if (lower === 'necessary') c = { analytics: false, marketing: false };
+          else if (raw.trim().charAt(0) === '{') c = JSON.parse(raw);
+        }
+        if (c && (c.analytics || c.marketing)) {
           gtag('consent', 'update', {
-            'ad_storage': 'granted',
-            'ad_user_data': 'granted',
-            'ad_personalization': 'granted',
-            'analytics_storage': 'granted'
+            'analytics_storage': c.analytics ? 'granted' : 'denied',
+            'functionality_storage': (c.analytics || c.marketing) ? 'granted' : 'denied',
+            'ad_storage': c.marketing ? 'granted' : 'denied',
+            'ad_user_data': c.marketing ? 'granted' : 'denied',
+            'ad_personalization': c.marketing ? 'granted' : 'denied',
+            'personalization_storage': c.marketing ? 'granted' : 'denied'
           });
-          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
         }
       } catch(e){}
     })();
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
     </script>
-    <title>Частые вопросы (FAQ) | DP.PORTFOLIO</title>
-    <meta name="description" content="Ответы о бронировании, предоплате 50 %, сроках готовности в Wfolio, переносе из-за погоды и условиях TFP.">
-    <meta name="keywords" content="FAQ фотосессия, правила TFP, Wfolio галерея">
+    <title>Частые Вопросы (FAQ) | DP.PORTFOLIO</title>
+    <meta name="description" content="Ответы о фотосессиях в Каунасе: отличие платной съёмки от TFP, предоплата 50 %, сроки сдачи, одежда, погода и галерея Wfolio.">
+    <meta name="keywords" content="FAQ, частые вопросы, фотосессия Каунас, TFP сотрудничество, предоплата, Wfolio, DP.PORTFOLIO">
     <meta name="author" content="Dominik Šuškevič, DP.PORTFOLIO">
     <meta name="robots" content="index, follow, max-image-preview:large, max-video-preview:-1">
     <link rel="canonical" href="https://dominikphotofficial.lt/ru/faq/">
@@ -49,8 +62,8 @@
     <link rel="alternate" hreflang="x-default" href="https://dominikphotofficial.lt/faq/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="DP.PORTFOLIO">
-    <meta property="og:title" content="Частые вопросы (FAQ) | DP.PORTFOLIO">
-    <meta property="og:description" content="Ответы о бронировании, предоплате 50 %, сроках готовности в Wfolio, переносе из-за погоды и условиях TFP.">
+    <meta property="og:title" content="Частые Вопросы (FAQ) | DP.PORTFOLIO">
+    <meta property="og:description" content="Ответы о съёмках в Каунасе: платные пакеты и TFP, 50 % предоплата, подготовка, одежда, погода и галерея Wfolio.">
     <meta property="og:url" content="https://dominikphotofficial.lt/ru/faq/">
     <meta property="og:image" content="https://dominikphotofficial.lt/assets/paslaugos-02.jpg">
     <meta property="og:image:width" content="1200">
@@ -62,8 +75,8 @@
     <meta property="og:locale:alternate" content="pl_PL">
     <meta property="og:locale:alternate" content="ko_KR">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Частые вопросы (FAQ) | DP.PORTFOLIO">
-    <meta name="twitter:description" content="Ответы о бронировании, предоплате 50 %, сроках готовности в Wfolio, переносе из-за погоды и условиях TFP.">
+    <meta name="twitter:title" content="Частые Вопросы (FAQ) | DP.PORTFOLIO">
+    <meta name="twitter:description" content="Ответы о бронировании съёмок, TFP сотрудничестве, предоплате 50 % и галерее Wfolio.">
     <meta name="twitter:image" content="https://dominikphotofficial.lt/assets/paslaugos-02.jpg">
     <meta name="twitter:image:alt" content="DP.PORTFOLIO – Частые вопросы">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
@@ -73,112 +86,112 @@
 
     <script type="application/ld+json">
     {
-      "@context": "https://schema.org",
-      "@graph": [
+    "@context": "https://schema.org",
+    "@graph": [
         {
-          "@type": "WebPage",
-          "@id": "https://dominikphotofficial.lt/ru/faq/#webpage",
-          "url": "https://dominikphotofficial.lt/ru/faq/",
-          "name": "Частые вопросы (FAQ) | DP.PORTFOLIO",
-          "description": "Ответы о бронировании, предоплате 50 %, сроках готовности в Wfolio, переносе из-за погоды и условиях TFP.",
-          "inLanguage": "ru",
-          "isPartOf": {
-            "@id": "https://dominikphotofficial.lt/#website"
-          },
-          "breadcrumb": {
-            "@id": "https://dominikphotofficial.lt/faq/#breadcrumb"
-          }
+            "@type": "WebPage",
+            "@id": "https://dominikphotofficial.lt/ru/faq/#webpage",
+            "url": "https://dominikphotofficial.lt/ru/faq/",
+            "name": "Частые Вопросы (FAQ) | DP.PORTFOLIO",
+            "description": "Ответы о фотосессиях в Каунасе: отличие платной съёмки от TFP, предоплата 50 %, сроки сдачи, одежда, погода и галерея Wfolio.",
+            "inLanguage": "ru",
+            "isPartOf": {
+                "@id": "https://dominikphotofficial.lt/#website"
+            },
+            "breadcrumb": {
+                "@id": "https://dominikphotofficial.lt/ru/faq/#breadcrumb"
+            }
         },
         {
-          "@type": "BreadcrumbList",
-          "@id": "https://dominikphotofficial.lt/faq/#breadcrumb",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "Главная",
-              "item": "https://dominikphotofficial.lt/ru/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "DUK",
-              "item": "https://dominikphotofficial.lt/ru/faq/"
-            }
-          ]
+            "@type": "BreadcrumbList",
+            "@id": "https://dominikphotofficial.lt/ru/faq/#breadcrumb",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "name": "Главная",
+                    "item": "https://dominikphotofficial.lt/ru/"
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "name": "Частые вопросы",
+                    "item": "https://dominikphotofficial.lt/ru/faq/"
+                }
+            ]
         },
         {
-          "@type": "FAQPage",
-          "@id": "https://dominikphotofficial.lt/ru/faq/#faq",
-          "mainEntity": [
-            {
-              "@type": "Question",
-              "name": "Kuo skiriasi mokama fotosesija nuo TFP bendradarbiavimo?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Mokama fotosesija – tai individuali paslauga su garantuotu kadrų skaičiumi (15–100+ vnt.), pasirinktu laiku ir greitesniu paruošimu. TFP – nemokami kūrybiniai mainai abiejų pusių portfolio atnaujinimui: už dalyvavimą gaunate 10–15 retušuotų nuotraukų."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Kaip veikia rezervacija ir kada reikia sumokėti 50 % avansą?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Užpildžius formą, suderiname datą, laiką ir vietą. Patvirtinus užsakymą, el. paštu atsiunčiu rekvizitus 50 % avansui (bankiniu pavedimu arba PayPal), o likusi 50 % suma sumokama po fotosesijos."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Kas gali registruotis TFP fotosesijoms ir kaip vyksta atranka?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Registruotis TFP projektams Kaune gali tiek patyrę modeliai, tiek žmonės be patirties prieš kamerą. Peržiūrėjus anketą ir socialinį profilį, su atrinktais dalyviais susisiekiu per 24–48 valandas."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Kada ir kokiu formatu gausiu paruoštas nuotraukas?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Mini paketo nuotraukos paruošiamos per 5 darbo dienas, Standartinės – per 5–10 darbo dienų, o Maksi ir TFP projektų – per 7–14 darbo dienų. Failus gaunate privačioje Wfolio galerijoje pilna raiška, be glaudinimo."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Neturiu jokios pozavimo patirties – ar fotosesija man pavyks?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Taip, jokios pozavimo patirties nereikia. Fotosesijos metu ramiai bendraujame ir viską pasakoju eigoje, kad jaustumėtės patogiai ir natūraliai."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Ką daryti, jei fotosesijos dieną prastas oras (lietus, stiprus vėjas)?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Jei planuojama fotosesija lauke ir prognozuojamas stiprus lietus ar vėjas, datą nemokamai perkeliame į kitą abiem pusėms patogią dieną."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Kiek aprangos derinių galiu atsinešti ir kaip pasiruošti?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Mini pakete rekomenduojamas 1 derinys, Standartinėje – 2–3 deriniai, Maksi – keli deriniai be griežto ribojimo. Geriausiai žiūrisi vienspalviai žemės ar pasteliniai tonai be didelių užrašų."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Kokie mokėjimo būdai priimami ir ar išrašomi oficialūs kvitai?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Priimami SEPA bankiniai pavedimai ir PayPal. Užsakymo formoje pažymėjus, kad reikalingas kvitas, po apmokėjimo el. paštu atsiunčiu sąskaitą arba kvitą."
-              }
-            }
-          ]
+            "@type": "FAQPage",
+            "@id": "https://dominikphotofficial.lt/ru/faq/#faq",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": "Чем отличается платная фотосессия от TFP-сотрудничества?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Платная фотосессия — индивидуальная услуга с гарантированным количеством кадров (15–100+ шт.), выбранной датой и быстрой обработкой. TFP — бесплатный творческий обмен для портфолио обеих сторон: за участие вы получаете 10–15 обработанных фото."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Как работает бронирование и когда вносится предоплата 50 %?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "После заполнения формы согласовываем дату, время и место. Затем на email приходят реквизиты для предоплаты 50 % (перевод или PayPal), а оставшиеся 50 % оплачиваются после съёмки."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Кто может подать заявку на TFP-съёмку и как проходит отбор?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Подать заявку на TFP в Каунасе могут как опытные модели, так и люди без опыта съёмок. После просмотра анкеты и профиля в соцсетях я связываюсь с выбранными участниками за 24–48 часов."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Когда и в каком формате будут готовы фотографии?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Фото пакета Мини готовы за 5 рабочих дней, Стандарт — за 5–10 рабочих дней, Макси и TFP — за 7–14 рабочих дней. Снимки приходят в закрытой галерее Wfolio в полном разрешении без сжатия."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "У меня нет опыта позирования — получится ли хорошая съёмка?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Да, опыт позирования не нужен. На съёмке мы спокойно общаемся, и я подсказываю позы и ракурсы по ходу процесса, чтобы кадры вышли естественными."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Что делать, если в день съёмки плохая погода (дождь, сильный ветер)?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Если планируется съёмка на улице и прогнозируется сильный дождь или ветер, мы бесплатно переносим дату на другой удобный день."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Сколько образов можно взять и как подготовиться?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "В пакете Мини рекомендуется 1 образ, в Стандарт — 2–3 образа, в Макси — несколько без строгого лимита. Лучше всего смотрятся спокойные природные и пастельные тона без крупных принтов."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Какие способы оплаты принимаются и выдаются ли квитанции?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Принимаются банковские переводы SEPA и PayPal. Если отметить в форме необходимость квитанции, после оплаты я отправлю её на email."
+                    }
+                }
+            ]
         }
-      ]
-    }
+    ]
+}
     </script>
 </head>
 <body>
@@ -189,7 +202,7 @@
         <div class="header-container">
             <a href="/ru/" class="logo" aria-label="DP.PORTFOLIO">
                 <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" width="44" height="44" decoding="async" alt="DP.PORTFOLIO" class="logo-img"></span>
-                <span class="logo-sub">Portfolio</span>
+                <span class="logo-sub">Портфолио</span>
             </a>
             <button type="button" class="burger" id="burger-menu" aria-label="Открыть меню" aria-expanded="false" aria-controls="nav-overlay">
                 <span></span>
@@ -208,18 +221,18 @@
                 </div>
                 <nav class="mobile-nav">
                     <a href="/ru/" class="nav-link"><span class="nav-num">01</span><span class="nav-label-text">Работы</span></a>
-                    <a href="/ru/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">TFP Регистрация</span></a>
+                    <a href="/ru/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">TFP Заявка</span></a>
                     <a href="/ru/services/" class="nav-link"><span class="nav-num">03</span><span class="nav-label-text">Услуги</span></a>
                     <a href="/ru/biography/" class="nav-link"><span class="nav-num">04</span><span class="nav-label-text">Биография</span></a>
                     <a href="/ru/about/" class="nav-link"><span class="nav-num">05</span><span class="nav-label-text">О проекте</span></a>
                     <a href="/ru/contacts/" class="nav-link"><span class="nav-num">06</span><span class="nav-label-text">Контакты</span></a>
-                    <a href="/ru/faq/" class="nav-link nav-secondary active"><span class="nav-label-text">FAQ</span></a>
+                    <a href="/ru/faq/" class="nav-link nav-secondary active"><span class="nav-label-text">Частые вопросы</span></a>
                     <a href="/ru/privacy-policy/" class="nav-link nav-secondary"><span class="nav-label-text">Политика конфиденциальности</span></a>
                     <a href="/ru/terms-of-service/" class="nav-link nav-secondary"><span class="nav-label-text">Условия оказания услуг</span></a>
                 </nav>
             </div>
             <div class="nav-panel-footer">
-                <div class="nav-panel-langs" aria-label="Kalba">
+                <div class="nav-panel-langs" aria-label="Язык">
                     <a href="/faq/">LT</a>
                     <a href="/en/faq/">EN</a>
                     <a href="/pl/faq/">PL</a>
@@ -237,16 +250,16 @@
     <main class="faq-page-container">
         <section class="faq-section fade-in-up" id="faq">
             <div class="faq-header">
-                <span class="section-tag">DUK ir informacija</span>
+                <span class="section-tag">Вопросы и информация</span>
                 <h1 data-copy="faq-1">Частые вопросы</h1>
-                <p data-copy="faq-2">Aiškūs atsakymai apie fotosesijų užsakymą, 50 % avansą, TFP bendradarbiavimą, paruošimo terminus ir Wfolio galeriją.</p>
+                <p data-copy="faq-2">Понятные ответы о заказе фотосессии, предоплате 50 %, TFP-проектах, сроках сдачи и галерее Wfolio.</p>
             </div>
 
-            <div class="faq-filter-bar" role="group" aria-label="DUK kategorijos">
-                <button type="button" class="faq-filter-btn active" data-filter="all">Visi klausimai</button>
-                <button type="button" class="faq-filter-btn" data-filter="orders">Užsakymai ir kainos</button>
-                <button type="button" class="faq-filter-btn" data-filter="tfp">TFP bendradarbiavimas</button>
-                <button type="button" class="faq-filter-btn" data-filter="process">Fotosesija ir rezultatas</button>
+            <div class="faq-filter-bar" role="group" aria-label="Категории вопросов">
+                <button type="button" class="faq-filter-btn active" data-filter="all">Все вопросы</button>
+                <button type="button" class="faq-filter-btn" data-filter="orders">Заказы и цены</button>
+                <button type="button" class="faq-filter-btn" data-filter="tfp">TFP сотрудничество</button>
+                <button type="button" class="faq-filter-btn" data-filter="process">Съёмка и результат</button>
             </div>
 
             <div class="faq-list">
@@ -254,8 +267,8 @@
                 <div class="faq-card" data-category="orders">
                     <button type="button" class="faq-trigger" aria-expanded="false">
                         <div class="faq-trigger-content">
-                            <span class="faq-category-tag">Užsakymai</span>
-                            <h2 class="faq-title">Kuo skiriasi mokama fotosesija nuo TFP bendradarbiavimo?</h2>
+                            <span class="faq-category-tag">Заказы</span>
+                            <h2 class="faq-title">Чем отличается платная фотосессия от TFP-сотрудничества?</h2>
                         </div>
                         <div class="faq-icon" aria-hidden="true">
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
@@ -263,8 +276,8 @@
                     </button>
                     <div class="faq-body">
                         <p class="faq-answer">
-                            <strong>Mokama fotosesija</strong> – tai individualiai jums skirta paslauga asmeniniam įvaizdžiui, automobiliui ar renginiui. Gaunate garantuotą kadrų skaičių (15–100+ vnt.), pasirinktą datą ir greitesnį paruošimą.<br><br>
-                            <strong>TFP</strong> – tai nemokami kūrybiniai mainai abiejų pusių portfolio atnaujinimui, kai už savo laiką prieš kamerą gaunate 10–15 retušuotų nuotraukų. Jei norite garantuotos paslaugos – rinkitės paketą <a href="/ru/services/#service-booking" class="faq-link">paslaugų puslapyje</a>; jei norite įgyvendinti bendrą idėją – užpildykite <a href="/ru/tfp-booking/" class="faq-link">TFP registraciją</a>.
+                            <strong>Платная фотосессия</strong> — индивидуальная услуга для личного образа, автомобиля или события. Вы получаете гарантированное число кадров (15–100+ шт.), выбранную дату и быструю готовность.<br><br>
+                            <strong>TFP</strong> — бесплатный творческий обмен для портфолио обеих сторон: за время перед камерой вы получаете 10–15 обработанных кадров. Если нужна гарантированная услуга, выберите пакет <a href="/ru/services/#service-booking" class="faq-link">на странице услуг</a>; если хотите воплотить общую идею — заполните <a href="/ru/tfp-booking/" class="faq-link">TFP-анкету</a>.
                         </p>
                     </div>
                 </div>
@@ -273,8 +286,8 @@
                 <div class="faq-card" data-category="orders">
                     <button type="button" class="faq-trigger" aria-expanded="false">
                         <div class="faq-trigger-content">
-                            <span class="faq-category-tag">Užsakymai</span>
-                            <h2 class="faq-title">Kaip veikia rezervacija ir kada reikia sumokėti 50 % avansą?</h2>
+                            <span class="faq-category-tag">Заказы</span>
+                            <h2 class="faq-title">Как работает бронирование и когда вносится предоплата 50 %?</h2>
                         </div>
                         <div class="faq-icon" aria-hidden="true">
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
@@ -282,7 +295,7 @@
                     </button>
                     <div class="faq-body">
                         <p class="faq-answer">
-                            Užpildžius <a href="/ru/services/#service-booking" class="faq-link">užsakymo formą</a>, suderiname datą, laiką ir vietą. Patvirtinus užsakymą, <strong>el. paštu</strong> atsiunčiu rekvizitus 50 % rezervacijos avansui (bankiniu pavedimu arba PayPal). Likusi 50 % suma sumokama po fotosesijos. Gavus avansą, data galutinai rezervuojama jūsų vardu.
+                            После заполнения <a href="/ru/services/#service-booking" class="faq-link">формы заказа</a> согласовываем дату, время и место. После подтверждения <strong>на эл. почту</strong> приходят реквизиты для предоплаты 50 % (перевод или PayPal). Оставшиеся 50 % оплачиваются после съёмки. После поступления аванса дата бронируется за вами.
                         </p>
                     </div>
                 </div>
@@ -292,7 +305,7 @@
                     <button type="button" class="faq-trigger" aria-expanded="false">
                         <div class="faq-trigger-content">
                             <span class="faq-category-tag">TFP</span>
-                            <h2 class="faq-title">Kas gali registruotis TFP fotosesijoms ir kaip vyksta atranka?</h2>
+                            <h2 class="faq-title">Кто может подать заявку на TFP-съёмку и как проходит отбор?</h2>
                         </div>
                         <div class="faq-icon" aria-hidden="true">
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
@@ -300,7 +313,7 @@
                     </button>
                     <div class="faq-body">
                         <p class="faq-answer">
-                            Registruotis TFP projektams Kaune gali tiek patyrę modeliai, tiek žmonės be pozavimo patirties. Peržiūriu visas anketas ir nurodytą socialinį profilį – su atrinktais dalyviais susisiekiu per 24–48 valandas pasirinktu kontaktu (socialiniame tinkle, WhatsApp, telefonu arba el. paštu).
+                            Подать заявку на TFP в Каунасе могут как опытные модели, так и люди без опыта. Я просматриваю все анкеты и профили — с выбранными участниками связываюсь в течение 24–48 часов выбранным способом (соцсети, WhatsApp, телефон или email).
                         </p>
                     </div>
                 </div>
@@ -309,8 +322,8 @@
                 <div class="faq-card" data-category="process">
                     <button type="button" class="faq-trigger" aria-expanded="false">
                         <div class="faq-trigger-content">
-                            <span class="faq-category-tag">Rezultatas</span>
-                            <h2 class="faq-title">Kada ir kokiu formatu gausiu paruoštas nuotraukas?</h2>
+                            <span class="faq-category-tag">Результат</span>
+                            <h2 class="faq-title">Когда и в каком формате будут готовы фотографии?</h2>
                         </div>
                         <div class="faq-icon" aria-hidden="true">
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
@@ -318,7 +331,7 @@
                     </button>
                     <div class="faq-body">
                         <p class="faq-answer">
-                            Mini paketo nuotraukos paruošiamos per <strong>5 darbo dienas</strong>, Standartinės – per <strong>5–10 darbo dienų</strong>, o Maksi ir TFP projektų – per <strong>7–14 darbo dienų</strong>. Atrinkti kadrai sutvarkomi šviesos ir spalvų atžvilgiu, atliekamas natūralus retušas, o galutinius failus gaunate privačioje <strong>Wfolio</strong> galerijoje originalia raiška be kokybės glaudinimo.
+                            Фотографии пакета Мини готовятся за <strong>5 рабочих дней</strong>, Стандарт — за <strong>5–10 рабочих дней</strong>, а Макси и TFP — за <strong>7–14 рабочих дней</strong>. Отобранные кадры проходят коррекцию света, цвета и естественную ретушь, а готовые файлы приходят в закрытой галерее <strong>Wfolio</strong> в полном разрешении без сжатия.
                         </p>
                     </div>
                 </div>
@@ -327,8 +340,8 @@
                 <div class="faq-card" data-category="process">
                     <button type="button" class="faq-trigger" aria-expanded="false">
                         <div class="faq-trigger-content">
-                            <span class="faq-category-tag">Procesas</span>
-                            <h2 class="faq-title">Neturiu jokios pozavimo patirties – ar fotosesija man pavyks?</h2>
+                            <span class="faq-category-tag">Процесс</span>
+                            <h2 class="faq-title">У меня нет опыта позирования — получится ли хорошая съёмка?</h2>
                         </div>
                         <div class="faq-icon" aria-hidden="true">
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
@@ -336,7 +349,7 @@
                     </button>
                     <div class="faq-body">
                         <p class="faq-answer">
-                            Tikrai taip. Dauguma žmonių prieš kamerą stoja pirmą kartą – jokios patirties nereikia. Fotosesijos metu ramiai bendraujame ir viską pasakoju eigoje, kad jaustumėtės laisvai ir nuotraukos atrodytų natūraliai.
+                            Конечно. Большинство людей впервые оказываются перед камерой — опыт не требуется. Во время съёмки мы спокойно общаемся, я всё подсказываю по ходу, чтобы вам было комфортно.
                         </p>
                     </div>
                 </div>
@@ -345,8 +358,8 @@
                 <div class="faq-card" data-category="process">
                     <button type="button" class="faq-trigger" aria-expanded="false">
                         <div class="faq-trigger-content">
-                            <span class="faq-category-tag">Procesas</span>
-                            <h2 class="faq-title">Ką daryti, jei fotosesijos dieną prastas oras (lietus, stiprus vėjas)?</h2>
+                            <span class="faq-category-tag">Процесс</span>
+                            <h2 class="faq-title">Что делать, если в день съёмки плохая погода (дождь, сильный ветер)?</h2>
                         </div>
                         <div class="faq-icon" aria-hidden="true">
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
@@ -354,7 +367,7 @@
                     </button>
                     <div class="faq-body">
                         <p class="faq-answer">
-                            Jei planuojama fotosesija lauke ir prognozuojamas stiprus lietus ar vėjas, datą <strong>nemokamai perkeliame</strong> į kitą abiem pusėms patogią dieną be jokių papildomų mokesčių.
+                            Если планируется уличная съёмка и обещают сильный дождь или ветер, дату <strong>переносим бесплатно</strong> на другой удобный день без каких-либо доплат.
                         </p>
                     </div>
                 </div>
@@ -363,8 +376,8 @@
                 <div class="faq-card" data-category="orders">
                     <button type="button" class="faq-trigger" aria-expanded="false">
                         <div class="faq-trigger-content">
-                            <span class="faq-category-tag">Užsakymai</span>
-                            <h2 class="faq-title">Kiek aprangos derinių galiu atsinešti ir kaip pasiruošti?</h2>
+                            <span class="faq-category-tag">Заказы</span>
+                            <h2 class="faq-title">Сколько образов можно взять и как подготовиться?</h2>
                         </div>
                         <div class="faq-icon" aria-hidden="true">
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
@@ -372,7 +385,7 @@
                     </button>
                     <div class="faq-body">
                         <p class="faq-answer">
-                            Mini pakete rekomenduojamas 1 derinys, Standartinėje fotosesijoje – 2–3 deriniai, o Maksi pakete – keli deriniai pagal norimą vietą. Kadruose geriausiai žiūrisi vienspalviai žemės ar pasteliniai tonai (smėlio, chaki, kreminė, tamsiai žalia, juoda, balta) be didelių užrašų ar smulkių raštų. Prieš susitikimą padedu priderinti aprangą prie lokacijos.
+                            Для пакета Мини подойдёт 1 образ, для Стандарт — 2–3 образа, для Макси — несколько под выбранные локации. Лучше всего смотрятся однотонные землистые или пастельные цвета (бежевый, хаки, кремовый, тёмно-зелёный, чёрный, белый) без крупных логотипов и мелких узоров. Перед встречей помогу подобрать одежду к месту.
                         </p>
                     </div>
                 </div>
@@ -381,8 +394,8 @@
                 <div class="faq-card" data-category="orders">
                     <button type="button" class="faq-trigger" aria-expanded="false">
                         <div class="faq-trigger-content">
-                            <span class="faq-category-tag">Apmokėjimas</span>
-                            <h2 class="faq-title">Kokie mokėjimo būdai priimami ir ar išrašomi oficialūs kvitai?</h2>
+                            <span class="faq-category-tag">Оплата</span>
+                            <h2 class="faq-title">Какие способы оплаты принимаются и выдаются ли квитанции?</h2>
                         </div>
                         <div class="faq-icon" aria-hidden="true">
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
@@ -390,27 +403,27 @@
                     </button>
                     <div class="faq-body">
                         <p class="faq-answer">
-                            Priimami SEPA bankiniai pavedimai ir PayPal. Kad apsaugotume asmeninius duomenis, sąskaitos rekvizitai viešai neskelbiami – juos atsiunčiu privačiai el. paštu po užklausos patvirtinimo. Jei formoje pažymite „Reikalingas kvitas: Taip“, po apmokėjimo el. paštu atsiunčiu sąskaitą arba kvitą.
+                            Принимаются переводы SEPA и PayPal. Для защиты данных реквизиты счёта не публикуются в открытом доступе — я высылаю их на email после подтверждения заявки. Если в форме отметить необходимость квитанции, после оплаты вы получите счёт на почту.
                         </p>
                     </div>
                 </div>
             </div>
         </section>
 
-        <section class="faq-cta-panel fade-in-up" aria-label="Kiti žingsniai">
-            <h2>Neradote atsakymo arba norite registruotis?</h2>
-            <p>Pasirinkite pageidaujamą paslaugos paketą, užpildykite TFP anketą arba parašykite tiesiogiai.</p>
+        <section class="faq-cta-panel fade-in-up" aria-label="Следующие шаги">
+            <h2>Не нашли ответа или хотите записаться?</h2>
+            <p>Выберите пакет услуг, заполните TFP-анкету или напишите напрямую.</p>
             <div class="faq-cta-actions">
                 <a href="/ru/services/#service-booking" class="dp-faq-arrow-link">
                     <span>Заказать услугу</span>
                     <span class="dp-faq-arrow-icon" aria-hidden="true">&rarr;</span>
                 </a>
                 <a href="/ru/tfp-booking/" class="dp-faq-arrow-link">
-                    <span>TFP регистрация</span>
+                    <span>TFP-заявка</span>
                     <span class="dp-faq-arrow-icon" aria-hidden="true">&rarr;</span>
                 </a>
                 <a href="/ru/contacts/" class="dp-faq-arrow-link">
-                    <span>Связаться tiesiogiai</span>
+                    <span>Написать напрямую</span>
                     <span class="dp-faq-arrow-icon" aria-hidden="true">&rarr;</span>
                 </a>
             </div>
@@ -423,15 +436,15 @@
                 <div class="footer-brand-col">
                     <a href="/ru/" class="footer-logo" aria-label="DP.PORTFOLIO">
                         <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" width="44" height="44" decoding="async" alt="DP.PORTFOLIO" class="logo-img"></span>
-                        <span class="logo-sub">Portfolio</span>
+                        <span class="logo-sub">Портфолио</span>
                     </a>
-                    <p class="footer-tagline">Портретная, автомобильная и репортажная фотография и видео · Каунас, Швенчёнеляй, Литва.</p>
+                    <p class="footer-tagline">Портретная, автомобильная и событийная фотография и видео · Каунас, Швянчёнеляй, Литва.</p>
                     <a href="mailto:info@dominikphotofficial.lt" class="footer-email">info@dominikphotofficial.lt</a>
                 </div>
                 <div class="footer-nav-col">
                     <span class="footer-col-label">Навигация</span>
                     <a href="/ru/">Работы</a>
-                    <a href="/ru/tfp-booking/">TFP Регистрация</a>
+                    <a href="/ru/tfp-booking/">TFP Заявка</a>
                     <a href="/ru/services/">Услуги</a>
                     <a href="/ru/biography/">Биография</a>
                 </div>
@@ -439,7 +452,7 @@
                     <span class="footer-col-label">Информация</span>
                     <a href="/ru/about/">О проекте</a>
                     <a href="/ru/contacts/">Контакты</a>
-                    <a href="/ru/faq/">FAQ</a>
+                    <a href="/ru/faq/">Частые вопросы</a>
                     <a href="/ru/privacy-policy/">Политика конфиденциальности</a>
                     <a href="/ru/terms-of-service/">Условия оказания услуг</a>
                 </div>

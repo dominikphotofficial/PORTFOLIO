@@ -15,25 +15,38 @@
       'ad_user_data': 'denied',
       'ad_personalization': 'denied',
       'analytics_storage': 'denied',
-      'functionality_storage': 'granted',
+      'functionality_storage': 'denied',
+      'personalization_storage': 'denied',
       'security_storage': 'granted',
       'wait_for_update': 500
     });
     (function(){
       try {
-        var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
-        var v = (localStorage.getItem('dp_cookie_consent') || (m && decodeURIComponent(m[1])) || '').toLowerCase();
-        if (v === 'all') {
+        var raw = localStorage.getItem('dp_cookie_consent');
+        if (!raw) {
+          var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
+          raw = m ? decodeURIComponent(m[1]) : '';
+        }
+        var c = null;
+        if (raw) {
+          var lower = raw.trim().toLowerCase();
+          if (lower === 'all') c = { analytics: true, marketing: true };
+          else if (lower === 'necessary') c = { analytics: false, marketing: false };
+          else if (raw.trim().charAt(0) === '{') c = JSON.parse(raw);
+        }
+        if (c && (c.analytics || c.marketing)) {
           gtag('consent', 'update', {
-            'ad_storage': 'granted',
-            'ad_user_data': 'granted',
-            'ad_personalization': 'granted',
-            'analytics_storage': 'granted'
+            'analytics_storage': c.analytics ? 'granted' : 'denied',
+            'functionality_storage': (c.analytics || c.marketing) ? 'granted' : 'denied',
+            'ad_storage': c.marketing ? 'granted' : 'denied',
+            'ad_user_data': c.marketing ? 'granted' : 'denied',
+            'ad_personalization': c.marketing ? 'granted' : 'denied',
+            'personalization_storage': c.marketing ? 'granted' : 'denied'
           });
-          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
         }
       } catch(e){}
     })();
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
     </script>
     <title>M. ir K. Petrauskų Namai – Paveldo Galerija | DP.PORTFOLIO</title>
     <meta name="description" content="Miko ir Kipro Petrauskų namai-muziejus Kauno Žaliakalnyje: tarpukario modernizmo architektūra, autentiškas interjeras ir muzikos istorija. 14 kadrų.">
@@ -196,10 +209,10 @@
     <section class="album-intro fade-in-up">
         <div class="album-intro-grid">
             <div class="album-intro-copy">
-<span class="album-kicker">🏛️ ARCHIVAL HERITAGE &amp; KAUNAS CULTURE</span>
+<span class="album-kicker">Kauno tarpukario paveldas</span>
         <h2 data-copy="petrausku-namai-3">M. ir K. Petrauskų Namai</h2>
         <div class="divider"></div>
-        <p data-copy="petrausku-namai-4">Kauno Žaliakalnyje įsikūręs memorialinis muziejus saugo dviejų iškilių Lietuvos menininkų – dainininko Kipro Petrausko ir kompozitoriaus Miko Petrausko – atminimą. Tarpukario modernizmo stiliaus namas alsuoja to laikmečio dvasia, kultūra ir muzikos istorija.</p>
+        <p data-copy="petrausku-namai-4">Kauno Žaliakalnyje esantis memorialinis muziejus saugo dainininko Kipro Petrausko ir kompozitoriaus Miko Petrausko palikimą. 1924 m. statybos tarpukario modernizmo pastate išlikęs autentiškas interjeras, detalės ir to meto Kauno kultūrinė aplinka.</p>
             </div>
             <div class="album-intro-meta">
                 <div class="album-intro-meta-row">

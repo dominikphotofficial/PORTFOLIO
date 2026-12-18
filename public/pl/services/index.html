@@ -15,29 +15,42 @@
       'ad_user_data': 'denied',
       'ad_personalization': 'denied',
       'analytics_storage': 'denied',
-      'functionality_storage': 'granted',
+      'functionality_storage': 'denied',
+      'personalization_storage': 'denied',
       'security_storage': 'granted',
       'wait_for_update': 500
     });
     (function(){
       try {
-        var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
-        var v = (localStorage.getItem('dp_cookie_consent') || (m && decodeURIComponent(m[1])) || '').toLowerCase();
-        if (v === 'all') {
+        var raw = localStorage.getItem('dp_cookie_consent');
+        if (!raw) {
+          var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
+          raw = m ? decodeURIComponent(m[1]) : '';
+        }
+        var c = null;
+        if (raw) {
+          var lower = raw.trim().toLowerCase();
+          if (lower === 'all') c = { analytics: true, marketing: true };
+          else if (lower === 'necessary') c = { analytics: false, marketing: false };
+          else if (raw.trim().charAt(0) === '{') c = JSON.parse(raw);
+        }
+        if (c && (c.analytics || c.marketing)) {
           gtag('consent', 'update', {
-            'ad_storage': 'granted',
-            'ad_user_data': 'granted',
-            'ad_personalization': 'granted',
-            'analytics_storage': 'granted'
+            'analytics_storage': c.analytics ? 'granted' : 'denied',
+            'functionality_storage': (c.analytics || c.marketing) ? 'granted' : 'denied',
+            'ad_storage': c.marketing ? 'granted' : 'denied',
+            'ad_user_data': c.marketing ? 'granted' : 'denied',
+            'ad_personalization': c.marketing ? 'granted' : 'denied',
+            'personalization_storage': c.marketing ? 'granted' : 'denied'
           });
-          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
         }
       } catch(e){}
     })();
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
     </script>
-    <title>Usługi i ceny od 15 € | DP.PORTFOLIO</title>
-    <meta name="description" content="Przejrzyste pakiety fotograficzne i wideo od 15 € (Mini, Standard, Maxi, Wideo 16:9) z rezerwacją online w Kownie i Švenčionėliai.">
-    <meta name="keywords" content="cennik sesji Kowno, usługi fotograficzne Litwa, DP.PORTFOLIO">
+    <title>Sesje Zdjęciowe Kowno – Usługi i Ceny | DP.PORTFOLIO</title>
+    <meta name="description" content="Sesje zdjęciowe w Kownie od 15 €: Mini (15 €), Standard (30 €), Maksi (45 €) oraz dłuższe filmy wideo (60 €). Przejrzyste ceny i galeria Wfolio.">
+    <meta name="keywords" content="cennik sesji Kowno, fotograf Kowno ceny, sesja samochodowa, sesja indywidualna, fotograf na wydarzenie, filmowanie Kowno, DP.PORTFOLIO">
     <meta name="author" content="Dominik Šuškevič, DP.PORTFOLIO">
     <meta name="robots" content="index, follow, max-image-preview:large, max-video-preview:-1">
     <link rel="canonical" href="https://dominikphotofficial.lt/pl/services/">
@@ -49,23 +62,23 @@
     <link rel="alternate" hreflang="x-default" href="https://dominikphotofficial.lt/services/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="DP.PORTFOLIO">
-    <meta property="og:title" content="Usługi i ceny od 15 € | DP.PORTFOLIO">
-    <meta property="og:description" content="Przejrzyste pakiety fotograficzne i wideo od 15 € (Mini, Standard, Maxi, Wideo 16:9) z rezerwacją online w Kownie i Švenčionėliai.">
+    <meta property="og:title" content="Sesje Zdjęciowe Kowno – Usługi i Ceny | DP.PORTFOLIO">
+    <meta property="og:description" content="Sesje zdjęciowe w Kownie od 15 €: Mini (15 €), Standard (30 €), Maksi (45 €) oraz dłuższe filmy wideo (60 €). Przejrzyste ceny i galeria Wfolio.">
     <meta property="og:url" content="https://dominikphotofficial.lt/pl/services/">
     <meta property="og:image" content="https://dominikphotofficial.lt/assets/paslaugos-02.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="800">
-    <meta property="og:image:alt" content="DP.PORTFOLIO – Fotografijos paslaugos ir fotosesijos Kaune">
+    <meta property="og:image:alt" content="DP.PORTFOLIO – Usługi fotograficzne i sesje w Kownie">
     <meta property="og:locale" content="pl_PL">
     <meta property="og:locale:alternate" content="lt_LT">
     <meta property="og:locale:alternate" content="en_US">
     <meta property="og:locale:alternate" content="ru_RU">
     <meta property="og:locale:alternate" content="ko_KR">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Usługi i ceny od 15 € | DP.PORTFOLIO">
-    <meta name="twitter:description" content="Przejrzyste pakiety fotograficzne i wideo od 15 € (Mini, Standard, Maxi, Wideo 16:9) z rezerwacją online w Kownie i Švenčionėliai.">
+    <meta name="twitter:title" content="Sesje Zdjęciowe Kowno – Usługi i Ceny | DP.PORTFOLIO">
+    <meta name="twitter:description" content="Sesje w Kownie od 15 €: Mini, Standard, Maksi oraz dłuższe filmy z podstawowym montażem.">
     <meta name="twitter:image" content="https://dominikphotofficial.lt/assets/paslaugos-02.jpg">
-    <meta name="twitter:image:alt" content="DP.PORTFOLIO – Fotografijos paslaugos ir fotosesijos Kaune">
+    <meta name="twitter:image:alt" content="DP.PORTFOLIO – Usługi fotograficzne i sesje w Kownie">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <link rel="stylesheet" href="/style.css">
@@ -505,111 +518,111 @@
 
     <script type="application/ld+json">
     {
-      "@context": "https://schema.org",
-      "@graph": [
+    "@context": "https://schema.org",
+    "@graph": [
         {
-          "@type": "WebPage",
-          "@id": "https://dominikphotofficial.lt/pl/services/#webpage",
-          "url": "https://dominikphotofficial.lt/pl/services/",
-          "name": "Usługi i ceny od 15 € | DP.PORTFOLIO",
-          "description": "Przejrzyste pakiety fotograficzne i wideo od 15 € (Mini, Standard, Maxi, Wideo 16:9) z rezerwacją online w Kownie i Švenčionėliai.",
-          "inLanguage": "pl",
-          "isPartOf": {
-            "@id": "https://dominikphotofficial.lt/#website"
-          },
-          "breadcrumb": {
-            "@id": "https://dominikphotofficial.lt/services/#breadcrumb"
-          }
+            "@type": "WebPage",
+            "@id": "https://dominikphotofficial.lt/pl/services/#webpage",
+            "url": "https://dominikphotofficial.lt/pl/services/",
+            "name": "Sesje Zdjęciowe Kowno – Usługi i Ceny | DP.PORTFOLIO",
+            "description": "Sesje zdjęciowe w Kownie od 15 €: Mini (15 €), Standard (30 €), Maksi (45 €) oraz dłuższe filmy wideo (60 €). Przejrzyste ceny i galeria Wfolio.",
+            "inLanguage": "pl",
+            "isPartOf": {
+                "@id": "https://dominikphotofficial.lt/#website"
+            },
+            "breadcrumb": {
+                "@id": "https://dominikphotofficial.lt/pl/services/#breadcrumb"
+            }
         },
         {
-          "@type": "BreadcrumbList",
-          "@id": "https://dominikphotofficial.lt/services/#breadcrumb",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "Strona główna",
-              "item": "https://dominikphotofficial.lt/pl/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "Paslaugos ir Kainos",
-              "item": "https://dominikphotofficial.lt/pl/services/"
-            }
-          ]
-        },
-        {
-          "@type": "Service",
-          "@id": "https://dominikphotofficial.lt/services/#service",
-          "serviceType": "Fotografija ir vaizdo filmavimas",
-          "name": "DP.PORTFOLIO Fotografijos ir Vaizdo Paslaugos",
-          "provider": {
-            "@type": [
-              "ProfessionalService",
-              "LocalBusiness"
-            ],
-            "@id": "https://dominikphotofficial.lt/#organization",
-            "name": "DP.PORTFOLIO",
-            "telephone": "+37062337615",
-            "email": "info@dominikphotofficial.lt",
-            "url": "https://dominikphotofficial.lt/"
-          },
-          "areaServed": [
-            {
-              "@type": "City",
-              "name": "Kaunas"
-            },
-            {
-              "@type": "City",
-              "name": "Švenčionėliai"
-            }
-          ],
-          "hasOfferCatalog": {
-            "@type": "OfferCatalog",
-            "name": "Fotosesijų ir vaizdo paslaugų paketai",
+            "@type": "BreadcrumbList",
+            "@id": "https://dominikphotofficial.lt/pl/services/#breadcrumb",
             "itemListElement": [
-              {
-                "@type": "Offer",
-                "name": "Mini fotosesija",
-                "description": "30–45 min. fotosesija vienoje pasirinktoje vietoje Kaune, 15 retušuotų nuotraukų, paruošimas per 5 darbo dienas.",
-                "price": "15.00",
-                "priceCurrency": "EUR",
-                "availability": "https://schema.org/InStock",
-                "url": "https://dominikphotofficial.lt/services/#service-booking"
-              },
-              {
-                "@type": "Offer",
-                "name": "Standartinė fotosesija",
-                "description": "60–90 min. fotosesija, 2–3 lokacijos arba aprangos kaita, 40+ retušuotų nuotraukų per 5–10 d.d. asmeninėje Wfolio galerijoje be glaudinimo.",
-                "price": "30.00",
-                "priceCurrency": "EUR",
-                "availability": "https://schema.org/InStock",
-                "url": "https://dominikphotofficial.lt/services/#service-booking"
-              },
-              {
-                "@type": "Offer",
-                "name": "Maksi (100+ nuotraukų)",
-                "description": "2–3 val. fotosesija keliose vietose su aprangos kaita, 100+ paruoštų kadrų pilna raiška per 7–14 d.d. be kokybės glaudinimo.",
-                "price": "45.00",
-                "priceCurrency": "EUR",
-                "availability": "https://schema.org/InStock",
-                "url": "https://dominikphotofficial.lt/services/#service-booking"
-              },
-              {
-                "@type": "Offer",
-                "name": "Vaizdo filmavimas",
-                "description": "Ilgesnio formato horizontalus vaizdo įrašas renginiams ar YouTube formatui su tvarkingu baziniu vaizdo ir garso montažu.",
-                "price": "60.00",
-                "priceCurrency": "EUR",
-                "availability": "https://schema.org/InStock",
-                "url": "https://dominikphotofficial.lt/services/#service-booking"
-              }
+                {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "name": "Strona główna",
+                    "item": "https://dominikphotofficial.lt/pl/"
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "name": "Usługi i Ceny",
+                    "item": "https://dominikphotofficial.lt/pl/services/"
+                }
             ]
-          }
+        },
+        {
+            "@type": "Service",
+            "@id": "https://dominikphotofficial.lt/pl/services/#service",
+            "serviceType": "Fotografija ir vaizdo filmavimas",
+            "name": "Usługi Foto i Wideo DP.PORTFOLIO",
+            "provider": {
+                "@type": [
+                    "ProfessionalService",
+                    "LocalBusiness"
+                ],
+                "@id": "https://dominikphotofficial.lt/#organization",
+                "name": "DP.PORTFOLIO",
+                "telephone": "+37062337615",
+                "email": "info@dominikphotofficial.lt",
+                "url": "https://dominikphotofficial.lt/pl/"
+            },
+            "areaServed": [
+                {
+                    "@type": "City",
+                    "name": "Kowno"
+                },
+                {
+                    "@type": "City",
+                    "name": "Święcianki"
+                }
+            ],
+            "hasOfferCatalog": {
+                "@type": "OfferCatalog",
+                "name": "Pakiety sesji zdjęciowych i wideo",
+                "itemListElement": [
+                    {
+                        "@type": "Offer",
+                        "name": "Sesja Mini",
+                        "description": "30–45 min sesji w wybranym miejscu w Kownie, 15 retuszowanych zdjęć, realizacja w 5 dni roboczych.",
+                        "price": "15.00",
+                        "priceCurrency": "EUR",
+                        "availability": "https://schema.org/InStock",
+                        "url": "https://dominikphotofficial.lt/pl/services/#service-booking"
+                    },
+                    {
+                        "@type": "Offer",
+                        "name": "Sesja Standard",
+                        "description": "60–90 min sesji, 2–3 miejsca lub zmiany stylizacji, 40+ retuszowanych zdjęć w 5–10 dni rob. w prywatnej galerii Wfolio bez kompresji.",
+                        "price": "30.00",
+                        "priceCurrency": "EUR",
+                        "availability": "https://schema.org/InStock",
+                        "url": "https://dominikphotofficial.lt/pl/services/#service-booking"
+                    },
+                    {
+                        "@type": "Offer",
+                        "name": "Maxi (100+ zdjęć)",
+                        "description": "2–3 godz. sesji w kilku miejscach ze zmianą ubrań, 100+ gotowych kadrów w pełnej rozdzielczości w 7–14 dni rob. bez kompresji.",
+                        "price": "45.00",
+                        "priceCurrency": "EUR",
+                        "availability": "https://schema.org/InStock",
+                        "url": "https://dominikphotofficial.lt/pl/services/#service-booking"
+                    },
+                    {
+                        "@type": "Offer",
+                        "name": "Filmowanie",
+                        "description": "Dłuższy poziomy film z wydarzeń lub na YouTube z estetycznym podstawowym montażem obrazu i dźwięku.",
+                        "price": "60.00",
+                        "priceCurrency": "EUR",
+                        "availability": "https://schema.org/InStock",
+                        "url": "https://dominikphotofficial.lt/pl/services/#service-booking"
+                    }
+                ]
+            }
         }
-      ]
-    }
+    ]
+}
     </script>
 </head>
 <body>
@@ -639,18 +652,18 @@
                 </div>
                 <nav class="mobile-nav">
                     <a href="/pl/" class="nav-link"><span class="nav-num">01</span><span class="nav-label-text">Prace</span></a>
-                    <a href="/pl/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">Rejestracja TFP</span></a>
+                    <a href="/pl/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">Zgłoszenie TFP</span></a>
                     <a href="/pl/services/" class="nav-link active"><span class="nav-num">03</span><span class="nav-label-text">Usługi</span></a>
                     <a href="/pl/biography/" class="nav-link"><span class="nav-num">04</span><span class="nav-label-text">Biografia</span></a>
-                    <a href="/pl/about/" class="nav-link"><span class="nav-num">05</span><span class="nav-label-text">O projekcie</span></a>
+                    <a href="/pl/about/" class="nav-link"><span class="nav-num">05</span><span class="nav-label-text">O mnie</span></a>
                     <a href="/pl/contacts/" class="nav-link"><span class="nav-num">06</span><span class="nav-label-text">Kontakt</span></a>
                     <a href="/pl/faq/" class="nav-link nav-secondary"><span class="nav-label-text">FAQ</span></a>
                     <a href="/pl/privacy-policy/" class="nav-link nav-secondary"><span class="nav-label-text">Polityka prywatności</span></a>
-                    <a href="/pl/terms-of-service/" class="nav-link nav-secondary"><span class="nav-label-text">Warunki usług</span></a>
+                    <a href="/pl/terms-of-service/" class="nav-link nav-secondary"><span class="nav-label-text">Regulamin</span></a>
                 </nav>
             </div>
             <div class="nav-panel-footer">
-                <div class="nav-panel-langs" aria-label="Kalba">
+                <div class="nav-panel-langs" aria-label="Język">
                     <a href="/services/">LT</a>
                     <a href="/en/services/">EN</a>
                     <a href="/pl/services/" class="active">PL</a>
@@ -668,11 +681,10 @@
     <main class="services-section">
         <!-- Hero Section -->
         <div class="section-header fade-in-up">
-            <span class="section-tag">Paslaugos ir kainos · Kowno i Švenčionėliai</span>
-            <h1 data-copy="services-1">Fotografija &amp; Vaizdo įrašai</h1>
+            <span class="section-tag">Usługi i ceny · Kowno i Święcianki</span>
+            <h1 data-copy="services-1">Fotografia & Wideo</h1>
             <p>
-                Asmeninės, automobilių ir renginių fotosesijos bei ilgesnio formato horizontalūs vaizdo įrašai.
-                Žemiau pateiktos galutinės paketų kainos, trukmė ir tikslus paruoštų kadrų skaičius be paslėptų mokesčių.
+                Sesje indywidualne, samochodowe i eventowe oraz dłuższe filmy poziome. Poniżej znajdują się ostateczne ceny pakietów, czas trwania i dokładna liczba kadrów bez ukrytych opłat.
             </p>
         </div>
 
@@ -682,23 +694,23 @@
             <div class="service-card fade-in-up">
                 <div class="service-img-wrapper">
                     <picture>
-                        <source srcset="../assets/paslaugos-01.webp" type="image/webp">
-                        <img src="/assets/paslaugos-01.jpg" width="533" height="800" loading="lazy" decoding="async" alt="Automobilių renginys – juodas kupė su ugnies liepsnomis iš duslintuvų" class="service-img" style="object-position: center 80%;">
+                        <source srcset="/assets/paslaugos-01.webp" type="image/webp">
+                        <img src="/assets/paslaugos-01.jpg" width="533" height="800" loading="lazy" decoding="async" alt="Wydarzenie motoryzacyjne – czarne coupe z ogniem z wydechu" class="service-img" style="object-position: center 80%;">
                     </picture>
                 </div>
                 <div class="portrait-grid service-photos" data-album="service-photo_mini" hidden></div>
                 <div class="service-content">
-                    <h2 class="service-title" data-copy="services-package-1">Mini fotosesija</h2>
+                    <h2 class="service-title" data-copy="services-package-1">Sesja Mini</h2>
                     <div class="service-price-block">
                         <span class="service-price" data-price-copy="services-2">15 €</span>
-                        <span class="service-price-sub">/ pradinis paketas</span>
+                        <span class="service-price-sub">/ pakiet startowy</span>
                     </div>
                     <ul class="service-features">
-                        <li data-copy="services-package-5">30–45 min. fotosesija</li>
-                        <li data-copy="services-package-6">1 pasirinkta vieta Kaune</li>
-                        <li data-copy="services-package-7">15 retušuotų nuotraukų</li>
-                        <li data-copy="services-package-8">Spalvų ir šviesos korekcija</li>
-                        <li data-copy="services-package-9">Paruošimas per 5 darbo dienas</li>
+                        <li data-copy="services-package-5">30–45 min sesji</li>
+                        <li data-copy="services-package-6">1 wybrane miejsce w Kownie</li>
+                        <li data-copy="services-package-7">15 retuszowanych zdjęć</li>
+                        <li data-copy="services-package-8">Korekta barw i światła</li>
+                        <li data-copy="services-package-9">Realizacja w 5 dni roboczych</li>
                     </ul>
                     <button type="button" class="select-service-btn" disabled onclick="window.selectService('photo_mini', 15)">Wybierz pakiet</button>
                 </div>
@@ -706,26 +718,26 @@
 
             <!-- Standard (Featured) -->
             <div class="service-card featured fade-in-up">
-                <span class="featured-badge">Populiariausias</span>
+                <span class="featured-badge">Najpopularniejszy</span>
                 <div class="service-img-wrapper">
                     <picture>
-                        <source srcset="../assets/paslaugos-02.webp" type="image/webp">
-                        <img src="/assets/paslaugos-02.jpg" width="1200" height="800" loading="lazy" decoding="async" alt="Asmeninė fotosesija žalioje pievoje auksinės valandos šviesoje" class="service-img" style="object-position: center 45%;">
+                        <source srcset="/assets/paslaugos-02.webp" type="image/webp">
+                        <img src="/assets/paslaugos-02.jpg" width="1200" height="800" loading="lazy" decoding="async" alt="Indywidualna sesja na zielonej łące w złotej godzinie" class="service-img" style="object-position: center 45%;">
                     </picture>
                 </div>
                 <div class="portrait-grid service-photos" data-album="service-photo_standard" hidden></div>
                 <div class="service-content">
-                    <h2 class="service-title" data-copy="services-package-2">Standartinė</h2>
+                    <h2 class="service-title" data-copy="services-package-2">Standard</h2>
                     <div class="service-price-block">
                         <span class="service-price" data-price-copy="services-3">30 €</span>
-                        <span class="service-price-sub">/ optimalus pasirinkimas</span>
+                        <span class="service-price-sub">/ optymalny wybór</span>
                     </div>
                     <ul class="service-features">
-                        <li data-copy="services-package-10">60–90 min. fotosesija</li>
-                        <li data-copy="services-package-11">2–3 vietos arba aprangos kaita</li>
-                        <li data-copy="services-package-12">40+ retušuotų nuotraukų</li>
-                        <li data-copy="services-package-13">Wfolio galerija be glaudinimo (5–10 d.d.)</li>
-                        <li data-copy="services-package-14">Pagalba pozavimui ir idėjos suderinimas</li>
+                        <li data-copy="services-package-10">60–90 min sesji</li>
+                        <li data-copy="services-package-11">2–3 miejsca lub zmiana stroju</li>
+                        <li data-copy="services-package-12">40+ retuszowanych zdjęć</li>
+                        <li data-copy="services-package-13">Galeria Wfolio bez kompresji (5–10 dni rob.)</li>
+                        <li data-copy="services-package-14">Pomoc w pozowaniu i ustalenie koncepcji</li>
                     </ul>
                     <button type="button" class="select-service-btn" disabled onclick="window.selectService('photo_standard', 30)">Wybierz pakiet</button>
                 </div>
@@ -735,23 +747,23 @@
             <div class="service-card fade-in-up">
                 <div class="service-img-wrapper">
                     <picture>
-                        <source srcset="../assets/paslaugos-03.webp" type="image/webp">
-                        <img src="/assets/paslaugos-03.jpg" width="1102" height="800" loading="lazy" decoding="async" alt="Žirgo ir raitelės šuolis per kliūtį Žeimenos žirgų stovykloje" class="service-img" style="object-position: center 35%;">
+                        <source srcset="/assets/paslaugos-03.webp" type="image/webp">
+                        <img src="/assets/paslaugos-03.jpg" width="1102" height="800" loading="lazy" decoding="async" alt="Skok konia i amazonki przez przeszkodę w stadninie Žeimenos Žirgai" class="service-img" style="object-position: center 35%;">
                     </picture>
                 </div>
                 <div class="portrait-grid service-photos" data-album="service-photo_maxi" hidden></div>
                 <div class="service-content">
-                    <h2 class="service-title" data-copy="services-package-3">Maksi (100+ nuotraukų)</h2>
+                    <h2 class="service-title" data-copy="services-package-3">Maxi (100+ zdjęć)</h2>
                     <div class="service-price-block">
                         <span class="service-price" data-price-copy="services-4">45 €</span>
-                        <span class="service-price-sub">/ pilna serija</span>
+                        <span class="service-price-sub">/ pełna seria</span>
                     </div>
                     <ul class="service-features">
-                        <li data-copy="services-package-15">2–3 val. fotosesija</li>
-                        <li data-copy="services-package-16">Kelios vietos ir aprangos deriniai</li>
-                        <li data-copy="services-package-17">100+ kadrų pilna raiška (7–14 d.d.)</li>
-                        <li data-copy="services-package-18">Failai Wfolio galerijoje be glaudinimo</li>
-                        <li data-copy="services-package-19">Tinka renginiams, automobiliams ar įvaizdžiui</li>
+                        <li data-copy="services-package-15">2–3 godz. sesji</li>
+                        <li data-copy="services-package-16">Kilka miejsc i stylizacji</li>
+                        <li data-copy="services-package-17">100+ kadrów w pełnej rozdzielczości (7–14 dni rob.)</li>
+                        <li data-copy="services-package-18">Pliki w galerii Wfolio bez kompresji</li>
+                        <li data-copy="services-package-19">Idealne na wydarzenia, auta i sesje wizerunkowe</li>
                     </ul>
                     <button type="button" class="select-service-btn" disabled onclick="window.selectService('photo_maxi', 45)">Wybierz pakiet</button>
                 </div>
@@ -761,46 +773,46 @@
             <div class="service-card fade-in-up">
                 <div class="portrait-grid service-photos" data-album="service-video_basic" hidden></div>
                 <div class="service-content">
-                    <h2 class="service-title" data-copy="services-package-4">Vaizdo filmavimas</h2>
+                    <h2 class="service-title" data-copy="services-package-4">Filmowanie</h2>
                     <div class="service-price-block">
                         <span class="service-price" data-price-copy="services-5">60 €</span>
-                        <span class="service-price-sub">/ ilgesnis vaizdo įrašas</span>
+                        <span class="service-price-sub">/ dłuższy materiał wideo</span>
                     </div>
                     <ul class="service-features">
-                        <li data-copy="services-package-20">Ilgesnio formato įrašas (renginiai, YouTube formatas)</li>
-                        <li data-copy="services-package-21">Tvarkingas bazinis vaizdo ir garso montažas</li>
-                        <li data-copy="services-package-22">Tik horizontalus 16:9 formatas (be trumpų Reels / TikTok)</li>
-                        <li data-copy="services-package-23">Paruošimas per 7–14 d.d. be sudėtingų efektų</li>
+                        <li data-copy="services-package-20">Dłuższe nagranie (wydarzenia, YouTube)</li>
+                        <li data-copy="services-package-21">Czysty podstawowy montaż obrazu i dźwięku</li>
+                        <li data-copy="services-package-22">Wyłącznie poziom 16:9 (bez rolek Reels / TikTok)</li>
+                        <li data-copy="services-package-23">Realizacja w 7–14 dni rob. bez ciężkich efektów</li>
                     </ul>
                     <button type="button" class="select-service-btn" disabled onclick="window.selectService('video_basic', 60)">Wybierz pakiet</button>
                 </div>
             </div>
         </div>
 
-        <!-- Moje prace -->
+        <!-- Mano darbai -->
         <section class="my-works-section fade-in-up" id="mano-darbai">
             <div class="my-works-header">
                 <h2>Moje prace</h2>
             </div>
-            <div class="dp-carousel dp-carousel--works" data-carousel="works" aria-label="Mano darbų karuselė">
+            <div class="dp-carousel dp-carousel--works" data-carousel="works" aria-label="Karuzela moich prac">
                 <div class="dp-carousel-viewport">
                     <div class="dp-carousel-track" role="list">
                         <figure class="dp-carousel-slide is-active" role="listitem">
                             <picture>
-                                <source srcset="../assets/paslaugos-01.webp" type="image/webp">
-                                <img src="/assets/paslaugos-01.jpg" width="533" height="800" fetchpriority="high" loading="eager" decoding="async" alt="Automobilių renginys – juodas kupė su ugnies liepsnomis iš duslintuvų">
+                                <source srcset="/assets/paslaugos-01.webp" type="image/webp">
+                                <img src="/assets/paslaugos-01.jpg" width="533" height="800" fetchpriority="high" loading="eager" decoding="async" alt="Wydarzenie motoryzacyjne – czarne coupe z ogniem z wydechu">
                             </picture>
                         </figure>
                         <figure class="dp-carousel-slide" role="listitem">
                             <picture>
-                                <source srcset="../assets/paslaugos-02.webp" type="image/webp">
-                                <img src="/assets/paslaugos-02.jpg" width="1200" height="800" loading="lazy" decoding="async" alt="Asmeninė fotosesija žalioje pievoje auksinės valandos šviesoje">
+                                <source srcset="/assets/paslaugos-02.webp" type="image/webp">
+                                <img src="/assets/paslaugos-02.jpg" width="1200" height="800" loading="lazy" decoding="async" alt="Indywidualna sesja na zielonej łące w złotej godzinie">
                             </picture>
                         </figure>
                         <figure class="dp-carousel-slide" role="listitem">
                             <picture>
-                                <source srcset="../assets/paslaugos-03.webp" type="image/webp">
-                                <img src="/assets/paslaugos-03.jpg" width="1102" height="800" loading="lazy" decoding="async" alt="Žirgo ir raitelės šuolis per kliūtį Žeimenos žirgų stovykloje">
+                                <source srcset="/assets/paslaugos-03.webp" type="image/webp">
+                                <img src="/assets/paslaugos-03.jpg" width="1102" height="800" loading="lazy" decoding="async" alt="Skok konia i amazonki przez przeszkodę w stadninie Žeimenos Žirgai">
                             </picture>
                         </figure>
                     </div>
@@ -812,35 +824,35 @@
                     </button>
                 </div>
                 <div class="dp-carousel-footer">
-                    <div class="dp-carousel-thumbs" role="tablist" aria-label="Mano darbų skaidrės"></div>
+                    <div class="dp-carousel-thumbs" role="tablist" aria-label="Slajdy moich prac"></div>
                 </div>
             </div>
         </section>
 
         <!-- How It Works Section -->
         <div class="process-section fade-in-up">
-            <h2 class="process-title">Kaip vyksta bendradarbiavimas</h2>
-            <p class="process-subtitle" data-copy="services-6">Aiški eiga nuo pirmojo susirašymo iki paruoštos nuotraukų galerijos.</p>
+            <h2 class="process-title">Jak wygląda współpraca</h2>
+            <p class="process-subtitle" data-copy="services-6">Przejrzysty proces od pierwszej wiadomości do gotowej galerii.</p>
             <div class="process-grid">
                 <div class="process-card">
                     <div class="process-num">01</div>
-                    <h3>Užklausa ir planas</h3>
-                    <p data-copy="services-7">Užpildote formą ir pasirenkate datą. Kartu suderiname vietą, aprangą bei nuotaiką.</p>
+                    <h3>Zgłoszenie i plan</h3>
+                    <p data-copy="services-7">Wypełniasz formularz i wybierasz datę. Razem ustalamy miejsce, strój i klimat.</p>
                 </div>
                 <div class="process-card">
                     <div class="process-num">02</div>
-                    <h3>Fotosesija</h3>
-                    <p data-copy="services-8">Dirbame ramiai ir be skubėjimo. Jei fotografuojatės pirmą kartą – padėsiu su pozomis.</p>
+                    <h3>Sesja zdjęciowa</h3>
+                    <p data-copy="services-8">Pracujemy spokojnie i bez pośpiechu. Jeśli to Twoja pierwsza sesja – podpowiem w kwestii pozowania.</p>
                 </div>
                 <div class="process-card">
                     <div class="process-num">03</div>
-                    <h3>Atranka ir korekcija</h3>
-                    <p data-copy="services-9">Atrenku geriausius kadrus, sutvarkau šviesą, spalvas ir atlieku švarų, natūralų retušą.</p>
+                    <h3>Selekcja i obróbka</h3>
+                    <p data-copy="services-9">Wybieram najlepsze ujęcia, dopracowuję światło, kolory i wykonuję naturalny retusz.</p>
                 </div>
                 <div class="process-card">
                     <div class="process-num">04</div>
-                    <h3>Privati Wfolio galerija</h3>
-                    <p data-copy="services-10">Nuotraukas atsiunčiu į jūsų privačią Wfolio galeriją – peržiūrėti ir atsisiųsti galite pilna raiška.</p>
+                    <h3>Prywatna galeria Wfolio</h3>
+                    <p data-copy="services-10">Zdjęcia przesyłam w prywatnej galerii Wfolio – do podglądu i pobrania w pełnej rozdzielczości.</p>
                 </div>
             </div>
         </div>
@@ -848,12 +860,12 @@
         <!-- FAQ Callout Redirect -->
         <aside class="dp-faq-callout fade-in-up" aria-label="Najczęściej zadawane pytania">
             <div>
-                <span class="dp-faq-callout-tag">DUK ir informacija</span>
-                <h2 class="dp-faq-callout-title" data-copy="services-12">Jei norite daugiau sužinoti apie fotosesijas ir sąlygas</h2>
-                <p class="dp-faq-callout-text" data-copy="services-13">Viskas apie 50 % avanso rezervaciją, pasiruošimą, oro sąlygas, aprangą bei nuotraukų perdavimą Wfolio galerijoje – atskirame DUK puslapyje.</p>
+                <span class="dp-faq-callout-tag">FAQ i informacje</span>
+                <h2 class="dp-faq-callout-title" data-copy="services-12">Chcesz dowiedzieć się więcej o sesjach i zasadach?</h2>
+                <p class="dp-faq-callout-text" data-copy="services-13">Wszystko o rezerwacji z 50% zadatkiem, przygotowaniu, pogodzie, stroju i galerii Wfolio – na stronie FAQ.</p>
             </div>
             <a href="/pl/faq/" class="dp-faq-arrow-link">
-                <span>Peržiūrėti DUK puslapį</span>
+                <span>Zobacz stronę FAQ</span>
                 <span class="dp-faq-arrow-icon" aria-hidden="true">&rarr;</span>
             </a>
         </aside>
@@ -862,11 +874,11 @@
         <!-- Client Reviews / Testimonials Section -->
         <section class="reviews-section fade-in-up" hidden id="reviews">
             <div class="reviews-header">
-                <span class="section-tag">Atsiliepimai</span>
-                <h2 data-copy="services-14">Klientų atsiliepimai</h2>
-                <p data-copy="services-15">Tikri įspūdžiai ir atsiliepimai po užsakytų fotosesijų bei filmavimų.</p>
+                <span class="section-tag">Opinie</span>
+                <h2 data-copy="services-14">Opinie klientów</h2>
+                <p data-copy="services-15">Prawdziwe wrażenia i opinie po zrealizowanych sesjach i nagraniach.</p>
                 <p style="font-size: var(--fs-sm); color: var(--text-muted); margin-top: var(--sp-2);">
-                    Atsiliepimus gali pateikti tik paslaugas užsakę klientai ar modeliai pagal asmeninį kvietimą el. paštu.
+                    Opinie mogą dodawać wyłącznie klienci oraz modele na podstawie zaproszenia e-mail.
                 </p>
             </div>
 
@@ -880,9 +892,9 @@
         <!-- Booking Form Card -->
         <div id="service-booking" class="booking-card fade-in-up">
             <div class="form-title-group">
-                <span class="section-tag">Rezervacija</span>
-                <h2 data-copy="services-16">Užsakymo forma</h2>
-                <p data-copy="services-17">Užpildykite žemiau esančią informaciją. Rezervacija galutinai patvirtinama gavus 50 % avanso mokėjimą.</p>
+                <span class="section-tag">Rezerwacja</span>
+                <h2 data-copy="services-16">Formularz zamówienia</h2>
+                <p data-copy="services-17">Wypełnij poniższe dane. Rezerwacja zostaje potwierdzona po wpłacie 50% zadatku.</p>
             </div>
 
             <!-- Success message -->
@@ -890,9 +902,9 @@
                 <div class="success-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                 </div>
-                <h3>Užklausa gauta</h3>
-                <p data-copy="services-18">Ačiū už užsakymą. Netrukus susisieksiu el. paštu arba jūsų nurodytu kontaktu aptarti detalių.</p>
-                <a href="/pl/" class="select-service-btn" style="display: inline-block; width: auto; padding: 15px 40px; text-decoration: none;">Grįžti į pradžią</a>
+                <h3>Zgłoszenie otrzymane</h3>
+                <p data-copy="services-18">Dziękuję za zamówienie. Wkrótce skontaktuję się e-mailem lub wybranym kanałem w celu omówienia szczegółów.</p>
+                <a href="/pl/" class="select-service-btn" style="display: inline-block; width: auto; padding: 15px 40px; text-decoration: none;">Powrót na stronę główną</a>
             </div>
 
             <!-- Booking Form -->
@@ -900,140 +912,140 @@
                 <form id="service-form">
                     <div class="form-row-2">
                         <div class="input-group">
-                            <label class="input-label" for="srv-name">Vardas, Pavardė *</label>
-                            <input type="text" id="srv-name" class="form-control" placeholder="Jūsų vardas ir pavardė" required autocomplete="name">
+                            <label class="input-label" for="srv-name">Imię i nazwisko *</label>
+                            <input type="text" id="srv-name" class="form-control" placeholder="Twoje imię i nazwisko" required autocomplete="name">
                         </div>
                         <div class="input-group">
-                            <label class="input-label" for="srv-email">El. Paštas *</label>
-                            <input type="email" id="srv-email" class="form-control" placeholder="vardas@pavyzdys.lt" required autocomplete="email">
+                            <label class="input-label" for="srv-email">E-mail *</label>
+                            <input type="email" id="srv-email" class="form-control" placeholder="imie@przyklad.pl" required autocomplete="email">
                         </div>
                     </div>
 
                     <div class="input-group">
-                        <label class="input-label" for="srv-social-platform">Socialinis tinklas susisiekimui (kur patogiau parašyti)</label>
+                        <label class="input-label" for="srv-social-platform">Sieć społecznościowa do kontaktu</label>
                         <div class="contact-channel-split">
-                            <select id="srv-social-platform" class="form-control" aria-label="Pasirinkite socialinį tinklą">
+                            <select id="srv-social-platform" class="form-control" aria-label="Wybierz sieć społecznościową">
                                 <option value="Instagram">Instagram</option>
                                 <option value="Telegram">Telegram</option>
                                 <option value="Facebook / Messenger">Facebook / Messenger</option>
                                 <option value="TikTok">TikTok</option>
                                 <option value="Discord">Discord</option>
-                                <option value="Kita">Kita platforma</option>
+                                <option value="Kita">Inna platforma</option>
                             </select>
-                            <input type="text" id="srv-social" maxlength="170" class="form-control" placeholder="@jusu_instagram arba nuoroda" aria-label="Socialinio tinklo profilis arba nuoroda">
+                            <input type="text" id="srv-social" maxlength="170" class="form-control" placeholder="@twoj_instagram lub link" aria-label="Profil społecznościowy lub link">
                         </div>
-                        <span class="contact-channel-note">Pasirinkite platformą, kurioje patogiausia gauti žinutę, ir įrašykite savo slapyvardį arba nuorodą (neprivaloma).</span>
+                        <span class="contact-channel-note">Wybierz najwygodniejszą platformę i wpisz swoją nazwę użytkownika lub link (opcjonalnie).</span>
                     </div>
 
                     <div class="input-group">
-                        <label class="input-label" for="srv-phone">Telefono numeris ir susisiekimo būdas (neprivaloma)</label>
+                        <label class="input-label" for="srv-phone">Numer telefonu i preferowany kontakt (opcjonalnie)</label>
                         <div class="contact-channel-split">
-                            <select id="srv-phone-channel" class="form-control" aria-label="Pasirinkite susisiekimo būdą telefonu">
+                            <select id="srv-phone-channel" class="form-control" aria-label="Wybierz formę kontaktu telefonicznego">
                                 <option value="WhatsApp">WhatsApp</option>
-                                <option value="Mobilusis">Mobilusis (Skambutis / SMS)</option>
-                                <option value="WhatsApp ir Mobilusis">WhatsApp arba Mobilusis</option>
+                                <option value="Mobilusis">Telefon (Rozmowa / SMS)</option>
+                                <option value="WhatsApp ir Mobilusis">WhatsApp lub Telefon</option>
                             </select>
                             <input type="tel" id="srv-phone" maxlength="18" class="form-control" placeholder="+370 600 00000" autocomplete="tel">
                         </div>
-                        <span class="contact-channel-note">Nurodykite, ar susisiekti per „WhatsApp“, ar įprastu mobiliuoju ryšiu.</span>
+                        <span class="contact-channel-note">Wskaż, czy kontaktować się przez WhatsApp, czy telefonicznie.</span>
                     </div>
 
                     <div class="input-group">
-                        <label class="input-label" for="srv-type">Pasirinkite Paslaugos Paketą *</label>
+                        <label class="input-label" for="srv-type">Wybierz Pakiet Usług *</label>
                         <select id="srv-type" class="form-control" required>
-                            <option value="" disabled selected>Pasirinkite paketą iš sąrašo...</option>
-                            <option value="photo_mini" data-price="15">Mini Fotosesija (15 € | 30–45 min, 15 foto)</option>
-                            <option value="photo_standard" data-price="30">Standartinė Fotosesija (30 € | 60–90 min, 40+ foto)</option>
-                            <option value="photo_maxi" data-price="45">Maksi Fotosesija 100+ Foto (45 € | 2–3 val.)</option>
-                            <option value="video_basic" data-price="60">Vaizdo filmavimas (60 € | Ilgesnis formatas, bazinis montažas)</option>
+                            <option value="" disabled selected>Wybierz pakiet z listy...</option>
+                            <option value="photo_mini" data-price="15">Sesja Mini (15 € | 30–45 min, 15 zdjęć)</option>
+                            <option value="photo_standard" data-price="30">Sesja Standard (30 € | 60–90 min, 40+ zdjęć)</option>
+                            <option value="photo_maxi" data-price="45">Sesja Maksi 100+ Zdjęć (45 € | 2–3 godz.)</option>
+                            <option value="video_basic" data-price="60">Nagranie wideo (60 € | Dłuższy format, podstawowy montaż)</option>
                         </select>
                     </div>
 
                     <div class="form-row-2">
                         <div class="input-group">
-                            <label class="input-label" for="srv-date">Pageidaujama data *</label>
-                            <input type="text" id="srv-date" class="form-control" placeholder="Pasirinkite kalendoriuje..." required readonly style="cursor: pointer; background-color: #fff;">
+                            <label class="input-label" for="srv-date">Preferowana data *</label>
+                            <input type="text" id="srv-date" class="form-control" placeholder="Wybierz w kalendarzu..." required readonly style="cursor: pointer; background-color: #fff;">
                         </div>
                         <div class="input-group">
-                            <label class="input-label" for="srv-time">Pageidaujamas laikas *</label>
-                            <input type="text" id="srv-time" class="form-control" placeholder="Pvz. 14:00 arba 18:30" required>
+                            <label class="input-label" for="srv-time">Preferowana godzina *</label>
+                            <input type="text" id="srv-time" class="form-control" placeholder="Np. 14:00 lub 18:30" required>
                         </div>
                     </div>
 
                     <!-- Dynamic Price Calculator -->
                     <div id="price-calc" class="calculator-box" style="display: none;">
                         <div class="calc-row">
-                            <span>Paslaugos bazinė kaina:</span>
+                            <span>Cena podstawowa usługi:</span>
                             <strong id="calc-original">0.00 €</strong>
                         </div>
                         <div class="calc-row total">
-                            <span>Galutinė suma:</span>
+                            <span>Kwota łączna:</span>
                             <span id="calc-final">0.00 €</span>
                         </div>
                         <div class="calc-row deposit-row">
-                            <span>Mokėtinas avansas (50%):</span>
+                            <span>Zadatek do wpłaty (50%):</span>
                             <span id="calc-deposit">0.00 €</span>
                         </div>
                         <div class="calc-row remaining-row">
-                            <span>Likutis po atlikimo:</span>
+                            <span>Pozostała kwota po sesji:</span>
                             <span id="calc-remaining">0.00 €</span>
                         </div>
                     </div>
 
                     <div class="input-group">
-                        <label class="input-label" for="srv-location">Pageidaujama Lokacija *</label>
-                        <input type="text" id="srv-location" class="form-control" placeholder="Miestas, vieta (pvz. Kaunas, Senamiestis arba Studija)" required>
+                        <label class="input-label" for="srv-location">Preferowana Lokalizacja *</label>
+                        <input type="text" id="srv-location" class="form-control" placeholder="Miasto, miejsce (np. Kowno, Stare Miasto lub Studio)" required>
                     </div>
 
                     <div class="input-group">
-                        <label class="input-label" for="srv-info">Fotosesijos idėja ar pageidavimai *</label>
-                        <textarea id="srv-info" class="form-control" rows="3" placeholder="Aprašykite savo viziją, stilių, tematiką ar klausimus..." required></textarea>
+                        <label class="input-label" for="srv-info">Pomysł na sesję lub życzenia *</label>
+                        <textarea id="srv-info" class="form-control" rows="3" placeholder="Opisz swoją wizję, styl, temat lub pytania..." required></textarea>
                     </div>
 
                     <div class="input-group">
-                        <label class="input-label" for="srv-receipt">Ar reikalinga sąskaita / kvitas? *</label>
+                        <label class="input-label" for="srv-receipt">Czy potrzebna jest faktura / rachunek? *</label>
                         <select id="srv-receipt" class="form-control" required>
-                            <option value="Ne" selected>Ne, nereikia</option>
-                            <option value="Taip">Taip, reikalingas oficialus kvitas / sąskaita</option>
+                            <option value="Ne" selected>Nie, nie trzeba</option>
+                            <option value="Taip">Tak, potrzebny jest rachunek / faktura</option>
                         </select>
                     </div>
 
                     <div class="input-group">
-                        <label class="input-label">Pavyzdžiai ar referencijos (neprivaloma)</label>
+                        <label class="input-label">Inspiracje lub referencje (opcjonalnie)</label>
                         <input type="file" id="srv-photos" multiple accept="image/jpeg, image/png, image/webp" class="form-control" style="padding: 10px;">
                         <div id="srv-photo-preview-container" class="thumbs-grid"></div>
                     </div>
 
                     <div class="input-group">
-                        <label class="input-label">Pasirinkite Apmokėjimo Būdą *</label>
+                        <label class="input-label">Wybierz Metodę Płatności *</label>
                         <div class="payment-tabs">
-                            <button type="button" class="payment-tab-btn active" id="tab-bank" onclick="window.setPaymentMethod('Bank Transfer')">Bankinis Pavedimas</button>
+                            <button type="button" class="payment-tab-btn active" id="tab-bank" onclick="window.setPaymentMethod('Bank Transfer')">Przelew Bankowy</button>
                             <button type="button" class="payment-tab-btn" id="tab-paypal" onclick="window.setPaymentMethod('PayPal')">PayPal</button>
                         </div>
                         <input type="hidden" id="srv-payment" value="Bank Transfer">
 
                         <!-- Bank instruction (private email notice only) -->
                         <div id="info-bank" class="payment-instruction-box active">
-                            <p style="margin: 0 0 6px 0; font-weight: 500; color: var(--accent);">Apmokėjimas bankiniu pavedimu</p>
+                            <p style="margin: 0 0 6px 0; font-weight: 500; color: var(--accent);">Płatność przelewem bankowym</p>
                             <div style="font-size: 0.92rem; color: var(--text-muted); line-height: 1.55;">
-                                Tikslūs banko sąskaitos rekvizitai (gavėjas, IBAN ir mokėjimo paskirtis) viešai svetainėje neskelbiami. Jie bus atsiųsti <strong>privačiai el. paštu</strong> pateikus užklausą arba patvirtinus jūsų pasirinktą datą.
+                                Dokładne dane do przelewu (odbiorca, IBAN, tytuł) nie są publikowane publicznie. Zostaną wysłane <strong>prywatnie e-mailem</strong> po złożeniu zgłoszenia lub potwierdzeniu wybranego terminu.
                             </div>
                         </div>
 
                         <!-- PayPal instruction (private email notice only) -->
                         <div id="info-paypal" class="payment-instruction-box">
-                            <p style="margin: 0 0 6px 0; font-weight: 500; color: var(--accent);">Apmokėjimas per PayPal</p>
+                            <p style="margin: 0 0 6px 0; font-weight: 500; color: var(--accent);">Płatność przez PayPal</p>
                             <div style="font-size: 0.92rem; color: var(--text-muted); line-height: 1.55;">
-                                Tikslūs PayPal mokėjimo rekvizitai bus atsiųsti <strong>privačiai el. paštu</strong> pateikus užklausą arba patvirtinus jūsų užsakymo laiką.
+                                Dokładne dane do płatności PayPal zostaną wysłane <strong>prywatnie e-mailem</strong> po złożeniu zgłoszenia lub potwierdzeniu terminu zamówienia.
                             </div>
                         </div>
                     </div>
 
-                    <label class="input-label" for="publication-consent">Ar leidžiate skelbti atrinktas nuotraukas fotografo portfolio ir socialiniuose tinkluose?</label>
-                        <select class="form-control" id="publication-consent" required><option value="">Pasirinkite</option><option value="no">Ne, nuotraukos privačios</option><option value="yes">Taip, leidžiu</option></select>
+                    <label class="input-label" for="publication-consent">Czy wyrażasz zgodę na publikację wybranych zdjęć w portfolio i social mediach fotografa?</label>
+                        <select class="form-control" id="publication-consent" required><option value="">Wybierz</option><option value="no">Nie, zdjęcia prywatne</option><option value="yes">Tak, wyrażam zgodę</option></select>
                         <div id="srv-form-alert" class="form-inline-alert" role="alert" aria-live="polite"></div>
                         <button type="submit" id="srv-submit-btn" class="submit-service-btn">
-                        <span>Pateikti Užsakymą</span>
+                        <span>Złóż Zamówienie</span>
                     </button>
                 </form>
             </div>
@@ -1048,23 +1060,23 @@
                         <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" width="44" height="44" decoding="async" alt="DP.PORTFOLIO" class="logo-img"></span>
                         <span class="logo-sub">Portfolio</span>
                     </a>
-                    <p class="footer-tagline">Fotografia portretowa, motoryzacyjna i eventowa oraz wideo · Kowno, Švenčionėliai, Litwa.</p>
+                    <p class="footer-tagline">Fotografia portretowa, motoryzacyjna i eventowa oraz wideo · Kowno, Święcianki, Litwa.</p>
                     <a href="mailto:info@dominikphotofficial.lt" class="footer-email">info@dominikphotofficial.lt</a>
                 </div>
                 <div class="footer-nav-col">
                     <span class="footer-col-label">Nawigacja</span>
                     <a href="/pl/">Prace</a>
-                    <a href="/pl/tfp-booking/">Rejestracja TFP</a>
+                    <a href="/pl/tfp-booking/">Zgłoszenie TFP</a>
                     <a href="/pl/services/">Usługi</a>
                     <a href="/pl/biography/">Biografia</a>
                 </div>
                 <div class="footer-nav-col">
                     <span class="footer-col-label">Informacje</span>
-                    <a href="/pl/about/">O projekcie</a>
+                    <a href="/pl/about/">O mnie</a>
                     <a href="/pl/contacts/">Kontakt</a>
                     <a href="/pl/faq/">FAQ</a>
                     <a href="/pl/privacy-policy/">Polityka prywatności</a>
-                    <a href="/pl/terms-of-service/">Warunki usług</a>
+                    <a href="/pl/terms-of-service/">Regulamin</a>
                 </div>
             </div>
             <div class="footer-min-bottom">
@@ -1091,19 +1103,19 @@
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
             </button>
         </div>
-        <button type="button" class="lightbox-prev" aria-label="Ankstesnė">
+        <button type="button" class="lightbox-prev" aria-label="Poprzednia">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
         </button>
         <div class="lightbox-image-wrapper">
-            <img id="lightbox-img" src="" alt="Darbų pavyzdys">
+            <img id="lightbox-img" src="" alt="Przykład prac">
         </div>
-        <button type="button" class="lightbox-next" aria-label="Kita">
+        <button type="button" class="lightbox-next" aria-label="Następna">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
         </button>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/lt.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/pl.js"></script>
     <script src="/script.js"></script>
 
     <script type="module">
@@ -1131,7 +1143,7 @@
             if (!Array.isArray(reviewsList) || reviewsList.length === 0) {
                 container.innerHTML = `
                     <div class="review-card fade-in-up" style="grid-column: 1 / -1; text-align: center; padding: 32px 24px;">
-                        <p class="review-text" style="margin: 0;">Klientų atsiliepimai šiuo metu pildomi. Nuoroda atsiliepimui palikti išsiunčiama klientams asmeniškai el. paštu po fotosesijos.</p>
+                        <p class="review-text" style="margin: 0;">Opinie klientów są w trakcie uzupełniania. Link do wystawienia opinii wysyłany jest klientom indywidualnie po sesji.</p>
                     </div>
                 `;
                 return;
@@ -1143,15 +1155,15 @@
                 card.setAttribute('data-review-type', rev.type || 'service');
 
                 const isTfp = (rev.type === 'tfp');
-                const badgeText = isTfp ? 'TFP Projektas' : 'Mokama Paslauga';
+                const badgeText = isTfp ? 'Projekt TFP' : 'Sesja Płatna';
                 const badgeClass = isTfp ? 'review-badge-tfp' : 'review-badge-service';
                 const starsCount = (Number.isInteger(Number(rev.rating)) && rev.rating >= 1 && rev.rating <= 5 ? Number(rev.rating) : 0);
                 const starsHtml = starsCount ? '★'.repeat(starsCount) + '☆'.repeat(5 - starsCount) : '';
                 const initials = getInitials(rev.clientName);
-                const verifiedText = isTfp ? '✓ Patvirtintas modelis' : '✓ Patvirtintas klientas';
+                const verifiedText = isTfp ? '✓ Zweryfikowany model' : '✓ Zweryfikowany klient';
 
                 const safeUrl = safeReviewLink(rev.reviewLink);
-                const linkHtml = safeUrl ? `<a href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer" class="review-link-badge">Atsiliepimo nuoroda ↗</a>` : '';
+                const linkHtml = safeUrl ? `<a href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer" class="review-link-badge">Link do opinii ↗</a>` : '';
 
                 card.innerHTML = `
                     <div class="review-top">
@@ -1163,8 +1175,8 @@
                         <div class="review-author-row">
                             <div class="review-avatar">${esc(initials)}</div>
                             <div class="review-author-info">
-                                <span class="review-author-name">${esc(rev.clientName || 'Klientas')}</span>
-                                <span class="review-session-note">${esc(rev.sessionTag || rev.category || (isTfp ? 'TFP fotosesija' : 'Fotosesija'))}</span>
+                                <span class="review-author-name">${esc(rev.clientName || 'Klient')}</span>
+                                <span class="review-session-note">${esc(rev.sessionTag || rev.category || (isTfp ? 'Sesja TFP' : 'Sesja zdjęciowa'))}</span>
                             </div>
                         </div>
                         ${linkHtml}
@@ -1301,7 +1313,7 @@
         flatpickr("#srv-date", { 
             dateFormat: "Y-m-d", 
             minDate: "today", 
-            locale: "lt",
+            locale: "pl",
             disableMobile: true
         });
 
@@ -1314,16 +1326,16 @@
         const socialPlatformSelect = document.getElementById('srv-social-platform');
         const socialInput = document.getElementById('srv-social');
         const socialPlaceholders = {
-            'Instagram': '@jusu_instagram arba nuoroda',
-            'Telegram': '@jusu_telegram arba t.me/...',
-            'Facebook / Messenger': 'Vardas Pavardė arba fb.com/...',
-            'TikTok': '@jusu_tiktok',
-            'Discord': 'vartotojas arba vartotojas#0000',
-            'Kita': 'Platformos pavadinimas ir profilis'
+            'Instagram': '@twoj_instagram lub link',
+            'Telegram': '@twoj_telegram lub t.me/...',
+            'Facebook / Messenger': 'Imię Nazwisko lub fb.com/...',
+            'TikTok': '@twoj_tiktok',
+            'Discord': 'użytkownik lub użytkownik#0000',
+            'Kita': 'Nazwa platformy i profil'
         };
         if (socialPlatformSelect && socialInput) {
             const syncSocialPlaceholder = () => {
-                socialInput.placeholder = socialPlaceholders[socialPlatformSelect.value] || '@jusu_profilis arba nuoroda';
+                socialInput.placeholder = socialPlaceholders[socialPlatformSelect.value] || '@twoj_profil lub link';
             };
             socialPlatformSelect.addEventListener('change', syncSocialPlaceholder);
             syncSocialPlaceholder();
@@ -1348,7 +1360,7 @@
             const files = Array.from(e.target.files);
             files.forEach(file => {
                 if (file.size > 10 * 1024 * 1024) {
-                    showSrvAlert(`Failas ${file.name} viršija 10 MB limitą.`);
+                    showSrvAlert(`Plik ${file.name} przekracza limit 10 MB.`);
                     return;
                 }
                 selectedFiles.push(file);
@@ -1358,7 +1370,7 @@
                     div.className = 'thumb-item';
                     div.innerHTML = `
                         <img decoding="async" src="${ev.target.result}" alt="Preview">
-                        <button type="button" class="thumb-del-btn" title="Pašalinti">&times;</button>
+                        <button type="button" class="thumb-del-btn" title="Usuń">&times;</button>
                     `;
                     div.querySelector('.thumb-del-btn').addEventListener('click', () => {
                         selectedFiles = selectedFiles.filter(f => f !== file);
@@ -1381,9 +1393,9 @@
 
             const srvTypeElem = document.getElementById('srv-type');
             if (!srvTypeElem.value) {
-                showSrvAlert("Prašome pasirinkti paslaugos paketą!");
+                showSrvAlert("Proszę wybrać pakiet usług!");
                 submitBtn.disabled = false;
-                submitBtn.innerHTML = `<span>Pateikti Užsakymą</span>`;
+                submitBtn.innerHTML = `<span>Złóż Zamówienie</span>`;
                 srvTypeElem.focus();
                 return;
             }
@@ -1391,16 +1403,16 @@
             const srvDateElem = document.getElementById('srv-date');
             const srvDateVal = srvDateElem.value;
             if (!srvDateVal) {
-                showSrvAlert("Prašome nurodyti pageidaujamą fotosesijos datą!");
+                showSrvAlert("Proszę wskazać preferowaną datę sesji!");
                 submitBtn.disabled = false;
-                submitBtn.innerHTML = `<span>Pateikti Užsakymą</span>`;
+                submitBtn.innerHTML = `<span>Złóż Zamówienie</span>`;
                 srvDateElem.focus();
                 return;
             }
 
             let uploadedUrls = [];
             if (selectedFiles.length > 0) {
-                submitBtn.innerHTML = `<span>Įkeliamos nuotraukos (${selectedFiles.length})...</span>`;
+                submitBtn.innerHTML = `<span>Przesyłanie zdjęć (${selectedFiles.length})...</span>`;
                 for (const file of selectedFiles) {
                     try {
                         const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
@@ -1409,15 +1421,15 @@
                         const url = storageRef.fullPath;
                         uploadedUrls.push(url);
                     } catch (fileErr) {
-                        showSrvAlert("Nuotraukos įkelti nepavyko. Patikrinkite failą ir bandykite dar kartą.");
+                        showSrvAlert("Nie udało się przesłać zdjęcia. Sprawdź plik i spróbuj ponownie.");
                         submitBtn.disabled = false;
-                        submitBtn.innerHTML = `<span>Pateikti Užsakymą</span>`;
+                        submitBtn.innerHTML = `<span>Złóż Zamówienie</span>`;
                         return;
                     }
                 }
             }
 
-            submitBtn.innerHTML = `<span>Išsaugoma užklausa...</span>`;
+            submitBtn.innerHTML = `<span>Zapisywanie zgłoszenia...</span>`;
             const selectedOption = srvTypeElem.options[srvTypeElem.selectedIndex];
 
             const socialPlatform = document.getElementById('srv-social-platform')?.value || 'Instagram';
@@ -1428,8 +1440,8 @@
             const phoneChannel = document.getElementById('srv-phone-channel')?.value || 'WhatsApp';
             const phoneSuffixMap = {
                 'WhatsApp': '(WhatsApp)',
-                'Mobilusis': '(Mob.)',
-                'WhatsApp ir Mobilusis': '(WA/Mob)'
+                'Mobilusis': '(Tel.)',
+                'WhatsApp ir Mobilusis': '(WA/Tel)'
             };
             const phoneSuffix = phoneSuffixMap[phoneChannel] || '(WhatsApp)';
             const phoneVal = rawPhone
@@ -1471,8 +1483,8 @@
                 document.getElementById('service-booking').scrollIntoView({ behavior: 'smooth' });
             } catch (dbError) {
                 submitBtn.disabled = false;
-                submitBtn.innerHTML = `<span>Bandyti dar kartą</span>`;
-                showSrvAlert("Nepavyko pateikti užklausos: " + (dbError.message || dbError));
+                submitBtn.innerHTML = `<span>Spróbuj ponownie</span>`;
+                showSrvAlert("Nie udało się wysłać zgłoszenia: " + (dbError.message || dbError));
             }
         });
     </script>

@@ -15,25 +15,38 @@
       'ad_user_data': 'denied',
       'ad_personalization': 'denied',
       'analytics_storage': 'denied',
-      'functionality_storage': 'granted',
+      'functionality_storage': 'denied',
+      'personalization_storage': 'denied',
       'security_storage': 'granted',
       'wait_for_update': 500
     });
     (function(){
       try {
-        var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
-        var v = (localStorage.getItem('dp_cookie_consent') || (m && decodeURIComponent(m[1])) || '').toLowerCase();
-        if (v === 'all') {
+        var raw = localStorage.getItem('dp_cookie_consent');
+        if (!raw) {
+          var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
+          raw = m ? decodeURIComponent(m[1]) : '';
+        }
+        var c = null;
+        if (raw) {
+          var lower = raw.trim().toLowerCase();
+          if (lower === 'all') c = { analytics: true, marketing: true };
+          else if (lower === 'necessary') c = { analytics: false, marketing: false };
+          else if (raw.trim().charAt(0) === '{') c = JSON.parse(raw);
+        }
+        if (c && (c.analytics || c.marketing)) {
           gtag('consent', 'update', {
-            'ad_storage': 'granted',
-            'ad_user_data': 'granted',
-            'ad_personalization': 'granted',
-            'analytics_storage': 'granted'
+            'analytics_storage': c.analytics ? 'granted' : 'denied',
+            'functionality_storage': (c.analytics || c.marketing) ? 'granted' : 'denied',
+            'ad_storage': c.marketing ? 'granted' : 'denied',
+            'ad_user_data': c.marketing ? 'granted' : 'denied',
+            'ad_personalization': c.marketing ? 'granted' : 'denied',
+            'personalization_storage': c.marketing ? 'granted' : 'denied'
           });
-          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
         }
       } catch(e){}
     })();
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
     </script>
 
     <title>Fotografas Kaune | DP.PORTFOLIO – Fotosesijos ir Video</title>
@@ -269,31 +282,31 @@
                     <div class="hero-slideshow-viewport">
                         <figure class="hero-slide active" data-caption="Asmeninė fotosesija gamtoje · Paslaugos">
                             <picture>
-                                <source srcset="assets/paslaugos-02.webp" type="image/webp">
+                                <source srcset="/assets/paslaugos-02.webp" type="image/webp">
                                 <img src="/assets/paslaugos-02.jpg" width="1200" height="800" fetchpriority="high" loading="eager" decoding="async" referrerpolicy="no-referrer" alt="Asmeninė fotosesija pievoje – DP.PORTFOLIO paslaugos">
                             </picture>
                         </figure>
                         <figure class="hero-slide" data-caption="Portretinė fotosesija miško take · TFP">
                             <picture>
-                                <source srcset="assets/tfp-02.webp" type="image/webp">
+                                <source srcset="/assets/tfp-02.webp" type="image/webp">
                                 <img src="/assets/tfp-02.jpg" width="600" height="800" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="TFP portretinė fotosesija gamtoje – DP.PORTFOLIO">
                             </picture>
                         </figure>
                         <figure class="hero-slide" data-caption="Automobilių renginio fotografavimas · Paslaugos">
                             <picture>
-                                <source srcset="assets/paslaugos-01.webp" type="image/webp">
+                                <source srcset="/assets/paslaugos-01.webp" type="image/webp">
                                 <img src="/assets/paslaugos-01.jpg" width="533" height="800" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="Automobilių renginio fotografija – DP.PORTFOLIO paslaugos">
                             </picture>
                         </figure>
                         <figure class="hero-slide" data-caption="Kūrybinė fotosesija su automobiliu · TFP">
                             <picture>
-                                <source srcset="assets/tfp-04.webp" type="image/webp">
+                                <source srcset="/assets/tfp-04.webp" type="image/webp">
                                 <img src="/assets/tfp-04.jpg" width="600" height="800" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="TFP fotosesija su Audi automobiliu – DP.PORTFOLIO">
                             </picture>
                         </figure>
                         <figure class="hero-slide" data-caption="Portretas auksinės valandos šviesoje · TFP">
                             <picture>
-                                <source srcset="assets/tfp-01.webp" type="image/webp">
+                                <source srcset="/assets/tfp-01.webp" type="image/webp">
                                 <img src="/assets/tfp-01.jpg" width="670" height="800" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="TFP portretas auksinės valandos šviesoje – DP.PORTFOLIO">
                             </picture>
                         </figure>
@@ -393,7 +406,7 @@
             </div>
             <div class="promo-bg">
                 <picture>
-                    <source srcset="assets/paslaugos-02.webp" type="image/webp">
+                    <source srcset="/assets/paslaugos-02.webp" type="image/webp">
                     <img src="/assets/paslaugos-02.jpg" width="1200" height="800" decoding="async" alt="DP.PORTFOLIO Paslaugos – asmeninė fotosesija gamtoje" loading="lazy" style="object-position: center 45%;">
                 </picture>
             </div>
@@ -495,31 +508,31 @@
                     <div class="dp-carousel-track" role="list">
                         <figure class="dp-carousel-slide is-active" role="listitem">
                             <picture>
-                                <source srcset="assets/tfp-01.webp" type="image/webp">
+                                <source srcset="/assets/tfp-01.webp" type="image/webp">
                                 <img src="/assets/tfp-01.jpg" width="670" height="800" loading="eager" decoding="async" alt="TFP portretinė fotosesija auksinių laukų šviesoje" style="object-position: center 22%;">
                             </picture>
                         </figure>
                         <figure class="dp-carousel-slide" role="listitem">
                             <picture>
-                                <source srcset="assets/tfp-02.webp" type="image/webp">
+                                <source srcset="/assets/tfp-02.webp" type="image/webp">
                                 <img src="/assets/tfp-02.jpg" width="600" height="800" loading="lazy" decoding="async" alt="Natūralus TFP moters portretas gamtos apsuptyje" style="object-position: center 20%;">
                             </picture>
                         </figure>
                         <figure class="dp-carousel-slide" role="listitem">
                             <picture>
-                                <source srcset="assets/tfp-03.webp" type="image/webp">
+                                <source srcset="/assets/tfp-03.webp" type="image/webp">
                                 <img src="/assets/tfp-03.jpg" width="600" height="800" loading="lazy" decoding="async" alt="TFP fotosesija automobilyje prie Audi vairo" style="object-position: center center;">
                             </picture>
                         </figure>
                         <figure class="dp-carousel-slide" role="listitem">
                             <picture>
-                                <source srcset="assets/tfp-04.webp" type="image/webp">
+                                <source srcset="/assets/tfp-04.webp" type="image/webp">
                                 <img src="/assets/tfp-04.jpg" width="600" height="800" loading="lazy" decoding="async" alt="TFP fotosesija su sidabriniu Audi automobiliu gamtoje" style="object-position: center 22%;">
                             </picture>
                         </figure>
                         <figure class="dp-carousel-slide" role="listitem">
                             <picture>
-                                <source srcset="assets/tfp-05.webp" type="image/webp">
+                                <source srcset="/assets/tfp-05.webp" type="image/webp">
                                 <img src="/assets/tfp-05.jpg" width="533" height="800" loading="lazy" decoding="async" alt="Šiltas mamos ir vaiko TFP portretas prie spalvotos sienos" style="object-position: center 25%;">
                             </picture>
                         </figure>
@@ -559,7 +572,7 @@
         <div class="zeimenos-feature-board works-category-group fade-in-up" id="zeimenos-feature" data-works-cat="nature">
             <div class="zeimenos-feature-img">
                 <picture>
-                    <source srcset="assets/hero-zeimenos-zirgai.webp" type="image/webp">
+                    <source srcset="/assets/hero-zeimenos-zirgai.webp" type="image/webp">
                     <img src="/assets/hero-zeimenos-zirgai.jpg" width="1086" height="800" decoding="async" alt="Žeimenos Žirgai Švenčionėliuose – raitelė ir šuolis per kliūtį" loading="lazy" style="object-position: 35% 45%;">
                 </picture>
             </div>
@@ -698,7 +711,7 @@
             <div class="feature-board-body">
                 <span class="feature-kicker">Rekomendacija &middot; Žiemos serija</span>
                 <h2>Siūlome peržiūrėti „Winter“ seriją</h2>
-                <p>Dviejų dalių nespalvotas žiemos ciklas iš Cirkliškio ir Šventos – tyla, sniegas ir sustingęs laikas. Peržiūrėkite nuotraukų albumus ir žiemos vaizdo įrašus YouTube kanale.</p>
+                <p>Dviejų dalių nespalvotas žiemos ciklas iš Cirkliškio ir Šventos – sniegas, užšalusi upė ir žiemos tyla. Peržiūrėkite nuotraukų albumus ir žiemos vaizdo įrašus YouTube kanale.</p>
                 <div class="feature-cta-row">
                     <a href="/albums/winter-cirkliskis/" class="btn-primary">WINTER | CIRKLIŠKIS (36 k.)</a>
                     <a href="/albums/winter-sventa/" class="btn-secondary">WINTER | ŠVENTA (13 k.)</a>

@@ -15,29 +15,42 @@
       'ad_user_data': 'denied',
       'ad_personalization': 'denied',
       'analytics_storage': 'denied',
-      'functionality_storage': 'granted',
+      'functionality_storage': 'denied',
+      'personalization_storage': 'denied',
       'security_storage': 'granted',
       'wait_for_update': 500
     });
     (function(){
       try {
-        var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
-        var v = (localStorage.getItem('dp_cookie_consent') || (m && decodeURIComponent(m[1])) || '').toLowerCase();
-        if (v === 'all') {
+        var raw = localStorage.getItem('dp_cookie_consent');
+        if (!raw) {
+          var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
+          raw = m ? decodeURIComponent(m[1]) : '';
+        }
+        var c = null;
+        if (raw) {
+          var lower = raw.trim().toLowerCase();
+          if (lower === 'all') c = { analytics: true, marketing: true };
+          else if (lower === 'necessary') c = { analytics: false, marketing: false };
+          else if (raw.trim().charAt(0) === '{') c = JSON.parse(raw);
+        }
+        if (c && (c.analytics || c.marketing)) {
           gtag('consent', 'update', {
-            'ad_storage': 'granted',
-            'ad_user_data': 'granted',
-            'ad_personalization': 'granted',
-            'analytics_storage': 'granted'
+            'analytics_storage': c.analytics ? 'granted' : 'denied',
+            'functionality_storage': (c.analytics || c.marketing) ? 'granted' : 'denied',
+            'ad_storage': c.marketing ? 'granted' : 'denied',
+            'ad_user_data': c.marketing ? 'granted' : 'denied',
+            'ad_personalization': c.marketing ? 'granted' : 'denied',
+            'personalization_storage': c.marketing ? 'granted' : 'denied'
           });
-          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
         }
       } catch(e){}
     })();
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
     </script>
     <title>자주 묻는 질문 (FAQ) | DP.PORTFOLIO</title>
-    <meta name="description" content="촬영 예약, 50% 계약금, Wfolio 원본 전달 기간, 우천 시 일정 변경 및 TFP 조건 안내.">
-    <meta name="keywords" content="DP.PORTFOLIO FAQ, TFP 안내">
+    <meta name="description" content="카우나스 촬영 FAQ: 유료 촬영과 TFP 차이, 50% 예약금, 보정 소요 기간, 의상, 우천 시 변경, Wfolio 갤러리 안내.">
+    <meta name="keywords" content="FAQ, 자주 묻는 질문, 카우나스 촬영, TFP 협업, 예약금, Wfolio 갤러리, DP.PORTFOLIO">
     <meta name="author" content="Dominik Šuškevič, DP.PORTFOLIO">
     <meta name="robots" content="index, follow, max-image-preview:large, max-video-preview:-1">
     <link rel="canonical" href="https://dominikphotofficial.lt/kr/faq/">
@@ -50,7 +63,7 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="DP.PORTFOLIO">
     <meta property="og:title" content="자주 묻는 질문 (FAQ) | DP.PORTFOLIO">
-    <meta property="og:description" content="촬영 예약, 50% 계약금, Wfolio 원본 전달 기간, 우천 시 일정 변경 및 TFP 조건 안내.">
+    <meta property="og:description" content="카우나스 사진 촬영 안내: 유료 패키지 및 TFP, 50% 예약금, 준비, 의상, 기상 악화 및 Wfolio 갤러리.">
     <meta property="og:url" content="https://dominikphotofficial.lt/kr/faq/">
     <meta property="og:image" content="https://dominikphotofficial.lt/assets/paslaugos-02.jpg">
     <meta property="og:image:width" content="1200">
@@ -63,7 +76,7 @@
     <meta property="og:locale:alternate" content="ru_RU">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="자주 묻는 질문 (FAQ) | DP.PORTFOLIO">
-    <meta name="twitter:description" content="촬영 예약, 50% 계약금, Wfolio 원본 전달 기간, 우천 시 일정 변경 및 TFP 조건 안내.">
+    <meta name="twitter:description" content="촬영 예약, TFP 협업, 50% 예약금 및 Wfolio 갤러리에 관한 안내입니다.">
     <meta name="twitter:image" content="https://dominikphotofficial.lt/assets/paslaugos-02.jpg">
     <meta name="twitter:image:alt" content="DP.PORTFOLIO – 자주 묻는 질문">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
@@ -73,112 +86,112 @@
 
     <script type="application/ld+json">
     {
-      "@context": "https://schema.org",
-      "@graph": [
+    "@context": "https://schema.org",
+    "@graph": [
         {
-          "@type": "WebPage",
-          "@id": "https://dominikphotofficial.lt/kr/faq/#webpage",
-          "url": "https://dominikphotofficial.lt/kr/faq/",
-          "name": "자주 묻는 질문 (FAQ) | DP.PORTFOLIO",
-          "description": "촬영 예약, 50% 계약금, Wfolio 원본 전달 기간, 우천 시 일정 변경 및 TFP 조건 안내.",
-          "inLanguage": "ko",
-          "isPartOf": {
-            "@id": "https://dominikphotofficial.lt/#website"
-          },
-          "breadcrumb": {
-            "@id": "https://dominikphotofficial.lt/faq/#breadcrumb"
-          }
+            "@type": "WebPage",
+            "@id": "https://dominikphotofficial.lt/kr/faq/#webpage",
+            "url": "https://dominikphotofficial.lt/kr/faq/",
+            "name": "자주 묻는 질문 (FAQ) | DP.PORTFOLIO",
+            "description": "카우나스 촬영 FAQ: 유료 촬영과 TFP 차이, 50% 예약금, 보정 소요 기간, 의상, 우천 시 변경, Wfolio 갤러리 안내.",
+            "inLanguage": "ko",
+            "isPartOf": {
+                "@id": "https://dominikphotofficial.lt/#website"
+            },
+            "breadcrumb": {
+                "@id": "https://dominikphotofficial.lt/kr/faq/#breadcrumb"
+            }
         },
         {
-          "@type": "BreadcrumbList",
-          "@id": "https://dominikphotofficial.lt/faq/#breadcrumb",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "홈",
-              "item": "https://dominikphotofficial.lt/kr/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "DUK",
-              "item": "https://dominikphotofficial.lt/kr/faq/"
-            }
-          ]
+            "@type": "BreadcrumbList",
+            "@id": "https://dominikphotofficial.lt/kr/faq/#breadcrumb",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "name": "홈",
+                    "item": "https://dominikphotofficial.lt/kr/"
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "name": "자주 묻는 질문",
+                    "item": "https://dominikphotofficial.lt/kr/faq/"
+                }
+            ]
         },
         {
-          "@type": "FAQPage",
-          "@id": "https://dominikphotofficial.lt/kr/faq/#faq",
-          "mainEntity": [
-            {
-              "@type": "Question",
-              "name": "Kuo skiriasi mokama fotosesija nuo TFP bendradarbiavimo?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Mokama fotosesija – tai individuali paslauga su garantuotu kadrų skaičiumi (15–100+ vnt.), pasirinktu laiku ir greitesniu paruošimu. TFP – nemokami kūrybiniai mainai abiejų pusių portfolio atnaujinimui: už dalyvavimą gaunate 10–15 retušuotų nuotraukų."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Kaip veikia rezervacija ir kada reikia sumokėti 50 % avansą?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Užpildžius formą, suderiname datą, laiką ir vietą. Patvirtinus užsakymą, el. paštu atsiunčiu rekvizitus 50 % avansui (bankiniu pavedimu arba PayPal), o likusi 50 % suma sumokama po fotosesijos."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Kas gali registruotis TFP fotosesijoms ir kaip vyksta atranka?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Registruotis TFP projektams Kaune gali tiek patyrę modeliai, tiek žmonės be patirties prieš kamerą. Peržiūrėjus anketą ir socialinį profilį, su atrinktais dalyviais susisiekiu per 24–48 valandas."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Kada ir kokiu formatu gausiu paruoštas nuotraukas?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Mini paketo nuotraukos paruošiamos per 5 darbo dienas, Standartinės – per 5–10 darbo dienų, o Maksi ir TFP projektų – per 7–14 darbo dienų. Failus gaunate privačioje Wfolio galerijoje pilna raiška, be glaudinimo."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Neturiu jokios pozavimo patirties – ar fotosesija man pavyks?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Taip, jokios pozavimo patirties nereikia. Fotosesijos metu ramiai bendraujame ir viską pasakoju eigoje, kad jaustumėtės patogiai ir natūraliai."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Ką daryti, jei fotosesijos dieną prastas oras (lietus, stiprus vėjas)?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Jei planuojama fotosesija lauke ir prognozuojamas stiprus lietus ar vėjas, datą nemokamai perkeliame į kitą abiem pusėms patogią dieną."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Kiek aprangos derinių galiu atsinešti ir kaip pasiruošti?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Mini pakete rekomenduojamas 1 derinys, Standartinėje – 2–3 deriniai, Maksi – keli deriniai be griežto ribojimo. Geriausiai žiūrisi vienspalviai žemės ar pasteliniai tonai be didelių užrašų."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Kokie mokėjimo būdai priimami ir ar išrašomi oficialūs kvitai?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Priimami SEPA bankiniai pavedimai ir PayPal. Užsakymo formoje pažymėjus, kad reikalingas kvitas, po apmokėjimo el. paštu atsiunčiu sąskaitą arba kvitą."
-              }
-            }
-          ]
+            "@type": "FAQPage",
+            "@id": "https://dominikphotofficial.lt/kr/faq/#faq",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": "유료 촬영과 TFP 협업은 어떤 차이가 있나요?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "유료 촬영은 보장된 컷 수(15–100+장), 원하는 일정, 빠른 납품이 제공되는 개인 맞춤 서비스입니다. TFP는 양측 포트폴리오 구축을 위한 무료 협업으로 10–15컷의 보정본을 받게 됩니다."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "예약 절차와 50% 예약금 납부 시점은 어떻게 되나요?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "양식 작성 후 날짜·시간·장소를 조율합니다. 일정이 확정되면 50% 예약금 결제 정보(계좌이체 또는 PayPal)를 이메일로 보내드리며, 잔금 50%는 촬영 후 납부합니다."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "TFP 촬영에는 누가 신청할 수 있으며 선정은 어떻게 진행되나요?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "카우나스 TFP 프로젝트는 경험이 많은 모델뿐만 아니라 카메라 앞이 처음인 분들도 신청할 수 있습니다. 신청서와 소셜 프로필을 검토한 뒤, 선정된 분께 24~48시간 이내에 연락드립니다."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "완성된 사진은 언제, 어떤 형식으로 받게 되나요?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "미니 패키지는 영업일 5일, 스탠다드는 5–10일, 맥시 및 TFP는 7–14일 내에 완성됩니다. 압축 없는 원본 해상도 파일이 비공개 Wfolio 갤러리로 전달됩니다."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "포즈를 취해 본 적이 없는데 촬영이 잘 될까요?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "네, 경험이 전혀 없으셔도 괜찮습니다. 촬영 중 편안하게 대화하며 자연스러운 포즈와 시선을 즉석에서 안내해 드립니다."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "촬영 당일 날씨가 좋지 않으면(비, 강풍) 어떻게 되나요?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "야외 촬영 날 강한 비나 바람이 예보되면 추가 비용 없이 양측에 편한 다른 날짜로 무료 변경해 드립니다."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "의상은 몇 벌까지 준비할 수 있고 어떻게 고르면 좋나요?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "미니는 1벌, 스탠다드는 2–3벌, 맥시는 별도 제한 없이 여러 벌을 권장합니다. 큰 로고나 화려한 패턴이 없는 단색 어스 톤이나 파스텔 톤이 가장 잘 어울립니다."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "결제 수단과 영수증 발급이 가능한가요?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "SEPA 계좌이체 및 PayPal 결제가 가능합니다. 신청 양식에서 영수증 필요를 선택하시면 결제 완료 후 이메일로 발송해 드립니다."
+                    }
+                }
+            ]
         }
-      ]
-    }
+    ]
+}
     </script>
 </head>
 <body>
@@ -189,7 +202,7 @@
         <div class="header-container">
             <a href="/kr/" class="logo" aria-label="DP.PORTFOLIO">
                 <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" width="44" height="44" decoding="async" alt="DP.PORTFOLIO" class="logo-img"></span>
-                <span class="logo-sub">Portfolio</span>
+                <span class="logo-sub">포트폴리오</span>
             </a>
             <button type="button" class="burger" id="burger-menu" aria-label="메뉴 열기" aria-expanded="false" aria-controls="nav-overlay">
                 <span></span>
@@ -207,10 +220,10 @@
                     <button type="button" class="nav-close" id="nav-close" aria-label="메뉴 닫기">&times;</button>
                 </div>
                 <nav class="mobile-nav">
-                    <a href="/kr/" class="nav-link"><span class="nav-num">01</span><span class="nav-label-text">포트폴리오</span></a>
+                    <a href="/kr/" class="nav-link"><span class="nav-num">01</span><span class="nav-label-text">작업물</span></a>
                     <a href="/kr/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">TFP 신청</span></a>
                     <a href="/kr/services/" class="nav-link"><span class="nav-num">03</span><span class="nav-label-text">서비스</span></a>
-                    <a href="/kr/biography/" class="nav-link"><span class="nav-num">04</span><span class="nav-label-text">작가 소개</span></a>
+                    <a href="/kr/biography/" class="nav-link"><span class="nav-num">04</span><span class="nav-label-text">프로필</span></a>
                     <a href="/kr/about/" class="nav-link"><span class="nav-num">05</span><span class="nav-label-text">소개</span></a>
                     <a href="/kr/contacts/" class="nav-link"><span class="nav-num">06</span><span class="nav-label-text">문의</span></a>
                     <a href="/kr/faq/" class="nav-link nav-secondary active"><span class="nav-label-text">자주 묻는 질문</span></a>
@@ -219,7 +232,7 @@
                 </nav>
             </div>
             <div class="nav-panel-footer">
-                <div class="nav-panel-langs" aria-label="Kalba">
+                <div class="nav-panel-langs" aria-label="언어">
                     <a href="/faq/">LT</a>
                     <a href="/en/faq/">EN</a>
                     <a href="/pl/faq/">PL</a>
@@ -237,16 +250,16 @@
     <main class="faq-page-container">
         <section class="faq-section fade-in-up" id="faq">
             <div class="faq-header">
-                <span class="section-tag">DUK ir informacija</span>
+                <span class="section-tag">FAQ 및 안내</span>
                 <h1 data-copy="faq-1">자주 묻는 질문</h1>
-                <p data-copy="faq-2">Aiškūs atsakymai apie fotosesijų užsakymą, 50 % avansą, TFP bendradarbiavimą, paruošimo terminus ir Wfolio galeriją.</p>
+                <p data-copy="faq-2">촬영 예약, 50% 예약금, TFP 협업, 납품 기간 및 Wfolio 갤러리에 대한 명확한 안내입니다.</p>
             </div>
 
-            <div class="faq-filter-bar" role="group" aria-label="DUK kategorijos">
-                <button type="button" class="faq-filter-btn active" data-filter="all">Visi klausimai</button>
-                <button type="button" class="faq-filter-btn" data-filter="orders">Užsakymai ir kainos</button>
-                <button type="button" class="faq-filter-btn" data-filter="tfp">TFP bendradarbiavimas</button>
-                <button type="button" class="faq-filter-btn" data-filter="process">Fotosesija ir rezultatas</button>
+            <div class="faq-filter-bar" role="group" aria-label="질문 카테고리">
+                <button type="button" class="faq-filter-btn active" data-filter="all">전체 질문</button>
+                <button type="button" class="faq-filter-btn" data-filter="orders">예약 및 요금</button>
+                <button type="button" class="faq-filter-btn" data-filter="tfp">TFP 협업</button>
+                <button type="button" class="faq-filter-btn" data-filter="process">촬영 및 결과물</button>
             </div>
 
             <div class="faq-list">
@@ -254,8 +267,8 @@
                 <div class="faq-card" data-category="orders">
                     <button type="button" class="faq-trigger" aria-expanded="false">
                         <div class="faq-trigger-content">
-                            <span class="faq-category-tag">Užsakymai</span>
-                            <h2 class="faq-title">Kuo skiriasi mokama fotosesija nuo TFP bendradarbiavimo?</h2>
+                            <span class="faq-category-tag">유료 예약</span>
+                            <h2 class="faq-title">유료 촬영과 TFP 협업은 어떤 차이가 있나요?</h2>
                         </div>
                         <div class="faq-icon" aria-hidden="true">
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
@@ -263,8 +276,8 @@
                     </button>
                     <div class="faq-body">
                         <p class="faq-answer">
-                            <strong>Mokama fotosesija</strong> – tai individualiai jums skirta paslauga asmeniniam įvaizdžiui, automobiliui ar renginiui. Gaunate garantuotą kadrų skaičių (15–100+ vnt.), pasirinktą datą ir greitesnį paruošimą.<br><br>
-                            <strong>TFP</strong> – tai nemokami kūrybiniai mainai abiejų pusių portfolio atnaujinimui, kai už savo laiką prieš kamerą gaunate 10–15 retušuotų nuotraukų. Jei norite garantuotos paslaugos – rinkitės paketą <a href="/kr/services/#service-booking" class="faq-link">paslaugų puslapyje</a>; jei norite įgyvendinti bendrą idėją – užpildykite <a href="/kr/tfp-booking/" class="faq-link">TFP registraciją</a>.
+                            <strong>유료 촬영</strong>은 개인 프로필, 차량, 행사에 맞춘 단독 서비스로 보장된 컷 수(15–100+장), 원하는 일정, 빠른 납품을 제공합니다.<br><br>
+                            <strong>TFP</strong>는 양측 포트폴리오 구축을 위한 무료 창작 협업으로 촬영 참여 시 보정본 10–15컷을 드립니다. 확정된 패키지를 원하시면 <a href="/kr/services/#service-booking" class="faq-link">서비스 페이지</a>를, 공동 콘셉트 협업을 원하시면 <a href="/kr/tfp-booking/" class="faq-link">TFP 신청</a>을 이용해 주세요.
                         </p>
                     </div>
                 </div>
@@ -273,8 +286,8 @@
                 <div class="faq-card" data-category="orders">
                     <button type="button" class="faq-trigger" aria-expanded="false">
                         <div class="faq-trigger-content">
-                            <span class="faq-category-tag">Užsakymai</span>
-                            <h2 class="faq-title">Kaip veikia rezervacija ir kada reikia sumokėti 50 % avansą?</h2>
+                            <span class="faq-category-tag">유료 예약</span>
+                            <h2 class="faq-title">예약 절차와 50% 예약금 납부 시점은 어떻게 되나요?</h2>
                         </div>
                         <div class="faq-icon" aria-hidden="true">
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
@@ -282,7 +295,7 @@
                     </button>
                     <div class="faq-body">
                         <p class="faq-answer">
-                            Užpildžius <a href="/kr/services/#service-booking" class="faq-link">užsakymo formą</a>, suderiname datą, laiką ir vietą. Patvirtinus užsakymą, <strong>el. paštu</strong> atsiunčiu rekvizitus 50 % rezervacijos avansui (bankiniu pavedimu arba PayPal). Likusi 50 % suma sumokama po fotosesijos. Gavus avansą, data galutinai rezervuojama jūsų vardu.
+                            <a href="/kr/services/#service-booking" class="faq-link">예약 양식</a>을 작성하시면 날짜·시간·장소를 조율합니다. 일정이 확정되면 <strong>이메일로</strong> 50% 예약금 결제 정보(계좌이체 또는 PayPal)를 보내드리며 잔금 50%는 촬영 후 납부합니다. 입금 확인 시 날짜가 최종 확정됩니다.
                         </p>
                     </div>
                 </div>
@@ -292,7 +305,7 @@
                     <button type="button" class="faq-trigger" aria-expanded="false">
                         <div class="faq-trigger-content">
                             <span class="faq-category-tag">TFP</span>
-                            <h2 class="faq-title">Kas gali registruotis TFP fotosesijoms ir kaip vyksta atranka?</h2>
+                            <h2 class="faq-title">TFP 촬영에는 누가 신청할 수 있으며 선정은 어떻게 진행되나요?</h2>
                         </div>
                         <div class="faq-icon" aria-hidden="true">
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
@@ -300,7 +313,7 @@
                     </button>
                     <div class="faq-body">
                         <p class="faq-answer">
-                            Registruotis TFP projektams Kaune gali tiek patyrę modeliai, tiek žmonės be pozavimo patirties. Peržiūriu visas anketas ir nurodytą socialinį profilį – su atrinktais dalyviais susisiekiu per 24–48 valandas pasirinktu kontaktu (socialiniame tinkle, WhatsApp, telefonu arba el. paštu).
+                            카우나스 TFP 프로젝트에는 전문 모델뿐 아니라 촬영 경험이 없는 분도 지원할 수 있습니다. 모든 신청서와 SNS 프로필을 확인한 후 선정된 분께 24–48시간 이내에 선택하신 연락처(SNS, WhatsApp, 전화, 이메일)로 연락드립니다.
                         </p>
                     </div>
                 </div>
@@ -309,8 +322,8 @@
                 <div class="faq-card" data-category="process">
                     <button type="button" class="faq-trigger" aria-expanded="false">
                         <div class="faq-trigger-content">
-                            <span class="faq-category-tag">Rezultatas</span>
-                            <h2 class="faq-title">Kada ir kokiu formatu gausiu paruoštas nuotraukas?</h2>
+                            <span class="faq-category-tag">결과물</span>
+                            <h2 class="faq-title">완성된 사진은 언제, 어떤 형식으로 받게 되나요?</h2>
                         </div>
                         <div class="faq-icon" aria-hidden="true">
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
@@ -318,7 +331,7 @@
                     </button>
                     <div class="faq-body">
                         <p class="faq-answer">
-                            Mini paketo nuotraukos paruošiamos per <strong>5 darbo dienas</strong>, Standartinės – per <strong>5–10 darbo dienų</strong>, o Maksi ir TFP projektų – per <strong>7–14 darbo dienų</strong>. Atrinkti kadrai sutvarkomi šviesos ir spalvų atžvilgiu, atliekamas natūralus retušas, o galutinius failus gaunate privačioje <strong>Wfolio</strong> galerijoje originalia raiška be kokybės glaudinimo.
+                            미니 패키지는 <strong>영업일 5일</strong>, 스탠다드는 <strong>5–10일</strong>, 맥시 및 TFP 프로젝트는 <strong>7–14일</strong> 이내에 완성됩니다. 선별된 컷에 빛·색감 보정과 자연스러운 리터칭을 거쳐 비공개 <strong>Wfolio</strong> 갤러리로 화질 저하 없는 원본 파일을 전달합니다.
                         </p>
                     </div>
                 </div>
@@ -327,8 +340,8 @@
                 <div class="faq-card" data-category="process">
                     <button type="button" class="faq-trigger" aria-expanded="false">
                         <div class="faq-trigger-content">
-                            <span class="faq-category-tag">Procesas</span>
-                            <h2 class="faq-title">Neturiu jokios pozavimo patirties – ar fotosesija man pavyks?</h2>
+                            <span class="faq-category-tag">진행 과정</span>
+                            <h2 class="faq-title">포즈를 취해 본 적이 없는데 촬영이 잘 될까요?</h2>
                         </div>
                         <div class="faq-icon" aria-hidden="true">
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
@@ -336,7 +349,7 @@
                     </button>
                     <div class="faq-body">
                         <p class="faq-answer">
-                            Tikrai taip. Dauguma žmonių prieš kamerą stoja pirmą kartą – jokios patirties nereikia. Fotosesijos metu ramiai bendraujame ir viską pasakoju eigoje, kad jaustumėtės laisvai ir nuotraukos atrodytų natūraliai.
+                            물론입니다. 대부분 카메라 앞에 처음 서시는 분들이며 경험은 전혀 필요하지 않습니다. 촬영 중 대화를 나누며 포즈와 시선을 자연스럽게 안내해 드립니다.
                         </p>
                     </div>
                 </div>
@@ -345,8 +358,8 @@
                 <div class="faq-card" data-category="process">
                     <button type="button" class="faq-trigger" aria-expanded="false">
                         <div class="faq-trigger-content">
-                            <span class="faq-category-tag">Procesas</span>
-                            <h2 class="faq-title">Ką daryti, jei fotosesijos dieną prastas oras (lietus, stiprus vėjas)?</h2>
+                            <span class="faq-category-tag">진행 과정</span>
+                            <h2 class="faq-title">촬영 당일 날씨가 좋지 않으면(비, 강풍) 어떻게 되나요?</h2>
                         </div>
                         <div class="faq-icon" aria-hidden="true">
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
@@ -354,7 +367,7 @@
                     </button>
                     <div class="faq-body">
                         <p class="faq-answer">
-                            Jei planuojama fotosesija lauke ir prognozuojamas stiprus lietus ar vėjas, datą <strong>nemokamai perkeliame</strong> į kitą abiem pusėms patogią dieną be jokių papildomų mokesčių.
+                            야외 촬영 일정에 강한 비나 바람이 예보될 경우 추가 비용 없이 날짜를 <strong>무료로 변경</strong>해 드립니다.
                         </p>
                     </div>
                 </div>
@@ -363,8 +376,8 @@
                 <div class="faq-card" data-category="orders">
                     <button type="button" class="faq-trigger" aria-expanded="false">
                         <div class="faq-trigger-content">
-                            <span class="faq-category-tag">Užsakymai</span>
-                            <h2 class="faq-title">Kiek aprangos derinių galiu atsinešti ir kaip pasiruošti?</h2>
+                            <span class="faq-category-tag">유료 예약</span>
+                            <h2 class="faq-title">의상은 몇 벌까지 준비할 수 있고 어떻게 고르면 좋나요?</h2>
                         </div>
                         <div class="faq-icon" aria-hidden="true">
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
@@ -372,7 +385,7 @@
                     </button>
                     <div class="faq-body">
                         <p class="faq-answer">
-                            Mini pakete rekomenduojamas 1 derinys, Standartinėje fotosesijoje – 2–3 deriniai, o Maksi pakete – keli deriniai pagal norimą vietą. Kadruose geriausiai žiūrisi vienspalviai žemės ar pasteliniai tonai (smėlio, chaki, kreminė, tamsiai žalia, juoda, balta) be didelių užrašų ar smulkių raštų. Prieš susitikimą padedu priderinti aprangą prie lokacijos.
+                            미니는 1벌, 스탠다드는 2–3벌, 맥시는 장소에 맞춰 여러 벌을 추천합니다. 큰 로고나 잔무늬가 없는 차분한 어스 톤·파스텔 톤(베이지, 카키, 크림, 딥그린, 블랙, 화이트)이 사진에 가장 예쁘게 담깁니다. 촬영 전 장소에 어울리는 의상 조율을 도와드립니다.
                         </p>
                     </div>
                 </div>
@@ -381,8 +394,8 @@
                 <div class="faq-card" data-category="orders">
                     <button type="button" class="faq-trigger" aria-expanded="false">
                         <div class="faq-trigger-content">
-                            <span class="faq-category-tag">Apmokėjimas</span>
-                            <h2 class="faq-title">Kokie mokėjimo būdai priimami ir ar išrašomi oficialūs kvitai?</h2>
+                            <span class="faq-category-tag">결제 안내</span>
+                            <h2 class="faq-title">결제 수단과 영수증 발급이 가능한가요?</h2>
                         </div>
                         <div class="faq-icon" aria-hidden="true">
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
@@ -390,19 +403,19 @@
                     </button>
                     <div class="faq-body">
                         <p class="faq-answer">
-                            Priimami SEPA bankiniai pavedimai ir PayPal. Kad apsaugotume asmeninius duomenis, sąskaitos rekvizitai viešai neskelbiami – juos atsiunčiu privačiai el. paštu po užklausos patvirtinimo. Jei formoje pažymite „Reikalingas kvitas: Taip“, po apmokėjimo el. paštu atsiunčiu sąskaitą arba kvitą.
+                            SEPA 계좌이체와 PayPal 결제를 지원합니다. 개인정보 보호를 위해 계좌 정보는 웹사이트에 공개하지 않으며 예약 확정 시 이메일로 개별 안내해 드립니다. 영수증 발급을 선택하시면 결제 후 이메일로 보내드립니다.
                         </p>
                     </div>
                 </div>
             </div>
         </section>
 
-        <section class="faq-cta-panel fade-in-up" aria-label="Kiti žingsniai">
-            <h2>Neradote atsakymo arba norite registruotis?</h2>
-            <p>Pasirinkite pageidaujamą paslaugos paketą, užpildykite TFP anketą arba parašykite tiesiogiai.</p>
+        <section class="faq-cta-panel fade-in-up" aria-label="다음 단계">
+            <h2>원하시는 답변을 찾지 못하셨거나 예약을 원하시나요?</h2>
+            <p>원하시는 패키지를 선택하거나 TFP 신청서를 작성해 주세요. 직접 문의도 가능합니다.</p>
             <div class="faq-cta-actions">
                 <a href="/kr/services/#service-booking" class="dp-faq-arrow-link">
-                    <span>촬영 예약</span>
+                    <span>촬영 예약하기</span>
                     <span class="dp-faq-arrow-icon" aria-hidden="true">&rarr;</span>
                 </a>
                 <a href="/kr/tfp-booking/" class="dp-faq-arrow-link">
@@ -410,7 +423,7 @@
                     <span class="dp-faq-arrow-icon" aria-hidden="true">&rarr;</span>
                 </a>
                 <a href="/kr/contacts/" class="dp-faq-arrow-link">
-                    <span>문의하기 tiesiogiai</span>
+                    <span>직접 문의하기</span>
                     <span class="dp-faq-arrow-icon" aria-hidden="true">&rarr;</span>
                 </a>
             </div>
@@ -423,17 +436,17 @@
                 <div class="footer-brand-col">
                     <a href="/kr/" class="footer-logo" aria-label="DP.PORTFOLIO">
                         <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" width="44" height="44" decoding="async" alt="DP.PORTFOLIO" class="logo-img"></span>
-                        <span class="logo-sub">Portfolio</span>
+                        <span class="logo-sub">포트폴리오</span>
                     </a>
-                    <p class="footer-tagline">인물·자동차·행사 사진 및 영상 촬영 · 리투아니아 카우나스 & 슈벤쵸넬랴이</p>
+                    <p class="footer-tagline">인물·자동차·행사 사진 및 영상 촬영 · 리투아니아 카우나스, 슈벤쵸넬랴이.</p>
                     <a href="mailto:info@dominikphotofficial.lt" class="footer-email">info@dominikphotofficial.lt</a>
                 </div>
                 <div class="footer-nav-col">
                     <span class="footer-col-label">내비게이션</span>
-                    <a href="/kr/">포트폴리오</a>
+                    <a href="/kr/">작업물</a>
                     <a href="/kr/tfp-booking/">TFP 신청</a>
                     <a href="/kr/services/">서비스</a>
-                    <a href="/kr/biography/">작가 소개</a>
+                    <a href="/kr/biography/">프로필</a>
                 </div>
                 <div class="footer-nav-col">
                     <span class="footer-col-label">정보</span>

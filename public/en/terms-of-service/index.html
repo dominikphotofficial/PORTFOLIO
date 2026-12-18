@@ -15,29 +15,42 @@
       'ad_user_data': 'denied',
       'ad_personalization': 'denied',
       'analytics_storage': 'denied',
-      'functionality_storage': 'granted',
+      'functionality_storage': 'denied',
+      'personalization_storage': 'denied',
       'security_storage': 'granted',
       'wait_for_update': 500
     });
     (function(){
       try {
-        var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
-        var v = (localStorage.getItem('dp_cookie_consent') || (m && decodeURIComponent(m[1])) || '').toLowerCase();
-        if (v === 'all') {
+        var raw = localStorage.getItem('dp_cookie_consent');
+        if (!raw) {
+          var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
+          raw = m ? decodeURIComponent(m[1]) : '';
+        }
+        var c = null;
+        if (raw) {
+          var lower = raw.trim().toLowerCase();
+          if (lower === 'all') c = { analytics: true, marketing: true };
+          else if (lower === 'necessary') c = { analytics: false, marketing: false };
+          else if (raw.trim().charAt(0) === '{') c = JSON.parse(raw);
+        }
+        if (c && (c.analytics || c.marketing)) {
           gtag('consent', 'update', {
-            'ad_storage': 'granted',
-            'ad_user_data': 'granted',
-            'ad_personalization': 'granted',
-            'analytics_storage': 'granted'
+            'analytics_storage': c.analytics ? 'granted' : 'denied',
+            'functionality_storage': (c.analytics || c.marketing) ? 'granted' : 'denied',
+            'ad_storage': c.marketing ? 'granted' : 'denied',
+            'ad_user_data': c.marketing ? 'granted' : 'denied',
+            'ad_personalization': c.marketing ? 'granted' : 'denied',
+            'personalization_storage': c.marketing ? 'granted' : 'denied'
           });
-          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
         }
       } catch(e){}
     })();
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
     </script>
     <title>Terms of Service | DP.PORTFOLIO</title>
-    <meta name="description" content="Terms of service for DP.PORTFOLIO photography and videography bookings, deposits, editing timelines, and copyright.">
-    <meta name="keywords" content="DP.PORTFOLIO terms of service, photoshoot agreement">
+    <meta name="description" content="Terms of service, booking rules, TFP collaboration terms and copyright for DP.PORTFOLIO photography and video services in Kaunas.">
+    <meta name="keywords" content="terms of service, TFP terms, photoshoot rules, DP.PORTFOLIO, Dominik Šuškevič, photography Kaunas">
     <meta name="author" content="Dominik Šuškevič, DP.PORTFOLIO">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://dominikphotofficial.lt/en/terms-of-service/">
@@ -50,7 +63,7 @@
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="DP.PORTFOLIO">
     <meta property="og:title" content="Terms of Service | DP.PORTFOLIO">
-    <meta property="og:description" content="Terms of service for DP.PORTFOLIO photography and videography bookings, deposits, editing timelines, and copyright.">
+    <meta property="og:description" content="DP.PORTFOLIO terms of service, booking rules, TFP terms and copyright.">
     <meta property="og:url" content="https://dominikphotofficial.lt/en/terms-of-service/">
     <meta property="og:locale" content="en_US">
     <meta property="og:locale:alternate" content="lt_LT">
@@ -140,46 +153,46 @@
     <meta property="og:image:height" content="800">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Terms of Service | DP.PORTFOLIO">
-    <meta name="twitter:description" content="Terms of service for DP.PORTFOLIO photography and videography bookings, deposits, editing timelines, and copyright.">
+    <meta name="twitter:description" content="DP.PORTFOLIO photography, video and TFP service terms in Kaunas.">
     <meta name="twitter:image" content="https://dominikphotofficial.lt/assets/paslaugos-02.jpg">
     <script type="application/ld+json">
     {
-      "@context": "https://schema.org",
-      "@graph": [
+    "@context": "https://schema.org",
+    "@graph": [
         {
-          "@type": "WebPage",
-          "@id": "https://dominikphotofficial.lt/en/terms-of-service/#webpage",
-          "url": "https://dominikphotofficial.lt/en/terms-of-service/",
-          "name": "Terms of Service | DP.PORTFOLIO",
-          "description": "Terms of service for DP.PORTFOLIO photography and videography bookings, deposits, editing timelines, and copyright.",
-          "inLanguage": "en",
-          "isPartOf": {
-            "@id": "https://dominikphotofficial.lt/#website"
-          },
-          "breadcrumb": {
-            "@id": "https://dominikphotofficial.lt/terms-of-service/#breadcrumb"
-          }
+            "@type": "WebPage",
+            "@id": "https://dominikphotofficial.lt/en/terms-of-service/#webpage",
+            "url": "https://dominikphotofficial.lt/en/terms-of-service/",
+            "name": "Terms of Service | DP.PORTFOLIO",
+            "description": "Terms of service, booking rules, TFP collaboration terms and copyright for DP.PORTFOLIO photography and video services in Kaunas.",
+            "inLanguage": "en",
+            "isPartOf": {
+                "@id": "https://dominikphotofficial.lt/#website"
+            },
+            "breadcrumb": {
+                "@id": "https://dominikphotofficial.lt/en/terms-of-service/#breadcrumb"
+            }
         },
         {
-          "@type": "BreadcrumbList",
-          "@id": "https://dominikphotofficial.lt/terms-of-service/#breadcrumb",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "Home",
-              "item": "https://dominikphotofficial.lt/en/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "Terms of Service",
-              "item": "https://dominikphotofficial.lt/en/terms-of-service/"
-            }
-          ]
+            "@type": "BreadcrumbList",
+            "@id": "https://dominikphotofficial.lt/en/terms-of-service/#breadcrumb",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "name": "Home",
+                    "item": "https://dominikphotofficial.lt/en/"
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "name": "Terms of Service",
+                    "item": "https://dominikphotofficial.lt/en/terms-of-service/"
+                }
+            ]
         }
-      ]
-    }
+    ]
+}
     </script>
 </head>
 <body>
@@ -208,8 +221,8 @@
                     <button type="button" class="nav-close" id="nav-close" aria-label="Close menu">&times;</button>
                 </div>
                 <nav class="mobile-nav">
-                    <a href="/en/" class="nav-link"><span class="nav-num">01</span><span class="nav-label-text">Portfolio</span></a>
-                    <a href="/en/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">TFP Registration</span></a>
+                    <a href="/en/" class="nav-link"><span class="nav-num">01</span><span class="nav-label-text">Works</span></a>
+                    <a href="/en/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">TFP Booking</span></a>
                     <a href="/en/services/" class="nav-link"><span class="nav-num">03</span><span class="nav-label-text">Services</span></a>
                     <a href="/en/biography/" class="nav-link"><span class="nav-num">04</span><span class="nav-label-text">Biography</span></a>
                     <a href="/en/about/" class="nav-link"><span class="nav-num">05</span><span class="nav-label-text">About</span></a>
@@ -220,7 +233,7 @@
                 </nav>
             </div>
             <div class="nav-panel-footer">
-                <div class="nav-panel-langs" aria-label="Kalba">
+                <div class="nav-panel-langs" aria-label="Language">
                     <a href="/terms-of-service/">LT</a>
                     <a href="/en/terms-of-service/" class="active">EN</a>
                     <a href="/pl/terms-of-service/">PL</a>
@@ -238,90 +251,90 @@
     <main class="legal-container">
         <div class="legal-header">
             <h1 class="legal-title">Terms of Service</h1>
-            <p class="legal-subtitle">Galioja nuo 2026 m. sausio 1 d. &bull; Paskutinį kartą atnaujinta: 2026 m. lapkritis &bull; Dominik Šuškevič (DP.PORTFOLIO)</p>
+            <p class="legal-subtitle">Effective January 1, 2026 • Last updated: November 2026 • Dominik Šuškevič (DP.PORTFOLIO)</p>
         </div>
 
         <div class="legal-body">
             <!-- 1. Bendrosios nuostatos -->
             <section class="legal-section">
-                <h2 class="legal-h2">1. Bendrosios nuostatos</h2>
+                <h2 class="legal-h2">1. General Provisions</h2>
                 <p class="legal-p">
-                    Šios paslaugų teikimo taisyklės (toliau – „Sąlygos“) nustato santykius, teises bei pareigas tarp fotografo <strong>Dominik Šuškevič</strong> (vykdančio individualią veiklą Kaune ir Švenčionėliuose pagal EVRK 74.20 kodą, toliau – „Paslaugų teikėjas“, „Fotografas“) ir asmens, užsakančio mokamas paslaugas arba dalyvaujančio TFP kūrybiniame bendradarbiavime (toliau – „Klientas“ arba „Modelis“).
+                    These Terms of Service ("Terms") govern bookings and collaborations between photographer <strong>Dominik Šuškevič</strong> (self-employed under Lithuanian activity code EVRK 74.20 in Kaunas and Švenčionėliai) and anyone booking paid services or participating in TFP shoots (the "Client" or "Model").
                 </p>
                 <p class="legal-p">
-                    Užpildydamas rezervacijos formą svetainėje <em>dominikphotofficial.lt</em> arba patvirtindamas užsakymą el. paštu, Klientas patvirtina, kad susipažino su šiomis Sąlygomis ir su jomis sutinka.
+                    By submitting a booking form on <em>dominikphotofficial.lt</em> or confirming a session by email, the Client agrees to these Terms.
                 </p>
             </section>
 
             <!-- 2. Užsakymas ir apmokėjimas -->
             <section class="legal-section">
-                <h2 class="legal-h2">2. Rezervacija ir Apmokėjimo Tvarka</h2>
+                <h2 class="legal-h2">2. Booking & Payment Terms</h2>
                 <ul class="legal-list">
-                    <li><strong>Rezervacijos patvirtinimas:</strong> Paslaugų užsakymas laikomas patvirtintu, kai Paslaugų teikėjas suderina datą bei laiką su Klientu ir Klientas sumoka nustatyto dydžio avansą (paprastai 50% nuo paslaugos kainos, jei nesutarta kitaip).</li>
-                    <li><strong>Avansas:</strong> Avansas skirtas konkrečios datos, laiko ir techninių resursų rezervavimui. Klientui atšaukus fotosesiją likus mažiau nei 48 val. iki sutarto laiko dėl priežasčių, nepriklausančių nuo Paslaugų teikėjo, avansas nėra grąžinamas, tačiau data gali būti vieną kartą perkelta abipusiu susitarimu.</li>
-                    <li><strong>Galutinis atsiskaitymas:</strong> Likusi paslaugos kainos dalis apmokama fotosesijos dieną (grynaisiais arba bankiniu pavedimu) arba prieš galutinės nuotraukų galerijos perdavimą.</li>
-                    <li><strong>Sąskaitos:</strong> Kliento pageidavimu išrašoma sąskaita-faktūra individualios veiklos pagrindu.</li>
+                    <li><strong>Booking confirmation:</strong> A service booking is confirmed once date and time are agreed and the Client pays the deposit (typically 50% of the package price unless agreed otherwise).</li>
+                    <li><strong>Deposit:</strong> The deposit reserves your date and time. If cancelled under 48 hours before the shoot for reasons unrelated to the Photographer, the deposit is non-refundable, though the date may be rescheduled once by mutual agreement.</li>
+                    <li><strong>Final payment:</strong> The remaining balance is paid on shoot day (cash or bank transfer) or before final gallery delivery.</li>
+                    <li><strong>Receipts:</strong> An official self-employed receipt/invoice is issued upon request.</li>
                 </ul>
             </section>
 
             <!-- 3. TFP bendradarbiavimas -->
             <section class="legal-section">
-                <h2 class="legal-h2">3. TFP (Time For Print) Kūrybinis Bendradarbiavimas</h2>
+                <h2 class="legal-h2">3. TFP (Time for Print) Creative Collaboration</h2>
                 <p class="legal-p">
-                    TFP fotosesijos yra nekomercinis kūrybinis bendradarbiavimas, kurio tikslas – abipusis modelio ir fotografo portfolio papildymas:
+                    TFP shoots are non-commercial creative collaborations aimed at building both the model's and the photographer's portfolio:
                 </p>
                 <ul class="legal-list">
-                    <li>Dalyvaudamas TFP fotosesijoje, Modelis ir Fotografas sutinka investuoti savo laiką be tiesioginio piniginio atlygio vienas kitam.</li>
-                    <li>Fotografas atrenka ir suretušuoja sutartą kadrų skaičių (paprastai 10–15 nuotraukų) ir perduoda juos Modeliui skaitmeniniu formatu per privačią galeriją.</li>
-                    <li>Modelis gali naudoti nuotraukas asmeniniam nekomerciniam portfolio, pažymėdamas autorių (@dominikphotofficial). Fotografas gali skelbti atrinktus kadrus savo portfolio ir socialiniuose tinkluose tik gavęs atskirą modelio sutikimą.</li>
-                    <li>Nuotraukos negali būti parduodamos tretiesiems asmenims ar naudojamos komercinėms reklamoms be atskiro rašytinio susitarimo.</li>
+                    <li>Both Model and Photographer contribute their time without direct payment to each other.</li>
+                    <li>The Photographer selects and retouches the agreed number of images (typically 10–15) and delivers them via a private gallery.</li>
+                    <li>The Model may use the images for personal non-commercial portfolio purposes with credit (@dominikphotofficial). The Photographer publishes selected frames only with the Model's explicit consent.</li>
+                    <li>Images may not be sold to third parties or used in commercial advertising without separate written agreement.</li>
                 </ul>
             </section>
 
             <!-- 4. Atšaukimas ir perkėlimas -->
             <section class="legal-section">
-                <h2 class="legal-h2">4. Fotosesijos Perkėlimas ir Atšaukimas</h2>
+                <h2 class="legal-h2">4. Rescheduling & Cancellation</h2>
                 <ul class="legal-list">
-                    <li><strong>Oro sąlygos:</strong> Lauko fotosesijų atveju, esant netinkamoms oro sąlygoms (stiprus lietus, audra), fotosesija perkeliama į kitą abiem šalims tinkamą datą be jokių papildomų mokesčių.</li>
-                    <li><strong>Ligos ar nenumatytos aplinkybės (Force Majeure):</strong> Apie ligą ar force majeure aplinkybes prašoma pranešti kuo anksčiau, ne vėliau kaip prieš 24 valandas. Tokiu atveju fotosesija perkeliama į kitą laisvą datą.</li>
-                    <li><strong>Vėlavimas:</strong> Klientui vėluojant į fotosesiją, fotosesijos trukmė nėra automatiškai prailginama, nebent fotografas turi laisvo laiko ir šalys sutaria kitaip.</li>
+                    <li><strong>Weather:</strong> Outdoor shoots affected by heavy rain or storms are rescheduled free of charge to another convenient date.</li>
+                    <li><strong>Illness or Force Majeure:</strong> Please notify us as early as possible (at least 24 hours ahead where feasible) so we can move the shoot to another free date.</li>
+                    <li><strong>Late arrival:</strong> Session duration is not automatically extended for late arrivals unless schedule permits and both parties agree.</li>
                 </ul>
             </section>
 
             <!-- 5. Autorinės teisės ir intelektinė nuosavybė -->
             <section class="legal-section">
-                <h2 class="legal-h2">5. Autorinės Teisės ir Nuosavybė</h2>
+                <h2 class="legal-h2">5. Copyright & Ownership</h2>
                 <p class="legal-p">
-                    Pagal Lietuvos Respublikos autorių teisių ir gretutinių teisių įstatymą:
+                    Under the Law on Copyright and Related Rights of the Republic of Lithuania:
                 </p>
                 <ul class="legal-list">
-                    <li>Visos neturtinės ir turtinės autorinės teisės į sukurtas nuotraukas bei vaizdo įrašus priklauso autoriui – <strong>Dominik Šuškevič</strong>.</li>
-                    <li>Klientui suteikiama neterminuota, neišimtinė licencija naudoti gautas galutines retušuotas nuotraukas asmeniniais nekomerciniais tikslais (spausdinimui, asmeniniams albumams, publikavimui asmeninėse socialinių tinklų paskyrose).</li>
-                    <li>Draudžiama be autoriaus sutikimo modifikuoti nuotraukas (dėti agresyvius filtrus, keisti spalvų korekciją, šalinti autoriaus parašus ar naudoti nuotraukas trečiųjų šalių reklamai).</li>
-                    <li>Neapdoroti (RAW) kadrai Klientui nėra perduodami, kadangi jie yra fotografo kūrybinis pusgaminis ir neatspindi galutinio autoriaus kokybės standarto.</li>
+                    <li>All moral and economic copyrights to created photographs and videos belong to the author — <strong>Dominik Šuškevič</strong>.</li>
+                    <li>The Client is granted a perpetual, non-exclusive license to use the delivered final retouched photos for personal, non-commercial purposes (printing, personal albums, posting on personal social media accounts).</li>
+                    <li>Modifying the photos (applying heavy filters, re-grading colors, removing credits) or using them for third-party advertising without consent is prohibited.</li>
+                    <li>Unedited RAW files are not delivered to the Client as they are unfinished source material and do not represent the final work.</li>
                 </ul>
             </section>
 
             <!-- 6. Nuotraukų atidavimas ir saugojimas -->
             <section class="legal-section">
-                <h2 class="legal-h2">6. Nuotraukų Pristatymas ir Galerijų Saugojimas</h2>
+                <h2 class="legal-h2">6. Delivery & Gallery Retention</h2>
                 <ul class="legal-list">
-                    <li><strong>Atlikimo terminas:</strong> Galutinės retušuotos nuotraukos paruošiamos per 5–14 darbo dienų nuo fotosesijos dienos, priklausomai nuo pasirinkto paketo (Mini – iki 5 darbo dienų, Standartinė – 5–10 darbo dienų, Maksi, vaizdo įrašai ir TFP – 7–14 darbo dienų; didesnės apimties ar sezoninių užsakymų atveju – pagal iš anksto suderintą grafiką).</li>
-                    <li><strong>Pristatymo būdas:</strong> Nuotraukos perduodamos skaitmeniniu būdu per privačią, unikalia nuoroda apsaugotą internetinę Wfolio galeriją pilna originalia raiška be kokybės glaudinimo.</li>
-                    <li><strong>Saugojimas:</strong> Interneto galerija yra prieinama atsisiuntimui mažiausiai 60 dienų nuo jos sukūrimo dienos. Klientas yra skatinamas nedelsiant atsisiųsti ir pasidaryti atsargines nuotraukų kopijas savo laikmenose.</li>
+                    <li><strong>Turnaround time:</strong> Finished photos are delivered within 5–14 business days depending on the package (Mini: up to 5 business days; Standard: 5–10 business days; Maxi, video and TFP: 7–14 business days).</li>
+                    <li><strong>Delivery method:</strong> Photos are delivered digitally via a private Wfolio online gallery link in full original resolution without compression.</li>
+                    <li><strong>Retention:</strong> Galleries remain available for download for at least 60 days after delivery. Clients are encouraged to back up their files promptly.</li>
                 </ul>
             </section>
 
             <!-- 7. Ginčų sprendimas -->
             <section class="legal-section">
-                <h2 class="legal-h2">7. Ginčų Sprendimas ir Taikytina Teisė</h2>
+                <h2 class="legal-h2">7. Disputes & Governing Law</h2>
                 <p class="legal-p">
-                    Visi nesutarimai ar ginčai, kilę dėl šių Sąlygų vykdymo, sprendžiami geranoriškomis derybomis. Nepavykus susitarti, ginčai nagrinėjami Lietuvos Respublikos teismuose pagal Paslaugų teikėjo buveinės vietą Kauno mieste, vadovaujantis Lietuvos Respublikos įstatymais.
+                    Any disputes arising under these Terms are first resolved through good-faith negotiation, and failing agreement, in the courts of the Republic of Lithuania in Kaunas.
                 </p>
                 <div class="legal-contacts-plain">
-                    <strong>Klausimai ar pastebėjimai:</strong><br>
-                    Jeigu turite klausimų dėl šių taisyklių ar pageidaujate aptarti individualias fotosesijos sąlygas, susisiekite:<br>
-                    El. paštas: <a href="mailto:info@dominikphotofficial.lt">info@dominikphotofficial.lt</a>
+                    <strong>Questions or remarks:</strong><br>
+                    If you have questions about these terms or wish to discuss individual shoot conditions, please contact:<br>
+                    Email: <a href="mailto:info@dominikphotofficial.lt">info@dominikphotofficial.lt</a>
                 </div>
             </section>
         </div>
@@ -335,13 +348,13 @@
                         <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" width="44" height="44" decoding="async" alt="DP.PORTFOLIO" class="logo-img"></span>
                         <span class="logo-sub">Portfolio</span>
                     </a>
-                    <p class="footer-tagline">Portrait, automotive & event photography and video · Kaunas, Švenčionėliai, Lithuania.</p>
+                    <p class="footer-tagline">Portrait, automotive and event photography & video · Kaunas, Švenčionėliai, Lithuania.</p>
                     <a href="mailto:info@dominikphotofficial.lt" class="footer-email">info@dominikphotofficial.lt</a>
                 </div>
                 <div class="footer-nav-col">
                     <span class="footer-col-label">Navigation</span>
-                    <a href="/en/">Portfolio</a>
-                    <a href="/en/tfp-booking/">TFP Registration</a>
+                    <a href="/en/">Works</a>
+                    <a href="/en/tfp-booking/">TFP Booking</a>
                     <a href="/en/services/">Services</a>
                     <a href="/en/biography/">Biography</a>
                 </div>

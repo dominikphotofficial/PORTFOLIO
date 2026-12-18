@@ -12,29 +12,42 @@
       'ad_user_data': 'denied',
       'ad_personalization': 'denied',
       'analytics_storage': 'denied',
-      'functionality_storage': 'granted',
+      'functionality_storage': 'denied',
+      'personalization_storage': 'denied',
       'security_storage': 'granted',
       'wait_for_update': 500
     });
     (function(){
       try {
-        var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
-        var v = (localStorage.getItem('dp_cookie_consent') || (m && decodeURIComponent(m[1])) || '').toLowerCase();
-        if (v === 'all') {
+        var raw = localStorage.getItem('dp_cookie_consent');
+        if (!raw) {
+          var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
+          raw = m ? decodeURIComponent(m[1]) : '';
+        }
+        var c = null;
+        if (raw) {
+          var lower = raw.trim().toLowerCase();
+          if (lower === 'all') c = { analytics: true, marketing: true };
+          else if (lower === 'necessary') c = { analytics: false, marketing: false };
+          else if (raw.trim().charAt(0) === '{') c = JSON.parse(raw);
+        }
+        if (c && (c.analytics || c.marketing)) {
           gtag('consent', 'update', {
-            'ad_storage': 'granted',
-            'ad_user_data': 'granted',
-            'ad_personalization': 'granted',
-            'analytics_storage': 'granted'
+            'analytics_storage': c.analytics ? 'granted' : 'denied',
+            'functionality_storage': (c.analytics || c.marketing) ? 'granted' : 'denied',
+            'ad_storage': c.marketing ? 'granted' : 'denied',
+            'ad_user_data': c.marketing ? 'granted' : 'denied',
+            'ad_personalization': c.marketing ? 'granted' : 'denied',
+            'personalization_storage': c.marketing ? 'granted' : 'denied'
           });
-          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
         }
       } catch(e){}
     })();
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
     </script>
-    <title>Dominik Šuškevič – 포토그래퍼 & 영상 제작자 | DP.PORTFOLIO</title>
-    <meta name="description" content="2023년부터 이어온 포트폴리오 시리즈와 FEST 2026 영화제 수상 이력을 담은 Dominik Šuškevič의 작가 소개.">
-    <meta name="keywords" content="Dominik Šuškevič 약력, 리투아니아 작가, FEST 2026">
+    <title>도미니크 슈슈케비치 – 카우나스 포토그래퍼 | DP.PORTFOLIO</title>
+    <meta name="description" content="슈벤쵸넬랴이 출신으로 카우나스에서 활동하는 포토그래퍼 겸 영상 크리에이터. 2023년부터 인물·자동차·자연 사진 시리즈와 FEST 2026 수상작을 제작했습니다.">
+    <meta name="keywords" content="도미니크 슈슈케비치, 카우나스 포토그래퍼, 프로필, 영상, Frozen Time What If, FEST 2026, DP.PORTFOLIO">
     <meta name="author" content="Dominik Šuškevič, DP.PORTFOLIO">
     <meta name="robots" content="index, follow, max-image-preview:large, max-video-preview:-1">
     <link rel="canonical" href="https://dominikphotofficial.lt/kr/biography/">
@@ -46,10 +59,10 @@
     <link rel="alternate" hreflang="x-default" href="https://dominikphotofficial.lt/biography/">
     <meta property="og:type" content="profile">
     <meta property="og:site_name" content="DP.PORTFOLIO">
-    <meta property="og:title" content="Dominik Šuškevič – 포토그래퍼 & 영상 제작자 | DP.PORTFOLIO">
-    <meta property="og:description" content="2023년부터 이어온 포트폴리오 시리즈와 FEST 2026 영화제 수상 이력을 담은 Dominik Šuškevič의 작가 소개.">
+    <meta property="og:title" content="도미니크 슈슈케비치 – 카우나스 포토그래퍼 | DP.PORTFOLIO">
+    <meta property="og:description" content="슈벤쵸넬랴이 출신으로 카우나스에서 활동하는 포토그래퍼 겸 영상 크리에이터. 2023년부터 인물·자동차·자연 사진 시리즈와 FEST 2026 수상작을 제작했습니다.">
     <meta property="og:image" content="https://dominikphotofficial.lt/assets/dominik-portretas.jpg">
-    <meta property="og:image:alt" content="Dominik Šuškevič portretas">
+    <meta property="og:image:alt" content="도미니크 슈슈케비치 프로필 사진">
     <meta property="og:url" content="https://dominikphotofficial.lt/kr/biography/">
     <meta property="og:locale" content="ko_KR">
     <meta property="og:locale:alternate" content="lt_LT">
@@ -57,9 +70,9 @@
     <meta property="og:locale:alternate" content="pl_PL">
     <meta property="og:locale:alternate" content="ru_RU">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Dominik Šuškevič – 포토그래퍼 & 영상 제작자 | DP.PORTFOLIO">
-    <meta name="twitter:description" content="2023년부터 이어온 포트폴리오 시리즈와 FEST 2026 영화제 수상 이력을 담은 Dominik Šuškevič의 작가 소개.">
-    <meta name="twitter:image:alt" content="Dominik Šuškevič portretas">
+    <meta name="twitter:title" content="도미니크 슈슈케비치 – 카우나스 포토그래퍼 | DP.PORTFOLIO">
+    <meta name="twitter:description" content="슈벤쵸넬랴이 출신 카우나스 포토그래퍼 겸 영상 크리에이터. 2023년 이후 작업 여정 및 FEST 2026 수상.">
+    <meta name="twitter:image:alt" content="도미니크 슈슈케비치 프로필 사진">
     <meta name="twitter:image" content="https://dominikphotofficial.lt/assets/dominik-portretas.jpg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -69,74 +82,74 @@
     <link rel="manifest" href="/site.webmanifest">
     <script type="application/ld+json">
     {
-      "@context": "https://schema.org",
-      "@graph": [
+    "@context": "https://schema.org",
+    "@graph": [
         {
-          "@type": "ProfilePage",
-          "@id": "https://dominikphotofficial.lt/kr/biography/#webpage",
-          "url": "https://dominikphotofficial.lt/kr/biography/",
-          "name": "Dominik Šuškevič – Fotografas Kaune | DP.PORTFOLIO",
-          "description": "2023년부터 이어온 포트폴리오 시리즈와 FEST 2026 영화제 수상 이력을 담은 Dominik Šuškevič의 작가 소개.",
-          "inLanguage": "ko",
-          "isPartOf": {
-            "@id": "https://dominikphotofficial.lt/#website"
-          },
-          "breadcrumb": {
-            "@id": "https://dominikphotofficial.lt/biography/#breadcrumb"
-          },
-          "mainEntity": {
-            "@id": "https://dominikphotofficial.lt/biography/#dominik"
-          }
-        },
-        {
-          "@type": "BreadcrumbList",
-          "@id": "https://dominikphotofficial.lt/biography/#breadcrumb",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "홈",
-              "item": "https://dominikphotofficial.lt/kr/"
+            "@type": "ProfilePage",
+            "@id": "https://dominikphotofficial.lt/kr/biography/#webpage",
+            "url": "https://dominikphotofficial.lt/kr/biography/",
+            "name": "도미니크 슈슈케비치 – 카우나스 포토그래퍼 | DP.PORTFOLIO",
+            "description": "슈벤쵸넬랴이 출신으로 카우나스에서 활동하는 포토그래퍼 겸 영상 크리에이터. 2023년부터 인물·자동차·자연 사진 시리즈와 FEST 2026 수상작을 제작했습니다.",
+            "inLanguage": "ko",
+            "isPartOf": {
+                "@id": "https://dominikphotofficial.lt/#website"
             },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "Biografija",
-              "item": "https://dominikphotofficial.lt/kr/biography/"
+            "breadcrumb": {
+                "@id": "https://dominikphotofficial.lt/kr/biography/#breadcrumb"
+            },
+            "mainEntity": {
+                "@id": "https://dominikphotofficial.lt/kr/biography/#dominik"
             }
-          ]
         },
         {
-          "@type": "Person",
-          "@id": "https://dominikphotofficial.lt/biography/#dominik",
-          "name": "Dominik Šuškevič",
-          "image": "https://dominikphotofficial.lt/assets/dominik-portretas.jpg",
-          "jobTitle": "Fotografas ir vaizdo kūrėjas",
-          "url": "https://dominikphotofficial.lt/biography/",
-          "homeLocation": {
-            "@type": "Place",
-            "name": "Kaunas, Lietuva"
-          },
-          "knowsAbout": [
-            "Asmeninė fotografija",
-            "Automobilių fotografija",
-            "Renginių fotografija",
-            "Gamtos fotografija",
-            "Ilgesnio formato vaizdo įrašai"
-          ],
-          "award": "I-oji vieta jaunesniojoje kategorijoje – 6-asis tarptautinis mokinių kino festivalis „Ąžuolynas“ (FEST 2026)",
-          "worksFor": {
-            "@id": "https://dominikphotofficial.lt/#organization"
-          },
-          "sameAs": [
-            "https://www.instagram.com/dominikphotofficial/",
-            "https://www.youtube.com/@dominikphotofficial",
-            "https://www.imdb.com/title/tt42315532/"
-          ],
-          "description": "Lietuvos fotografas ir vaizdo kūrėjas Kaune iš Švenčionėlių. Dirba su asmeninėmis, automobilių, gamtos fotosesijomis ir ilgesnio formato vaizdo įrašais."
+            "@type": "BreadcrumbList",
+            "@id": "https://dominikphotofficial.lt/kr/biography/#breadcrumb",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "name": "홈",
+                    "item": "https://dominikphotofficial.lt/kr/"
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "name": "프로필",
+                    "item": "https://dominikphotofficial.lt/kr/biography/"
+                }
+            ]
+        },
+        {
+            "@type": "Person",
+            "@id": "https://dominikphotofficial.lt/kr/biography/#dominik",
+            "name": "도미니크 슈슈케비치",
+            "image": "https://dominikphotofficial.lt/assets/dominik-portretas.jpg",
+            "jobTitle": "포토그래퍼 & 영상 크리에이터",
+            "url": "https://dominikphotofficial.lt/kr/biography/",
+            "homeLocation": {
+                "@type": "Place",
+                "name": "리투아니아 카우나스"
+            },
+            "knowsAbout": [
+                "Asmeninė fotografija",
+                "Automobilių fotografija",
+                "Renginių fotografija",
+                "Gamtos fotografija",
+                "Ilgesnio formato vaizdo įrašai"
+            ],
+            "award": "주니어 부문 1위 – 제6회 아주올리나스 국제 학생 영화제 (FEST 2026)",
+            "worksFor": {
+                "@id": "https://dominikphotofficial.lt/#organization"
+            },
+            "sameAs": [
+                "https://www.instagram.com/dominikphotofficial/",
+                "https://www.youtube.com/@dominikphotofficial",
+                "https://www.imdb.com/title/tt42315532/"
+            ],
+            "description": "카우나스와 슈벤쵸넬랴이에서 활동하는 리투아니아 포토그래퍼 겸 영상 크리에이터. 인물·자동차·자연 촬영 및 롱폼 영상을 제작합니다."
         }
-      ]
-    }
+    ]
+}
     </script>
     <style>
         .bio-profile-grid {
@@ -269,7 +282,7 @@
         <div class="header-container">
             <a href="/kr/" class="logo" aria-label="DP.PORTFOLIO">
                 <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" width="44" height="44" decoding="async" alt="DP.PORTFOLIO" class="logo-img"></span>
-                <span class="logo-sub">Portfolio</span>
+                <span class="logo-sub">포트폴리오</span>
             </a>
             <button type="button" class="burger" id="burger-menu" aria-label="메뉴 열기" aria-expanded="false" aria-controls="nav-overlay">
                 <span></span>
@@ -287,10 +300,10 @@
                     <button type="button" class="nav-close" id="nav-close" aria-label="메뉴 닫기">&times;</button>
                 </div>
                 <nav class="mobile-nav">
-                    <a href="/kr/" class="nav-link"><span class="nav-num">01</span><span class="nav-label-text">포트폴리오</span></a>
+                    <a href="/kr/" class="nav-link"><span class="nav-num">01</span><span class="nav-label-text">작업물</span></a>
                     <a href="/kr/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">TFP 신청</span></a>
                     <a href="/kr/services/" class="nav-link"><span class="nav-num">03</span><span class="nav-label-text">서비스</span></a>
-                    <a href="/kr/biography/" class="nav-link active"><span class="nav-num">04</span><span class="nav-label-text">작가 소개</span></a>
+                    <a href="/kr/biography/" class="nav-link active"><span class="nav-num">04</span><span class="nav-label-text">프로필</span></a>
                     <a href="/kr/about/" class="nav-link"><span class="nav-num">05</span><span class="nav-label-text">소개</span></a>
                     <a href="/kr/contacts/" class="nav-link"><span class="nav-num">06</span><span class="nav-label-text">문의</span></a>
                     <a href="/kr/faq/" class="nav-link nav-secondary"><span class="nav-label-text">자주 묻는 질문</span></a>
@@ -299,7 +312,7 @@
                 </nav>
             </div>
             <div class="nav-panel-footer">
-                <div class="nav-panel-langs" aria-label="Kalba">
+                <div class="nav-panel-langs" aria-label="언어">
                     <a href="/biography/">LT</a>
                     <a href="/en/biography/">EN</a>
                     <a href="/pl/biography/">PL</a>
@@ -317,36 +330,36 @@
     <main class="container">
         <section class="card-surface bio-profile-grid fade-in-up">
             <div>
-                <div class="bio-portrait-frame"><img src="/assets/dominik-portretas.jpg" width="500" height="800" fetchpriority="high" loading="eager" decoding="async" alt="Fotografas Dominik Šuškevič"></div>
+                <div class="bio-portrait-frame"><img src="/assets/dominik-portretas.jpg" width="500" height="800" fetchpriority="high" loading="eager" decoding="async" alt="포토그래퍼 도미니크 슈슈케비치"></div>
                 <section class="portfolio-additions" hidden><div class="portrait-grid"></div></section>
-                <p class="bio-portrait-caption" data-copy="biography-1">Dominik Šuškevič &middot; Fotografija &amp; Vaizdo įrašai</p>
+                <p class="bio-portrait-caption" data-copy="biography-1">도미니크 슈슈케비치 · 사진 & 영상</p>
             </div>
 
             <div>
-                <span class="feature-kicker" style="display: block; margin-bottom: var(--sp-2);">Biografija &middot; Fotografas ir vaizdo kūrėjas</span>
-                <h1 style="font-size: var(--fs-xl); margin-bottom: var(--sp-2);">Dominik Šuškevič</h1>
-                <p style="font-size: var(--fs-sm); color: var(--text-muted); margin-bottom: var(--sp-3);">Fotografas &middot; 카우나스 &amp; 슈벤쵸넬랴이</p>
+                <span class="feature-kicker" style="display: block; margin-bottom: var(--sp-2);">프로필 · 포토그래퍼 & 영상 크리에이터</span>
+                <h1 style="font-size: var(--fs-xl); margin-bottom: var(--sp-2);">도미니크 슈슈케비치</h1>
+                <p style="font-size: var(--fs-sm); color: var(--text-muted); margin-bottom: var(--sp-3);">포토그래퍼 · 카우나스 & 슈벤쵸넬랴이</p>
 
                 <p style="margin-bottom: var(--sp-4);">
-                    Fotografuoti ir filmuoti pradėjau norėdamas užfiksuoti tikrus žmones, automobilius ir vietas taip, kaip jie atrodo iš tikrųjų – be dirbtinio pagražinimo ir perteklinių efektų.
+                    과한 미화나 인위적인 효과 없이, 실제 사람과 자동차, 장소가 가진 본연의 모습을 담고자 사진과 영상 작업을 시작했습니다.
                 </p>
 
                 <div class="bio-facts-grid">
                     <div>
-                        <span class="bio-fact-label">Gimimo data</span>
-                        <span class="bio-fact-val">2011 m. spalio 5 d.</span>
+                        <span class="bio-fact-label">출생일</span>
+                        <span class="bio-fact-val">2011년 10월 5일</span>
                     </div>
                     <div>
-                        <span class="bio-fact-label">Kilmė</span>
-                        <span class="bio-fact-val">Švenčionėliai, Lietuva</span>
+                        <span class="bio-fact-label">출신지</span>
+                        <span class="bio-fact-val">리투아니아 슈벤쵸넬랴이</span>
                     </div>
                     <div>
-                        <span class="bio-fact-label">Pagrindinė lokacija</span>
-                        <span class="bio-fact-val">Kaunas</span>
+                        <span class="bio-fact-label">주요 활동 지역</span>
+                        <span class="bio-fact-val">카우나스</span>
                     </div>
                     <div>
-                        <span class="bio-fact-label">Veiklos kryptys</span>
-                        <span class="bio-fact-val">Fotografija ir ilgesni vaizdo įrašai</span>
+                        <span class="bio-fact-label">활동 분야</span>
+                        <span class="bio-fact-val">사진 및 롱폼 영상 제작</span>
                     </div>
                 </div>
             </div>
@@ -356,42 +369,42 @@
             <article class="card-surface bio-chapter fade-in-up">
                 <div class="bio-chapter-head">
                     <span class="bio-chapter-num">01</span>
-                    <h2 data-copy="biography-2">Kur dirbu ir kas įkvepia</h2>
+                    <h2 data-copy="biography-2">활동 무대와 영감</h2>
                 </div>
-                <p data-copy="biography-3">Nors šiuo metu gyvenu ir daugiausia dirbu Kaune, nemaža dalis mano gamtos ir žiemos serijų gimsta gimtuosiuose Švenčionėliuose bei Švenčionių rajone – prie Žeimenos upės, Cirkliškio dvaro ir Sirvėtos parke.</p>
-                <p data-copy="biography-4">Fotografuoju tiek gamtą bei žirgus, tiek miesto gatves, automobilių susitikimus ir žmones. Man svarbiausia – tinkama šviesa, tikra nuotaika ir švarus, tvarkingas kadras.</p>
+                <p data-copy="biography-3">현재는 주로 카우나스에 거주하며 작업하지만, 자연과 겨울 사진 시리즈의 상당수는 고향 슈벤쵸넬랴이와 슈벤쵸니스 일대—제이메나 강, 치르클리슈키스 장원, 시르베타 공원—에서 촬영합니다.</p>
+                <p data-copy="biography-4">자연과 말부터 도심 거리, 자동차 모임, 인물까지 폭넓게 담습니다. 가장 중시하는 것은 알맞은 빛, 진솔한 분위기, 정돈된 깨끗한 프레임입니다.</p>
             </article>
 
             <article class="card-surface bio-chapter fade-in-up">
                 <div class="bio-chapter-head">
                     <span class="bio-chapter-num">02</span>
-                    <h2 data-copy="biography-5">Kelias nuo 2023 m.</h2>
+                    <h2 data-copy="biography-5">2023년부터 이어온 작업</h2>
                 </div>
-                <p data-copy="biography-6">Nuo 2023 metų nuosekliai dirbu su fotografija ir vaizdo įrašais. Nuo pirmųjų gamtos ir gatvės kadrų perėjau prie užsakomų asmeninių bei automobilių fotosesijų, renginių reportažų, TFP projektų ir trumpojo kino.</p>
-                <p data-copy="biography-7">Kiekvienas projektas padėjo išgryninti stilių: tiksli kompozicija, natūralios spalvos ir atsakingas retušas be dirbtinių filtrų.</p>
+                <p data-copy="biography-6">2023년부터 꾸준히 사진과 영상 작업을 이어오고 있습니다. 초기 자연·거리 스냅에서 출발해 유료 인물·차량 촬영, 행사 스케치, TFP 프로젝트, 단편 영화까지 영역을 넓혔습니다.</p>
+                <p data-copy="biography-7">각 프로젝트를 통해 정확한 구도, 자연스러운 색감, 인위적 필터 없는 정직한 보정이라는 저만의 스타일을 다졌습니다.</p>
             </article>
 
             <article class="card-surface bio-chapter fade-in-up">
                 <div class="bio-chapter-head">
                     <span class="bio-chapter-num">03</span>
-                    <h2 data-copy="biography-8">Filmas „Frozen Time: What If“ – I-oji vieta FEST 2026</h2>
+                    <h2 data-copy="biography-8">단편 영화 «Frozen Time: What If» – FEST 2026 1위</h2>
                 </div>
-                <p style="font-size: var(--fs-sm); color: var(--accent); font-weight: var(--fw-medium);">I-oji vieta jaunesniojoje kategorijoje &middot; 6-asis „Ąžuolyno“ kino festivalis (FEST 2026)</p>
+                <p style="font-size: var(--fs-sm); color: var(--accent); font-weight: var(--fw-medium);">주니어 부문 1위 · 제6회 아주올리나스 영화제 (FEST 2026)</p>
                 <div class="bio-film-grid">
                     <div>
                         <p style="margin-bottom: var(--sp-3);">
-                            Svarbus įvertinimas – mano režisuotas trumpametražis filmas <strong>„Frozen Time: What If“</strong>, kuris <strong>2026 m. balandžio 30 d.</strong> 6-ajame tarptautiniame mokinių kino festivalyje „Ąžuolynas“ (Kauno tarptautinė gimnazija) laimėjo <strong>I-ąją vietą jaunesniojoje kategorijoje</strong>.
+                            뜻깊은 수상 — 제가 연출한 단편 영화 <strong>«Frozen Time: What If»</strong>가 <strong>2026년 4월 30일</strong> 제6회 아주올리나스 국제 학생 영화제(카우나스 국제 김나지움)에서 <strong>주니어 부문 1위</strong>를 수상했습니다.
                         </p>
                         <p style="color: var(--text-muted); margin-bottom: var(--sp-4);">
-                            Nufilmuotas 2026 m. sausį Cirkliškio dvaro apylinkėse, filmas pasakoja apie šeimą, gamtą ir prisiminimus, kurie šildo net ir šalčiausią žiemą.
+                            2026년 1월 치르클리슈키스 장원 일대에서 촬영된 이 작품은 가장 추운 겨울에도 마음을 데우는 가족과 자연, 추억에 대해 이야기합니다.
                         </p>
                         <div class="feature-cta-row">
-                            <a href="/kr/frozen-time/" class="btn-primary">Plačiau apie filmą &rarr;</a>
-                            <a href="https://www.imdb.com/title/tt42315532/" target="_blank" rel="noopener noreferrer" class="btn-secondary">IMDb profilis &#8599;</a>
+                            <a href="/kr/frozen-time/" class="btn-primary">작품 자세히 보기 →</a>
+                            <a href="https://www.imdb.com/title/tt42315532/" target="_blank" rel="noopener noreferrer" class="btn-secondary">IMDb 프로필 &#8599;</a>
                         </div>
                     </div>
                     <a href="/kr/frozen-time/" class="bio-poster-link">
-                        <img src="https://i.postimg.cc/9FtL9g39/Frozen-Time-poster.png" width="533" height="800" loading="lazy" decoding="async" alt="Frozen Time: What If Plakatas">
+                        <img src="https://i.postimg.cc/9FtL9g39/Frozen-Time-poster.png" width="533" height="800" loading="lazy" decoding="async" alt="Frozen Time: What If 포스터">
                     </a>
                 </div>
             </article>
@@ -399,21 +412,21 @@
             <article class="card-surface bio-chapter fade-in-up">
                 <div class="bio-chapter-head">
                     <span class="bio-chapter-num">04</span>
-                    <h2 data-copy="biography-9">Kryptis nuo 2026-ųjų</h2>
+                    <h2 data-copy="biography-9">2026년 이후의 방향</h2>
                 </div>
-                <p data-copy="biography-10">2026-aisiais toliau plečiu asmeninių ir automobilių fotosesijų kryptį Kaune bei filmuoju ilgesnio formato renginių ir YouTube vaizdo įrašus su tvarkingu baziniu montažu.</p>
-                <p data-copy="biography-11">Kiekviename užsakyme siekiu aiškios komunikacijos, sklandaus proceso ir nuotraukų ar vaizdo įrašų, į kuriuos norisi sugrįžti po metų.</p>
+                <p data-copy="biography-10">2026년에는 카우나스에서의 인물·자동차 촬영을 더욱 확장하고, 깔끔한 기본 편집을 갖춘 행사·YouTube용 롱폼 영상을 제작하고 있습니다.</p>
+                <p data-copy="biography-11">모든 작업에서 원활한 소통과 편안한 진행, 시간이 지나 다시 꺼내 보고 싶은 사진과 영상을 목표로 합니다.</p>
             </article>
 
             <div class="bio-quote-block fade-in-up">
-                <p class="bio-quote-text" data-copy="biography-12">„Kai atsiranda idėja – atsiranda energija.“</p>
-                <span class="bio-quote-author">&mdash; Dominik Šuškevič</span>
+                <p class="bio-quote-text" data-copy="biography-12">“아이디어가 떠오르면 에너지가 생깁니다.”</p>
+                <span class="bio-quote-author">— 도미니크 슈슈케비치</span>
             </div>
 
             <div class="bio-actions fade-in-up">
-                <a href="/kr/" class="btn-primary">Peržiūrėti Darbų Galeriją</a>
-                <a href="/kr/services/" class="btn-secondary">Fotosesijų Paslaugos</a>
-                <a href="/kr/tfp-booking/" class="btn-secondary">TFP Bendradarbiavimas</a>
+                <a href="/kr/" class="btn-primary">작업 갤러리 보기</a>
+                <a href="/kr/services/" class="btn-secondary">촬영 서비스 안내</a>
+                <a href="/kr/tfp-booking/" class="btn-secondary">TFP 협업 신청</a>
                 <a href="/kr/contacts/" class="btn-secondary">문의하기</a>
             </div>
         </div>
@@ -425,17 +438,17 @@
                 <div class="footer-brand-col">
                     <a href="/kr/" class="footer-logo" aria-label="DP.PORTFOLIO">
                         <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" width="44" height="44" decoding="async" alt="DP.PORTFOLIO" class="logo-img"></span>
-                        <span class="logo-sub">Portfolio</span>
+                        <span class="logo-sub">포트폴리오</span>
                     </a>
-                    <p class="footer-tagline">인물·자동차·행사 사진 및 영상 촬영 · 리투아니아 카우나스 & 슈벤쵸넬랴이</p>
+                    <p class="footer-tagline">인물·자동차·행사 사진 및 영상 촬영 · 리투아니아 카우나스, 슈벤쵸넬랴이.</p>
                     <a href="mailto:info@dominikphotofficial.lt" class="footer-email">info@dominikphotofficial.lt</a>
                 </div>
                 <div class="footer-nav-col">
                     <span class="footer-col-label">내비게이션</span>
-                    <a href="/kr/">포트폴리오</a>
+                    <a href="/kr/">작업물</a>
                     <a href="/kr/tfp-booking/">TFP 신청</a>
                     <a href="/kr/services/">서비스</a>
-                    <a href="/kr/biography/">작가 소개</a>
+                    <a href="/kr/biography/">프로필</a>
                 </div>
                 <div class="footer-nav-col">
                     <span class="footer-col-label">정보</span>

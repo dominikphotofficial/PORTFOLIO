@@ -15,29 +15,42 @@
       'ad_user_data': 'denied',
       'ad_personalization': 'denied',
       'analytics_storage': 'denied',
-      'functionality_storage': 'granted',
+      'functionality_storage': 'denied',
+      'personalization_storage': 'denied',
       'security_storage': 'granted',
       'wait_for_update': 500
     });
     (function(){
       try {
-        var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
-        var v = (localStorage.getItem('dp_cookie_consent') || (m && decodeURIComponent(m[1])) || '').toLowerCase();
-        if (v === 'all') {
+        var raw = localStorage.getItem('dp_cookie_consent');
+        if (!raw) {
+          var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
+          raw = m ? decodeURIComponent(m[1]) : '';
+        }
+        var c = null;
+        if (raw) {
+          var lower = raw.trim().toLowerCase();
+          if (lower === 'all') c = { analytics: true, marketing: true };
+          else if (lower === 'necessary') c = { analytics: false, marketing: false };
+          else if (raw.trim().charAt(0) === '{') c = JSON.parse(raw);
+        }
+        if (c && (c.analytics || c.marketing)) {
           gtag('consent', 'update', {
-            'ad_storage': 'granted',
-            'ad_user_data': 'granted',
-            'ad_personalization': 'granted',
-            'analytics_storage': 'granted'
+            'analytics_storage': c.analytics ? 'granted' : 'denied',
+            'functionality_storage': (c.analytics || c.marketing) ? 'granted' : 'denied',
+            'ad_storage': c.marketing ? 'granted' : 'denied',
+            'ad_user_data': c.marketing ? 'granted' : 'denied',
+            'ad_personalization': c.marketing ? 'granted' : 'denied',
+            'personalization_storage': c.marketing ? 'granted' : 'denied'
           });
-          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
         }
       } catch(e){}
     })();
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
     </script>
     <title>Privacy Policy | DP.PORTFOLIO</title>
-    <meta name="description" content="GDPR privacy policy of DP.PORTFOLIO (Dominik Šuškevič): how inquiry data, reference photos, and publication permissions are handled.">
-    <meta name="keywords" content="DP.PORTFOLIO privacy policy, GDPR Lithuania photography">
+    <meta name="description" content="DP.PORTFOLIO Privacy Policy: how we collect, store and process personal data under GDPR for photography and video services.">
+    <meta name="keywords" content="privacy policy, GDPR, personal data protection, DP.PORTFOLIO, Dominik Šuškevič, photographer Kaunas">
     <meta name="author" content="Dominik Šuškevič, DP.PORTFOLIO">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://dominikphotofficial.lt/en/privacy-policy/">
@@ -50,7 +63,7 @@
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="DP.PORTFOLIO">
     <meta property="og:title" content="Privacy Policy | DP.PORTFOLIO">
-    <meta property="og:description" content="GDPR privacy policy of DP.PORTFOLIO (Dominik Šuškevič): how inquiry data, reference photos, and publication permissions are handled.">
+    <meta property="og:description" content="DP.PORTFOLIO Privacy Policy: how personal data is collected, stored and protected under GDPR.">
     <meta property="og:url" content="https://dominikphotofficial.lt/en/privacy-policy/">
     <meta property="og:locale" content="en_US">
     <meta property="og:locale:alternate" content="lt_LT">
@@ -141,46 +154,46 @@
     <meta property="og:image:height" content="800">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Privacy Policy | DP.PORTFOLIO">
-    <meta name="twitter:description" content="GDPR privacy policy of DP.PORTFOLIO (Dominik Šuškevič): how inquiry data, reference photos, and publication permissions are handled.">
+    <meta name="twitter:description" content="DP.PORTFOLIO Privacy Policy: how personal data is collected, stored and protected under GDPR.">
     <meta name="twitter:image" content="https://dominikphotofficial.lt/assets/paslaugos-02.jpg">
     <script type="application/ld+json">
     {
-      "@context": "https://schema.org",
-      "@graph": [
+    "@context": "https://schema.org",
+    "@graph": [
         {
-          "@type": "WebPage",
-          "@id": "https://dominikphotofficial.lt/en/privacy-policy/#webpage",
-          "url": "https://dominikphotofficial.lt/en/privacy-policy/",
-          "name": "Privacy Policy | DP.PORTFOLIO",
-          "description": "GDPR privacy policy of DP.PORTFOLIO (Dominik Šuškevič): how inquiry data, reference photos, and publication permissions are handled.",
-          "inLanguage": "en",
-          "isPartOf": {
-            "@id": "https://dominikphotofficial.lt/#website"
-          },
-          "breadcrumb": {
-            "@id": "https://dominikphotofficial.lt/privacy-policy/#breadcrumb"
-          }
+            "@type": "WebPage",
+            "@id": "https://dominikphotofficial.lt/en/privacy-policy/#webpage",
+            "url": "https://dominikphotofficial.lt/en/privacy-policy/",
+            "name": "Privacy Policy | DP.PORTFOLIO",
+            "description": "DP.PORTFOLIO Privacy Policy: how we collect, store and process personal data under GDPR for photography and video services.",
+            "inLanguage": "en",
+            "isPartOf": {
+                "@id": "https://dominikphotofficial.lt/#website"
+            },
+            "breadcrumb": {
+                "@id": "https://dominikphotofficial.lt/en/privacy-policy/#breadcrumb"
+            }
         },
         {
-          "@type": "BreadcrumbList",
-          "@id": "https://dominikphotofficial.lt/privacy-policy/#breadcrumb",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "Home",
-              "item": "https://dominikphotofficial.lt/en/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "Privatumo politika",
-              "item": "https://dominikphotofficial.lt/en/privacy-policy/"
-            }
-          ]
+            "@type": "BreadcrumbList",
+            "@id": "https://dominikphotofficial.lt/en/privacy-policy/#breadcrumb",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "name": "Home",
+                    "item": "https://dominikphotofficial.lt/en/"
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "name": "Privacy Policy",
+                    "item": "https://dominikphotofficial.lt/en/privacy-policy/"
+                }
+            ]
         }
-      ]
-    }
+    ]
+}
     </script>
 </head>
 <body>
@@ -209,8 +222,8 @@
                     <button type="button" class="nav-close" id="nav-close" aria-label="Close menu">&times;</button>
                 </div>
                 <nav class="mobile-nav">
-                    <a href="/en/" class="nav-link"><span class="nav-num">01</span><span class="nav-label-text">Portfolio</span></a>
-                    <a href="/en/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">TFP Registration</span></a>
+                    <a href="/en/" class="nav-link"><span class="nav-num">01</span><span class="nav-label-text">Works</span></a>
+                    <a href="/en/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">TFP Booking</span></a>
                     <a href="/en/services/" class="nav-link"><span class="nav-num">03</span><span class="nav-label-text">Services</span></a>
                     <a href="/en/biography/" class="nav-link"><span class="nav-num">04</span><span class="nav-label-text">Biography</span></a>
                     <a href="/en/about/" class="nav-link"><span class="nav-num">05</span><span class="nav-label-text">About</span></a>
@@ -221,7 +234,7 @@
                 </nav>
             </div>
             <div class="nav-panel-footer">
-                <div class="nav-panel-langs" aria-label="Kalba">
+                <div class="nav-panel-langs" aria-label="Language">
                     <a href="/privacy-policy/">LT</a>
                     <a href="/en/privacy-policy/" class="active">EN</a>
                     <a href="/pl/privacy-policy/">PL</a>
@@ -238,120 +251,131 @@
 
     <main class="legal-container">
         <div class="legal-header">
-            <h1 class="legal-title">Privatumo politika</h1>
-            <p class="legal-subtitle">BDAR / GDPR atitiktis &bull; Galioja nuo 2026 m. sausio 1 d. &bull; Paskutinį kartą atnaujinta: 2026 m. lapkritis</p>
+            <h1 class="legal-title">Privacy Policy</h1>
+            <p class="legal-subtitle">GDPR compliant • Effective from January 1, 2026 • Last updated: November 2026</p>
         </div>
 
         <div class="legal-body">
             <!-- 1. Duomenų valdytojas -->
             <section class="legal-section">
-                <h2 class="legal-h2">1. Duomenų valdytojas</h2>
+                <h2 class="legal-h2">1. Data Controller</h2>
                 <p class="legal-p">
-                    Ši privatumo politika nustato, kaip <strong>DP.PORTFOLIO</strong> (valdoma <strong>Dominik Šuškevič</strong>, individuali fotografijos veikla pagal pažymą, Kaunas &amp; Švenčionėliai, Lietuva, toliau – „Duomenų valdytojas“, „Mes“) renka, naudoja, saugo ir apsaugo Jūsų asmens duomenis, Jums naudojantis interneto svetaine <em>dominikphotofficial.lt</em>, užpildant rezervacijos formas ar bendraujant el. ryšio priemonėmis.
+                    This Privacy Policy explains how <strong>DP.PORTFOLIO</strong> (operated by <strong>Dominik Šuškevič</strong>, self-employed photography activity in Kaunas and Švenčionėliai, Lithuania) collects, uses, stores and protects personal data when you visit <em>dominikphotofficial.lt</em>, submit booking forms or contact us.
                 </p>
                 <div class="legal-contacts-plain">
-                    <strong>Duomenų valdytojo kontaktai:</strong><br>
+                    <strong>Data controller contacts:</strong><br>
                     Dominik Šuškevič (DP.PORTFOLIO)<br>
-                    El. paštas: <a href="mailto:info@dominikphotofficial.lt">info@dominikphotofficial.lt</a><br>
-                    Telefonas / WhatsApp: <a href="tel:+37062337615">+370 623 37615</a><br>
-                    Veiklos vieta: Kaunas &amp; Švenčionėliai, Lietuva
+                    Email: <a href="mailto:info@dominikphotofficial.lt">info@dominikphotofficial.lt</a><br>
+                    Phone / WhatsApp: <a href="tel:+37062337615">+370 623 37615</a><br>
+                    Operating locations: Kaunas & Švenčionėliai, Lithuania
                 </div>
             </section>
 
             <!-- 2. Renkami asmens duomenys -->
             <section class="legal-section">
-                <h2 class="legal-h2">2. Kokie asmens duomenys yra renkami</h2>
-                <p class="legal-p">Mes renkame ir tvarkome tik tuos duomenis, kuriuos Jūs patys savanoriškai pateikiate mūsų svetainėje:</p>
+                <h2 class="legal-h2">2. Personal Data We Collect</h2>
+                <p class="legal-p">We collect and process only the information you voluntarily provide on our website:</p>
                 <ul class="legal-list">
-                    <li><strong>TFP fotosesijų registracijos forma:</strong> Vardas, pavardė (arba pseudonimas), el. pašto adresas, telefono numeris, socialinių tinklų profilių nuorodos (Instagram, TikTok ir kt.), pageidaujama data bei laikas, vieta, fotosesijos idėja, nuorodos į pavyzdines nuotraukas bei papildomi pageidavimai.</li>
-                    <li><strong>Mokamų paslaugų užsakymo forma:</strong> Kliento vardas, kontaktinis el. pašto adresas, telefono numeris, pasirinktas paslaugų paketas, pageidaujama fotosesijos data, vieta, avanso ir apmokėjimo pasirinkimas, sąskaitos-faktūros rekvizitai (jei reikalinga).</li>
-                    <li><strong>Kontaktų ir užklausų forma:</strong> Vardas, el. pašto adresas, žinutės tema ir tekstas.</li>
-                    <li><strong>Atsiliepimai ir įvertinimai:</strong> Vardas, fotosesijos tipas, įvertinimas žvaigždutėmis bei Jūsų atsiliepimo tekstas, skirtas viešam publikavimui svetainėje.</li>
-                    <li><strong>Techniniai duomenys:</strong> Techniniai slapukai, naršyklės tipas ir įrenginio parametrai, reikalingi sklandžiam svetainės veikimui užtikrinti.</li>
+                    <li><strong>TFP Application Form:</strong> Name (or alias), email, phone number, social media profile links (Instagram, TikTok, etc.), preferred date/time, location, shoot concept, reference images and notes.</li>
+                    <li><strong>Service Booking Form:</strong> Client name, email address, phone number, selected package, preferred date, location, deposit/payment choice and receipt/invoice details if requested.</li>
+                    <li><strong>Contact Form:</strong> Name, email address, message topic and message content.</li>
+                    <li><strong>Reviews & Ratings:</strong> Name, session type, star rating and review text submitted for public display.</li>
+                    <li><strong>Technical Data:</strong> Essential cookies, browser type and device parameters required for reliable operation.</li>
                 </ul>
             </section>
 
             <!-- 3. Tvarkymo tikslai ir teisinis pagrindas -->
             <section class="legal-section">
-                <h2 class="legal-h2">3. Duomenų Tvarkymo Tikslai ir Teisinis Pagrindas</h2>
-                <p class="legal-p">Jūsų asmens duomenys tvarkomi vadovaujantis Bendruoju duomenų apsaugos reglamentu (ES) 2016/679 (BDAR):</p>
+                <h2 class="legal-h2">3. Purposes & Legal Basis of Processing</h2>
+                <p class="legal-p">Your personal data is processed in accordance with the EU General Data Protection Regulation 2016/679 (GDPR):</p>
                 <ul class="legal-list">
-                    <li><strong>Sutarčių ir susitarimų vykdymas (BDAR 6 str. 1 d. b punktas):</strong> Fotosesijų derinimas, laiko rezervavimas, komunikacija dėl vietos ir rekvizitų, galutinių nuotraukų galerijų perdavimas.</li>
-                    <li><strong>Teisinių prievolių vykdymas (BDAR 6 str. 1 d. c punktas):</strong> Apskaitos ir mokesčių deklaravimo reikalavimų vykdymas pagal Lietuvos Respublikos teisės aktus (VMI atskaitomybė).</li>
-                    <li><strong>Sutikimas (BDAR 6 str. 1 d. a punktas):</strong> Viešas klientų atsiliepimų publikavimas svetainėje, nuotraukų demonstravimas portfolio (gavus atskirą raštišką ar elektroninį sutikimą).</li>
-                    <li><strong>Teisėtas interesas (BDAR 6 str. 1 d. f punktas):</strong> Svetainės saugumo užtikrinimas, apsauga nuo piktnaudžiavimo ir techninių trikdžių šalinimas.</li>
+                    <li><strong>Contract Performance (GDPR Art. 6(1)(b)):</strong> Coordinating shoots, confirming dates, sharing payment details and delivering finished galleries.</li>
+                    <li><strong>Legal Obligations (GDPR Art. 6(1)(c)):</strong> Tax and accounting compliance under Lithuanian law.</li>
+                    <li><strong>Consent (GDPR Art. 6(1)(a)):</strong> Publishing client reviews and displaying portfolio images with explicit permission.</li>
+                    <li><strong>Legitimate Interest (GDPR Art. 6(1)(f)):</strong> Website security, abuse prevention and troubleshooting.</li>
                 </ul>
             </section>
 
             <!-- 4. Nuotraukų ir autorinių teisių privatumas -->
             <section class="legal-section">
-                <h2 class="legal-h2">4. Nuotraukos, Modelio Teisės ir Privatumas</h2>
+                <h2 class="legal-h2">4. Photos, Model Rights & Privacy</h2>
                 <p class="legal-p">
-                    Fotosesijų metu sukurtas vaizdinis turinys yra saugomas laikantis etikos ir privatumo normų:
+                    Visual material created during sessions is handled according to strict privacy standards:
                 </p>
                 <ul class="legal-list">
-                    <li><strong>Asmeninės komercinės fotosesijos:</strong> Nuotraukos klientui perduodamos per saugias skaitmenines nuorodas. Kliento nuotraukos viešai publikuojamos portfolio, socialiniuose tinkluose ar parodose tik gavus kliento sutikimą.</li>
-                    <li><strong>TFP (Time for Print) fotosesijos:</strong> Anketoje modelis pasirenka, ar leidžia fotografui skelbti atrinktus kadrus savo portfolio ir socialiniuose tinkluose. Negavus leidimo nuotraukos lieka privačios.</li>
+                    <li><strong>Commissioned Shoots:</strong> Delivered via private gallery links. Photos are published publicly in portfolio or social media only with client permission.</li>
+                    <li><strong>TFP Collaborations:</strong> Participants choose on the form whether the photographer may publish selected images. Without consent, files remain private.</li>
                 </ul>
             </section>
 
             <!-- 5. Duomenų perdavimas ir trečiosios šalys -->
             <section class="legal-section">
-                <h2 class="legal-h2">5. Duomenų Perdavimas Tretiesiems Asmenims</h2>
+                <h2 class="legal-h2">5. Sharing Data with Third Parties</h2>
                 <p class="legal-p">
-                    Mes neparduodame, nenuomojame ir neperduodame Jūsų asmens duomenų jokiems rinkodaros brokeriams ar trečiosioms šalims. Duomenys gali būti perduodami tik patikimiems techniniams paslaugų teikėjams:
+                    We never sell, rent or trade personal data to marketing brokers. Data is only processed via trusted technical infrastructure providers:
                 </p>
                 <ul class="legal-list">
-                    <li><strong>Google Cloud & Firebase:</strong> Duomenų bazės (Firestore) ir debesijos paslaugos, atitinkančios griežtus ES duomenų apsaugos standartus.</li>
-                    <li><strong>Google Sheets & Drive integracija:</strong> Užsakymų sinchronizavimui su fotografo asmenine apskaitos sistema naudojamas oficialus Google OAuth autorizavimas pagal „Google API Services User Data Policy“ reikalavimus.</li>
-                    <li><strong>Valstybinės institucijos:</strong> Tik teisės aktų nustatyta tvarka, esant oficialiam reikalavimui (pvz., Valstybinei mokesčių inspekcijai).</li>
+                    <li><strong>Google Cloud & Firebase:</strong> Firestore database and cloud storage adhering to EU data protection standards.</li>
+                    <li><strong>Google Sheets & Drive Integration:</strong> Used solely for booking synchronization via official Google OAuth under the Google API Services User Data Policy.</li>
+                    <li><strong>Public Authorities:</strong> Only when legally required by official tax or regulatory bodies.</li>
                 </ul>
             </section>
 
             <!-- 6. Duomenų saugojimo terminas -->
             <section class="legal-section">
-                <h2 class="legal-h2">6. Duomenų Saugojimo Terminai</h2>
+                <h2 class="legal-h2">6. Data Retention Periods</h2>
                 <p class="legal-p">
-                    Jūsų asmens duomenis saugome ne ilgiau, nei to reikalauja duomenų tvarkymo tikslai:
+                    Personal data is retained only as long as necessary for the stated purposes:
                 </p>
                 <ul class="legal-list">
-                    <li>Rezervacijų ir užklausų duomenys – iki 2 metų po fotosesijos įvykdymo arba užklausos išnagrinėjimo.</li>
-                    <li>Apskaitos ir sąskaitų duomenys – Lietuvos Respublikos teisės aktų nustatytą laikotarpį (iki 10 metų).</li>
-                    <li>Atsiliepimai – tol, kol jie publikuojami svetainėje, arba iki Jūsų prašymo juos pašalinti gavimo.</li>
+                    <li>Booking and inquiry records – up to 2 years after the photoshoot or inquiry resolution.</li>
+                    <li>Accounting and invoice records – kept as required by Lithuanian tax law (up to 10 years).</li>
+                    <li>Reviews – stored while published on the site or until you request removal.</li>
                 </ul>
             </section>
 
             <!-- 7. Jūsų teisės -->
             <section class="legal-section">
-                <h2 class="legal-h2">7. Jūsų Teisės Pagal BDAR</h2>
-                <p class="legal-p">Kaip duomenų subjektas, Jūs turite šias teises:</p>
+                <h2 class="legal-h2">7. Your Rights Under GDPR</h2>
+                <p class="legal-p">Under GDPR, you have the right to:</p>
                 <ul class="legal-list">
-                    <li>Teisę susipažinti su mūsų tvarkomais Jūsų asmens duomenimis;</li>
-                    <li>Teisę reikalauti ištaisyti netikslius ar neišsamius duomenis;</li>
-                    <li>Teisę reikalauti ištrinti duomenis („teisė būti pamirštam“);</li>
-                    <li>Teisę apriboti duomenų tvarkymą;</li>
-                    <li>Teisę į duomenų perkeliamumą;</li>
-                    <li>Teisę bet kada atšaukti duotą sutikimą;</li>
-                    <li>Teisę pateikti skundą Valstybinei duomenų apsaugos inspekcijai (VDAI, L. Sapiegos g. 17, Vilnius, ada.lt), jei manote, kad Jūsų teisės buvo pažeistos.</li>
+                    <li>Request access to the personal data we hold about you;</li>
+                    <li>Request correction of inaccurate or incomplete data;</li>
+                    <li>Request deletion of your data (right to be forgotten);</li>
+                    <li>Request restriction of processing;</li>
+                    <li>Request data portability;</li>
+                    <li>Withdraw consent at any time;</li>
+                    <li>File a complaint with the State Data Protection Inspectorate (VDAI, L. Sapiegos g. 17, Vilnius, ada.lt) if you believe your rights have been infringed.</li>
                 </ul>
                 <p class="legal-p">
-                    Norėdami pasinaudoti bet kuria iš šių teisių, susisiekite su mumis el. paštu: <a href="mailto:info@dominikphotofficial.lt">info@dominikphotofficial.lt</a>. Į užklausas atsakome ne vėliau kaip per 30 kalendorinių dienų.
+                    To exercise any of these rights, email <a href="mailto:info@dominikphotofficial.lt">info@dominikphotofficial.lt</a>. Inquiries are answered within 30 calendar days.
                 </p>
             </section>
 
-            <!-- 8. Slapukai -->
+                        <!-- 8. Slapukai -->
             <section class="legal-section">
-                <h2 class="legal-h2">8. Slapukai (Cookies)</h2>
+                <h2 class="legal-h2">8. Cookies & Consent Management</h2>
                 <p class="legal-p">
-                    Svetainėje naudojami techniniai ir funkciniai slapukai bei naršyklės vietinė saugykla (LocalStorage / SessionStorage), reikalinga administravimo sesijos atpažinimui, kalbos pasirinkimui bei puslapio naršymo sklandumui. Jūs galite valdyti ar ištrinti slapukus savo interneto naršyklės nustatymuose.
+                    This site uses necessary cookies and browser storage for core operation, and—only with your consent—<strong>Google Tag Manager (GTM-WMWJWNML)</strong> and <strong>Google Analytics</strong> under <strong>Google Consent Mode v2</strong>:
+                </p>
+                <ul class="legal-list">
+                    <li><strong>Strictly necessary cookies &amp; local storage (always active):</strong> used for security (<code>security_storage</code>), form submissions, remembering your language and cookie consent preferences (<code>dp_cookie_consent</code>) for 12 months, and admin/private gallery sessions.</li>
+                    <li><strong>Analytics cookies (Google Analytics / GTM):</strong> disabled by default (<code>analytics_storage: denied</code>). Enabled only with your consent to understand which pages and galleries are visited most.</li>
+                    <li><strong>Marketing cookies (GTM):</strong> disabled by default (<code>ad_storage</code>, <code>ad_user_data</code>, <code>ad_personalization: denied</code>). Activated only with your explicit opt-in.</li>
+                </ul>
+                <p class="legal-p">
+                    You can review, update or withdraw your consent at any time by clicking the button below or the "Cookie settings" link in the footer of any page.
+                </p>
+                <p class="legal-p">
+                    <button type="button" class="btn-secondary" data-open-cookie-settings>Open cookie settings</button>
                 </p>
             </section>
 
             <!-- 9. Politikos keitimai -->
             <section class="legal-section">
-                <h2 class="legal-h2">9. Privatumo Politikos Pakeitimai</h2>
+                <h2 class="legal-h2">9. Policy Updates</h2>
                 <p class="legal-p">
-                    Pasiliekame teisę periodiškai atnaujinti šią privatumo politiką. Naujausia versija visada skelbiama šioje interneto svetainėje su nurodyta atnaujinimo data.
+                    We may update this Privacy Policy from time to time. The latest version is always published here with its effective update date.
                 </p>
             </section>
         </div>
@@ -365,13 +389,13 @@
                         <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" width="44" height="44" decoding="async" alt="DP.PORTFOLIO" class="logo-img"></span>
                         <span class="logo-sub">Portfolio</span>
                     </a>
-                    <p class="footer-tagline">Portrait, automotive & event photography and video · Kaunas, Švenčionėliai, Lithuania.</p>
+                    <p class="footer-tagline">Portrait, automotive and event photography & video · Kaunas, Švenčionėliai, Lithuania.</p>
                     <a href="mailto:info@dominikphotofficial.lt" class="footer-email">info@dominikphotofficial.lt</a>
                 </div>
                 <div class="footer-nav-col">
                     <span class="footer-col-label">Navigation</span>
-                    <a href="/en/">Portfolio</a>
-                    <a href="/en/tfp-booking/">TFP Registration</a>
+                    <a href="/en/">Works</a>
+                    <a href="/en/tfp-booking/">TFP Booking</a>
                     <a href="/en/services/">Services</a>
                     <a href="/en/biography/">Biography</a>
                 </div>

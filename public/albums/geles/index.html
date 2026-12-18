@@ -15,28 +15,41 @@
       'ad_user_data': 'denied',
       'ad_personalization': 'denied',
       'analytics_storage': 'denied',
-      'functionality_storage': 'granted',
+      'functionality_storage': 'denied',
+      'personalization_storage': 'denied',
       'security_storage': 'granted',
       'wait_for_update': 500
     });
     (function(){
       try {
-        var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
-        var v = (localStorage.getItem('dp_cookie_consent') || (m && decodeURIComponent(m[1])) || '').toLowerCase();
-        if (v === 'all') {
+        var raw = localStorage.getItem('dp_cookie_consent');
+        if (!raw) {
+          var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
+          raw = m ? decodeURIComponent(m[1]) : '';
+        }
+        var c = null;
+        if (raw) {
+          var lower = raw.trim().toLowerCase();
+          if (lower === 'all') c = { analytics: true, marketing: true };
+          else if (lower === 'necessary') c = { analytics: false, marketing: false };
+          else if (raw.trim().charAt(0) === '{') c = JSON.parse(raw);
+        }
+        if (c && (c.analytics || c.marketing)) {
           gtag('consent', 'update', {
-            'ad_storage': 'granted',
-            'ad_user_data': 'granted',
-            'ad_personalization': 'granted',
-            'analytics_storage': 'granted'
+            'analytics_storage': c.analytics ? 'granted' : 'denied',
+            'functionality_storage': (c.analytics || c.marketing) ? 'granted' : 'denied',
+            'ad_storage': c.marketing ? 'granted' : 'denied',
+            'ad_user_data': c.marketing ? 'granted' : 'denied',
+            'ad_personalization': c.marketing ? 'granted' : 'denied',
+            'personalization_storage': c.marketing ? 'granted' : 'denied'
           });
-          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
         }
       } catch(e){}
     })();
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
     </script>
     <title>Gėlės – Makro Fotografijos Galerija | DP.PORTFOLIO</title>
-    <meta name="description" content="Gamtos trapumas, spalvų niuansai ir žiedų grožis iš arti. Autorinės makro fotografijos ir botaninės kompozicijos natūralioje šviesoje. 26 kadrai.">
+    <meta name="description" content="Gėlių žiedai ir botaninės detalės iš arti – gamtos makro fotografijos natūralioje šviesoje. 26 kadrai.">
     <meta name="keywords" content="Gėlės, makro fotografija, botanikos fotografija, gamtos detalės, DP.PORTFOLIO">
     <meta name="author" content="Dominik Šuškevič, DP.PORTFOLIO">
     <meta name="robots" content="index, follow, max-image-preview:large, max-video-preview:-1">
@@ -51,7 +64,7 @@
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="DP.PORTFOLIO">
     <meta property="og:title" content="Gėlės – Makro Fotografijos Galerija | DP.PORTFOLIO">
-    <meta property="og:description" content="Gamtos trapumas, spalvų niuansai ir žiedų grožis iš arti. Autorinės makro fotografijos ir botaninės kompozicijos natūralioje šviesoje. 26 kadrai.">
+    <meta property="og:description" content="Gėlių žiedai ir botaninės detalės iš arti – gamtos makro fotografijos natūralioje šviesoje. 26 kadrai.">
     <meta property="og:url" content="https://dominikphotofficial.lt/albums/geles/">
     <meta property="og:image" content="https://i.postimg.cc/Dy2Q1ryc/Flower-01.jpg">
     <meta property="og:image:alt" content="Gėlės – makro gamtos fotografija">
@@ -63,7 +76,7 @@
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Gėlės – Makro Fotografijos Galerija | DP.PORTFOLIO">
-    <meta name="twitter:description" content="Gamtos trapumas, spalvų niuansai ir žiedų grožis iš arti. Autorinės makro fotografijos ir botaninės kompozicijos natūralioje šviesoje. 26 kadrai.">
+    <meta name="twitter:description" content="Gėlių žiedai ir botaninės detalės iš arti – gamtos makro fotografijos natūralioje šviesoje. 26 kadrai.">
     <meta name="twitter:image" content="https://i.postimg.cc/Dy2Q1ryc/Flower-01.jpg">
     <meta name="twitter:image:alt" content="Gėlės – makro gamtos fotografija">
 
@@ -80,7 +93,7 @@
           "@id": "https://dominikphotofficial.lt/albums/geles/#gallery",
           "name": "Gėlės",
           "headline": "Gėlės – Makro Fotografijos Galerija | DP.PORTFOLIO",
-          "description": "Gamtos trapumas, spalvų niuansai ir žiedų grožis iš arti. Autorinės makro fotografijos ir botaninės kompozicijos natūralioje šviesoje. 26 kadrai.",
+          "description": "Gėlių žiedai ir botaninės detalės iš arti – gamtos makro fotografijos natūralioje šviesoje. 26 kadrai.",
           "url": "https://dominikphotofficial.lt/albums/geles/",
           "inLanguage": "lt",
           "image": {
@@ -198,12 +211,12 @@
             <div class="album-intro-copy">
 <h2 data-copy="geles-3">Gėlės</h2>
         <div class="divider"></div>
-        <p data-copy="geles-4">Gėlės – tai vienas tobuliausių gamtos kūrinių, pasižymintis begaline formų, tekstūrų ir spalvų įvairove. Šioje serijoje fiksuojami ne tik patys žiedai, bet ir jų santykis su šviesa, sezonų kaita ir subtilus trapumas, kviečiantis pastebėti grožį smulkmenose.</p>
+        <p data-copy="geles-4">Žiedlapiai, rasos lašai ir šviesa iš arti. Šioje makro serijoje sutelkiau dėmesį į augalų tekstūras, natūralias spalvas ir detales, kurių paprastai nepastebime eidami pro šalį.</p>
             </div>
             <div class="album-intro-meta">
                 <div class="album-intro-meta-row">
                     <span class="album-info-label">Apimtis</span>
-                    <span class="album-info-value">26 kadrų</span>
+                    <span class="album-info-value">26 kadrai</span>
                 </div>
                 <div class="album-intro-meta-row">
                     <span class="album-info-label">Vieta</span>

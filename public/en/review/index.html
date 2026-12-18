@@ -12,28 +12,41 @@
       'ad_user_data': 'denied',
       'ad_personalization': 'denied',
       'analytics_storage': 'denied',
-      'functionality_storage': 'granted',
+      'functionality_storage': 'denied',
+      'personalization_storage': 'denied',
       'security_storage': 'granted',
       'wait_for_update': 500
     });
     (function(){
       try {
-        var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
-        var v = (localStorage.getItem('dp_cookie_consent') || (m && decodeURIComponent(m[1])) || '').toLowerCase();
-        if (v === 'all') {
+        var raw = localStorage.getItem('dp_cookie_consent');
+        if (!raw) {
+          var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
+          raw = m ? decodeURIComponent(m[1]) : '';
+        }
+        var c = null;
+        if (raw) {
+          var lower = raw.trim().toLowerCase();
+          if (lower === 'all') c = { analytics: true, marketing: true };
+          else if (lower === 'necessary') c = { analytics: false, marketing: false };
+          else if (raw.trim().charAt(0) === '{') c = JSON.parse(raw);
+        }
+        if (c && (c.analytics || c.marketing)) {
           gtag('consent', 'update', {
-            'ad_storage': 'granted',
-            'ad_user_data': 'granted',
-            'ad_personalization': 'granted',
-            'analytics_storage': 'granted'
+            'analytics_storage': c.analytics ? 'granted' : 'denied',
+            'functionality_storage': (c.analytics || c.marketing) ? 'granted' : 'denied',
+            'ad_storage': c.marketing ? 'granted' : 'denied',
+            'ad_user_data': c.marketing ? 'granted' : 'denied',
+            'ad_personalization': c.marketing ? 'granted' : 'denied',
+            'personalization_storage': c.marketing ? 'granted' : 'denied'
           });
-          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
         }
       } catch(e){}
     })();
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
     </script>
-    <title>Leave a Session Review | DP.PORTFOLIO</title>
-    <meta name="description" content="Share your experience after a photoshoot, video project, or TFP collaboration with DP.PORTFOLIO in Kaunas.">
+    <title>Leave a Review | DP.PORTFOLIO</title>
+    <meta name="description" content="Share your feedback after a photoshoot, event video or TFP collaboration with DP.PORTFOLIO in Kaunas. Reviews are by invitation only.">
     <meta name="robots" content="noindex, follow">
     <link rel="canonical" href="https://dominikphotofficial.lt/en/review/">
     <link rel="alternate" hreflang="lt" href="https://dominikphotofficial.lt/review/">
@@ -86,8 +99,8 @@
     <meta property="og:url" content="https://dominikphotofficial.lt/en/review/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="DP.PORTFOLIO">
-    <meta property="og:title" content="Leave a Session Review | DP.PORTFOLIO">
-    <meta property="og:description" content="Share your experience after a photoshoot, video project, or TFP collaboration with DP.PORTFOLIO in Kaunas.">
+    <meta property="og:title" content="Leave a Review | DP.PORTFOLIO">
+    <meta property="og:description" content="Share your impressions after a photoshoot, video project or TFP shoot with DP.PORTFOLIO in Kaunas.">
     <meta property="og:image" content="https://dominikphotofficial.lt/assets/paslaugos-02.jpg">
     <meta property="og:locale" content="en_US">
     <meta property="og:locale:alternate" content="lt_LT">
@@ -95,18 +108,18 @@
     <meta property="og:locale:alternate" content="ru_RU">
     <meta property="og:locale:alternate" content="ko_KR">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Leave a Session Review | DP.PORTFOLIO">
-    <meta name="twitter:description" content="Share your experience after a photoshoot, video project, or TFP collaboration with DP.PORTFOLIO in Kaunas.">
+    <meta name="twitter:title" content="Leave a Review | DP.PORTFOLIO">
+    <meta name="twitter:description" content="Share your impressions after a photoshoot or TFP project with DP.PORTFOLIO.">
     <meta name="twitter:image" content="https://dominikphotofficial.lt/assets/paslaugos-02.jpg">
     <script type="application/ld+json">
     {
-      "@context": "https://schema.org",
-      "@type": "WebPage",
-      "name": "Leave a Session Review | DP.PORTFOLIO",
-      "description": "Share your experience after a photoshoot, video project, or TFP collaboration with DP.PORTFOLIO in Kaunas.",
-      "url": "https://dominikphotofficial.lt/en/review/",
-      "inLanguage": "en"
-    }
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Leave a Review | DP.PORTFOLIO",
+    "description": "Share your impressions after a photoshoot, video project or TFP shoot with DP.PORTFOLIO in Kaunas.",
+    "url": "https://dominikphotofficial.lt/en/review/",
+    "inLanguage": "en"
+}
     </script>
 </head>
 <body>
@@ -135,18 +148,19 @@
                     <button type="button" class="nav-close" id="nav-close" aria-label="Close menu">&times;</button>
                 </div>
                 <nav class="mobile-nav">
-                    <a href="/en/" class="nav-link"><span class="nav-num">01</span><span class="nav-label-text">Portfolio</span></a>
-                    <a href="/en/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">TFP Registration</span></a>
+                    <a href="/en/" class="nav-link"><span class="nav-num">01</span><span class="nav-label-text">Works</span></a>
+                    <a href="/en/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">TFP Booking</span></a>
                     <a href="/en/services/" class="nav-link"><span class="nav-num">03</span><span class="nav-label-text">Services</span></a>
                     <a href="/en/biography/" class="nav-link"><span class="nav-num">04</span><span class="nav-label-text">Biography</span></a>
                     <a href="/en/about/" class="nav-link"><span class="nav-num">05</span><span class="nav-label-text">About</span></a>
                     <a href="/en/contacts/" class="nav-link"><span class="nav-num">06</span><span class="nav-label-text">Contacts</span></a>
+                    <a href="/en/faq/" class="nav-link nav-secondary"><span class="nav-label-text">FAQ</span></a>
                     <a href="/en/privacy-policy/" class="nav-link nav-secondary"><span class="nav-label-text">Privacy Policy</span></a>
                     <a href="/en/terms-of-service/" class="nav-link nav-secondary"><span class="nav-label-text">Terms of Service</span></a>
                 </nav>
             </div>
             <div class="nav-panel-footer">
-                <div class="nav-panel-langs" aria-label="Kalba">
+                <div class="nav-panel-langs" aria-label="Language">
                     <a href="/review/">LT</a>
                     <a href="/en/review/" class="active">EN</a>
                     <a href="/pl/review/">PL</a>
@@ -164,40 +178,40 @@
     <main class="review-page-container">
         <div class="card-surface">
             <div style="text-align: center; margin-bottom: var(--sp-4);">
-                <span class="feature-kicker" style="display: block; margin-bottom: var(--sp-2);">DP.PORTFOLIO Atsiliepimas</span>
-                <h1 style="font-size: var(--fs-xl); margin-bottom: var(--sp-2);">Share Your Review</h1>
+                <span class="feature-kicker" style="display: block; margin-bottom: var(--sp-2);">DP.PORTFOLIO Review</span>
+                <h1 style="font-size: var(--fs-xl); margin-bottom: var(--sp-2);">Leave Your Review</h1>
                 <p style="color: var(--text-muted); margin: 0;">
-                    Jūsų atsiliepimas padeda kitiems klientams ir modeliams atrasti DP.PORTFOLIO kūrybą. Dėkojame už Jūsų laiką ir pasitikėjimą!
+                    Your review helps future clients and models learn what working with DP.PORTFOLIO is like. Thank you for your time!
                 </p>
             </div>
 
             <div id="review-token-banner" style="display: none; margin-bottom: var(--sp-3); padding: var(--sp-3); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--radius); background: var(--bg-soft); font-size: var(--fs-sm); color: var(--text); line-height: 1.55;"></div>
 
             <div id="review-locked-actions" style="display: none; text-align: center; padding: var(--sp-3) 0; gap: var(--sp-2); justify-content: center; flex-wrap: wrap;">
-                <a href="/en/services/" class="btn-primary">Paslaugos ir Užsakymas</a>
-                <a href="/en/" class="btn-secondary">Grįžti į Portfolio</a>
+                <a href="/en/services/" class="btn-primary">Services & Booking</a>
+                <a href="/en/" class="btn-secondary">Back to Portfolio</a>
             </div>
 
             <div id="review-success-panel" style="display: none; text-align: center; padding: var(--sp-4); border: 1px solid var(--border); border-radius: var(--radius);">
-                <h3 style="color: var(--accent); margin-bottom: var(--sp-2);">Nuoširdus Ačiū Už Jūsų Atsiliepimą!</h3>
+                <h3 style="color: var(--accent); margin-bottom: var(--sp-2);">Thank You for Your Review!</h3>
                 <p style="color: var(--text-muted); margin-bottom: var(--sp-3);">
-                    Jūsų įvertinimas sėkmingai išsaugotas. Po patvirtinimo jis bus publikuotas DP.PORTFOLIO paslaugų ir rekomendacijų skiltyje.
+                    Your review has been saved. Once approved, it will appear in the DP.PORTFOLIO reviews section.
                 </p>
                 <div style="display: flex; gap: var(--sp-2); justify-content: center; flex-wrap: wrap;">
-                    <a href="/en/services/" class="btn-primary">Grįžti į Paslaugas</a>
-                    <a href="/en/" class="btn-secondary">Galerija</a>
+                    <a href="/en/services/" class="btn-primary">Back to Services</a>
+                    <a href="/en/" class="btn-secondary">Gallery</a>
                 </div>
             </div>
 
             <form id="public-review-form" style="display: none;">
                 <div style="margin-bottom: var(--sp-3);">
-                    <label class="form-label" for="rev-client-name">Jūsų Vardas (arba Inicialai) *</label>
-                    <input type="text" id="rev-client-name" class="form-input-control" placeholder="pvz. Karolina V. arba Mantas" required autocomplete="name">
+                    <label class="form-label" for="rev-client-name">Your Name (or Initials) *</label>
+                    <input type="text" id="rev-client-name" class="form-input-control" placeholder="e.g., Karolina V. or Mantas" required autocomplete="name">
                 </div>
 
                 <div style="margin-bottom: var(--sp-3);">
-                    <label class="form-label">Įvertinimas Žvaigždutėmis *</label>
-                    <div class="star-rating-widget" id="star-picker" role="radiogroup" aria-label="Įvertinimas žvaigždutėmis">
+                    <label class="form-label">Star Rating *</label>
+                    <div class="star-rating-widget" id="star-picker" role="radiogroup" aria-label="Star rating">
                         <span class="star-item active" data-rating="1" role="radio" aria-checked="false" tabindex="0">★</span>
                         <span class="star-item active" data-rating="2" role="radio" aria-checked="false" tabindex="0">★</span>
                         <span class="star-item active" data-rating="3" role="radio" aria-checked="false" tabindex="0">★</span>
@@ -208,36 +222,36 @@
                 </div>
 
                 <div style="margin-bottom: var(--sp-3);">
-                    <label class="form-label" for="rev-comment">Jūsų Atsiliepimas ir Įspūdžiai *</label>
-                    <textarea id="rev-comment" class="form-input-control" rows="5" placeholder="Kaip praėjo fotosesija? Kaip vertinate atmosferą, bendravimą ir galutinį retušuotų nuotraukų rezultatą?" required></textarea>
+                    <label class="form-label" for="rev-comment">Your Review & Impressions *</label>
+                    <textarea id="rev-comment" class="form-input-control" rows="5" placeholder="How did the photoshoot go? How would you rate the atmosphere, communication, and the final retouched photos?" required></textarea>
                 </div>
 
                 <div class="review-form-row">
                     <div>
-                        <label class="form-label" for="rev-date">Fotosesijos Data *</label>
+                        <label class="form-label" for="rev-date">Photoshoot Date *</label>
                         <input type="date" id="rev-date" class="form-input-control" required>
                     </div>
                     <div>
-                        <label class="form-label" for="rev-type">Fotosesijos Tipas</label>
+                        <label class="form-label" for="rev-type">Session Type</label>
                         <select id="rev-type" class="form-input-control">
-                            <option value="service" selected>Mokama Fotosesija</option>
-                            <option value="tfp">TFP Projektas (Modelis)</option>
+                            <option value="service" selected>Paid Photoshoot</option>
+                            <option value="tfp">TFP Project (Model)</option>
                         </select>
                     </div>
                 </div>
 
                 <div style="margin-bottom: var(--sp-3);">
-                    <label class="form-label" for="rev-tag">Fotosesijos Tema / Pavadinimas (Neprivaloma)</label>
-                    <input type="text" id="rev-tag" class="form-input-control" placeholder="pvz. Asmeninis portretas Kaune / Poros fotosesija">
+                    <label class="form-label" for="rev-tag">Session Theme / Title (Optional)</label>
+                    <input type="text" id="rev-tag" class="form-input-control" placeholder="e.g., Portrait in Kaunas / Couple photoshoot">
                 </div>
 
                 <div style="margin-bottom: var(--sp-4);">
-                    <label class="form-label" for="rev-link">Nuoroda į Jūsų Instagram / Profilį (Neprivaloma)</label>
-                    <input type="url" id="rev-link" class="form-input-control" placeholder="https://instagram.com/jusu_profilis">
+                    <label class="form-label" for="rev-link">Link to your Instagram / Profile (Optional)</label>
+                    <input type="url" id="rev-link" class="form-input-control" placeholder="https://instagram.com/your_profile">
                 </div>
 
                 <button type="submit" id="submit-review-btn" class="btn-primary" style="width: 100%;">
-                    Pateikti Atsiliepimą &rarr;
+                    Submit Review →
                 </button>
             </form>
         </div>
@@ -251,13 +265,13 @@
                         <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" width="44" height="44" decoding="async" alt="DP.PORTFOLIO" class="logo-img"></span>
                         <span class="logo-sub">Portfolio</span>
                     </a>
-                    <p class="footer-tagline">Portrait, automotive & event photography and video · Kaunas, Švenčionėliai, Lithuania.</p>
+                    <p class="footer-tagline">Portrait, automotive and event photography & video · Kaunas, Švenčionėliai, Lithuania.</p>
                     <a href="mailto:info@dominikphotofficial.lt" class="footer-email">info@dominikphotofficial.lt</a>
                 </div>
                 <div class="footer-nav-col">
                     <span class="footer-col-label">Navigation</span>
-                    <a href="/en/">Portfolio</a>
-                    <a href="/en/tfp-booking/">TFP Registration</a>
+                    <a href="/en/">Works</a>
+                    <a href="/en/tfp-booking/">TFP Booking</a>
                     <a href="/en/services/">Services</a>
                     <a href="/en/biography/">Biography</a>
                 </div>
@@ -265,6 +279,7 @@
                     <span class="footer-col-label">Information</span>
                     <a href="/en/about/">About</a>
                     <a href="/en/contacts/">Contacts</a>
+                    <a href="/en/faq/">FAQ</a>
                     <a href="/en/privacy-policy/">Privacy Policy</a>
                     <a href="/en/terms-of-service/">Terms of Service</a>
                 </div>
@@ -330,14 +345,14 @@
         async function resolveReviewToken() {
             if (!tokenParam) {
                 lockReviewForm(
-                    '<strong>Tik pagal asmeninį kvietimą</strong><br>Atsiliepimą gali pateikti tik klientai ir modeliai, po fotosesijos gavę asmeninę kvietimo nuorodą el. paštu.',
+                    '<strong>By Personal Invitation Only</strong><br>Reviews can only be submitted by clients and models who received a personal invitation link by email after their session.',
                     true
                 );
                 return;
             }
             if (!/^[A-Za-z0-9_-]{8,128}$/.test(tokenParam)) {
                 lockReviewForm(
-                    '<strong>Neteisinga kvietimo nuoroda</strong><br>Kvietimo raktas yra netinkamo formato. Prašome atidaryti nuorodą tiesiai iš gauto el. laiško.',
+                    '<strong>Invalid Invitation Link</strong><br>The invitation key format is invalid. Please open the link directly from your email.',
                     true
                 );
                 return;
@@ -346,7 +361,7 @@
                 const tokenSnap = await getDoc(doc(db, "review_tokens", tokenParam));
                 if (!tokenSnap.exists()) {
                     lockReviewForm(
-                        '<strong>Kvietimas nerastas</strong><br>Ši atsiliepimo nuoroda negalioja arba buvo pašalinta. Atsiliepimus gali pateikti tik pakviesti klientai.',
+                        '<strong>Invitation Not Found</strong><br>This review link is invalid or has been removed.',
                         true
                     );
                     return;
@@ -354,7 +369,7 @@
                 const data = tokenSnap.data();
                 if (data.used === true) {
                     lockReviewForm(
-                        '<strong>Atsiliepimas jau pateiktas</strong><br>Ačiū! Atsiliepimas pagal šį asmeninį kvietimą jau buvo sėkmingai išsaugotas.',
+                        '<strong>Review Already Submitted</strong><br>Thank you! A review for this personal invitation has already been saved.',
                         false
                     );
                     return;
@@ -375,14 +390,14 @@
                 }
 
                 const sessionDesc = data.sessionTag ? ` · ${escapeReviewText(data.sessionTag)}` : '';
-                const typeLabel = data.type === 'tfp' ? 'TFP projektas' : 'Mokama paslauga';
-                showTokenBanner(`<strong>Patvirtintas asmeninis kvietimas</strong> · ${typeLabel}${sessionDesc ? sessionDesc : ''}. Laukai užpildyti automatiškai.`);
+                const typeLabel = data.type === 'tfp' ? 'TFP project' : 'Paid service';
+                showTokenBanner(`<strong>Verified Personal Invitation</strong> · ${typeLabel}${sessionDesc ? sessionDesc : ''}. Fields have been pre-filled.`);
                 if (lockedActions) lockedActions.style.display = 'none';
                 if (form) form.style.display = 'block';
             } catch (err) {
                 console.warn('Review token lookup error:', err);
                 lockReviewForm(
-                    '<strong>Nepavyko patikrinti kvietimo</strong><br>Patikrinkite interneto ryšį ir atidarykite gautą asmeninę nuorodą iš naujo.',
+                    '<strong>Could Not Verify Invitation</strong><br>Check your internet connection and reopen the link from your email.',
                     true
                 );
             }
@@ -437,7 +452,7 @@
 
             if (!verifiedTokenId || !verifiedTokenDoc || verifiedTokenDoc.used === true) {
                 lockReviewForm(
-                    '<strong>Reikalingas galiojantis asmeninis kvietimas</strong><br>Atsiliepimą galima pateikti tik per vienkartinę asmeninę nuorodą, atsiųstą el. paštu.',
+                    '<strong>Valid Invitation Required</strong><br>Reviews can only be submitted using a single-use invitation link sent by email.',
                     true
                 );
                 return;
@@ -452,7 +467,7 @@
                 comment,
                 date,
                 type,
-                sessionTag: sessionTag || (type === 'tfp' ? 'TFP fotosesija' : 'Fotosesija'),
+                sessionTag: sessionTag || (type === 'tfp' ? 'TFP photoshoot' : 'Photoshoot'),
                 reviewLink,
                 status: 'pending',
                 visible: false,
@@ -494,7 +509,7 @@
             } catch(err) {
                 console.error("Review submission error:", err);
                 submitBtn.disabled = false;
-                submitBtn.innerText = 'Pateikti Atsiliepimą →';
+                submitBtn.innerText = 'Submit Review →';
             }
         });
     </script>

@@ -1282,47 +1282,88 @@ onDocumentParsed(() => {
 
     const GTM_ID = 'GTM-WMWJWNML';
     const CONSENT_KEY = 'dp_cookie_consent';
+    const CONSENT_MAX_AGE = 31536000; // 12 months
 
     const COPY = {
         lt: {
             kicker: 'Slapukų nustatymai',
-            text: 'Svetainėje naudojame būtinus funkcinius slapukus ir, jūsų sutikimu, Google Tag Manager analitiką lankomumo gerinimui.',
-            policy: 'Privatumo politika',
+            text: 'Naudojame būtinus slapukus svetainės veikimui, o jūsų sutikimu — Google Tag Manager ir analitiką lankomumo matavimui.',
+            policy: 'Privatumo ir slapukų politika',
             acceptAll: 'Sutinku su visais',
             necessaryOnly: 'Tik būtini',
-            settingsBtn: 'Slapukų nustatymai'
+            customizeBtn: 'Nustatymai',
+            saveBtn: 'Išsaugoti pasirinkimus',
+            settingsBtn: 'Slapukų nustatymai',
+            catNecessaryTitle: 'Būtini',
+            catNecessaryDesc: 'Saugumas, formų veikimas ir kalbos bei slapukų pasirinkimo išsaugojimas (visada įjungti).',
+            catAnalyticsTitle: 'Analitika',
+            catAnalyticsDesc: 'Google Analytics / GTM padeda suprasti, kurie puslapiai ir albumai lankomi dažniausiai.',
+            catMarketingTitle: 'Rinkodara',
+            catMarketingDesc: 'Google reklaminių signalų ir personalizavimo žymos per GTM.'
         },
         en: {
-            kicker: 'Cookie preferences',
-            text: 'We use essential functional cookies and, with your consent, Google Tag Manager analytics to improve the experience.',
-            policy: 'Privacy Policy',
+            kicker: 'Cookie settings',
+            text: 'We use essential cookies to keep the site working and, with your consent, Google Tag Manager and analytics to see which pages visitors use.',
+            policy: 'Privacy & Cookie Policy',
             acceptAll: 'Accept all',
             necessaryOnly: 'Necessary only',
-            settingsBtn: 'Cookie settings'
+            customizeBtn: 'Settings',
+            saveBtn: 'Save preferences',
+            settingsBtn: 'Cookie settings',
+            catNecessaryTitle: 'Necessary',
+            catNecessaryDesc: 'Security, forms, and saving your language and consent choices (always active).',
+            catAnalyticsTitle: 'Analytics',
+            catAnalyticsDesc: 'Google Analytics / GTM helps understand which pages and galleries get visited.',
+            catMarketingTitle: 'Marketing',
+            catMarketingDesc: 'Advertising measurement and personalization signals via GTM.'
         },
         pl: {
             kicker: 'Ustawienia plików cookies',
-            text: 'Używamy niezbędnych plików cookies oraz, za Twoją zgodą, analityki Google Tag Manager w celu ulepszania serwisu.',
-            policy: 'Polityka prywatności',
+            text: 'Używamy niezbędnych plików cookies do działania strony oraz, za Twoją zgodą, Google Tag Manager i analityki odwiedzin.',
+            policy: 'Polityka prywatności i cookies',
             acceptAll: 'Akceptuję wszystkie',
             necessaryOnly: 'Tylko niezbędne',
-            settingsBtn: 'Ustawienia cookies'
+            customizeBtn: 'Ustawienia',
+            saveBtn: 'Zapisz ustawienia',
+            settingsBtn: 'Ustawienia cookies',
+            catNecessaryTitle: 'Niezbędne',
+            catNecessaryDesc: 'Bezpieczeństwo, działanie formularzy oraz zapis wybranego języka i zgód (zawsze aktywne).',
+            catAnalyticsTitle: 'Analityka',
+            catAnalyticsDesc: 'Google Analytics / GTM pomaga sprawdzić, które strony i galerie są odwiedzane.',
+            catMarketingTitle: 'Marketing',
+            catMarketingDesc: 'Znaczniki reklamowe i personalizacja przez Google Tag Manager.'
         },
         ru: {
             kicker: 'Настройки файлов cookie',
-            text: 'Мы используем обязательные функциональные cookie и, с вашего согласия, аналитику Google Tag Manager для улучшения сайта.',
-            policy: 'Политика конфиденциальности',
+            text: 'Мы используем обязательные cookie для работы сайта, а с вашего согласия — Google Tag Manager и аналитику посещений.',
+            policy: 'Политика конфиденциальности и cookie',
             acceptAll: 'Принять все',
             necessaryOnly: 'Только необходимые',
-            settingsBtn: 'Настройки cookie'
+            customizeBtn: 'Настройки',
+            saveBtn: 'Сохранить выбор',
+            settingsBtn: 'Настройки cookie',
+            catNecessaryTitle: 'Обязательные',
+            catNecessaryDesc: 'Безопасность, работа форм и сохранение языка и вашего выбора (всегда активны).',
+            catAnalyticsTitle: 'Аналитика',
+            catAnalyticsDesc: 'Google Analytics / GTM помогает видеть, какие страницы и альбомы просматривают чаще.',
+            catMarketingTitle: 'Маркетинг',
+            catMarketingDesc: 'Рекламные теги и персонализация через Google Tag Manager.'
         },
         kr: {
             kicker: '쿠키 설정',
-            text: '필수 기능 쿠키와 사용자 동의 시 서비스 개선을 위한 Google Tag Manager 분석 도구를 사용합니다.',
-            policy: '개인정보 처리방침',
+            text: '사이트 기본 동작에 필요한 필수 쿠키를 사용하며, 동의 시 방문 통계를 위해 Google Tag Manager 및 분석 도구를 사용합니다.',
+            policy: '개인정보 및 쿠키 처리방침',
             acceptAll: '모두 동의',
             necessaryOnly: '필수 항목만',
-            settingsBtn: '쿠키 설정'
+            customizeBtn: '설정',
+            saveBtn: '선택 저장',
+            settingsBtn: '쿠키 설정',
+            catNecessaryTitle: '필수 쿠키',
+            catNecessaryDesc: '보안, 문의 양식 작동, 언어 및 동의 설정 저장에 필요합니다 (항상 활성).',
+            catAnalyticsTitle: '분석',
+            catAnalyticsDesc: 'Google Analytics / GTM을 통해 많이 보는 페이지와 앨범을 파악합니다.',
+            catMarketingTitle: '마케팅',
+            catMarketingDesc: 'GTM을 통한 광고 측정 및 맞춤 설정 신호입니다.'
         }
     };
 
@@ -1335,26 +1376,55 @@ onDocumentParsed(() => {
         return COPY[htmlLang] ? htmlLang : 'lt';
     }
 
+    function normalizePrefs(raw) {
+        if (!raw) return null;
+        if (typeof raw === 'string') {
+            const trimmed = raw.trim().toLowerCase();
+            if (trimmed === 'all') return { necessary: true, analytics: true, marketing: true };
+            if (trimmed === 'necessary') return { necessary: true, analytics: false, marketing: false };
+            try {
+                raw = JSON.parse(raw);
+            } catch (e) {
+                return null;
+            }
+        }
+        if (raw && typeof raw === 'object') {
+            return {
+                necessary: true,
+                analytics: Boolean(raw.analytics),
+                marketing: Boolean(raw.marketing)
+            };
+        }
+        return null;
+    }
+
     function readConsent() {
         try {
-            const fromLs = (localStorage.getItem(CONSENT_KEY) || '').toLowerCase();
-            if (fromLs === 'all' || fromLs === 'necessary') return fromLs;
+            const fromLs = normalizePrefs(localStorage.getItem(CONSENT_KEY));
+            if (fromLs) return fromLs;
         } catch (e) {}
         try {
             const match = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
-            const fromCookie = match ? decodeURIComponent(match[1]).toLowerCase() : '';
-            if (fromCookie === 'all' || fromCookie === 'necessary') return fromCookie;
+            const fromCookie = match ? normalizePrefs(decodeURIComponent(match[1])) : null;
+            if (fromCookie) return fromCookie;
         } catch (e) {}
-        return '';
+        return null;
     }
 
-    function writeConsent(choice) {
+    function writeConsent(prefs) {
+        const payload = JSON.stringify({
+            v: 2,
+            necessary: true,
+            analytics: Boolean(prefs.analytics),
+            marketing: Boolean(prefs.marketing),
+            updatedAt: new Date().toISOString()
+        });
         try {
-            localStorage.setItem(CONSENT_KEY, choice);
+            localStorage.setItem(CONSENT_KEY, payload);
         } catch (e) {}
         try {
             const isHttps = window.location.protocol === 'https:';
-            document.cookie = `${CONSENT_KEY}=${encodeURIComponent(choice)}; path=/; max-age=15552000; SameSite=Lax${isHttps ? '; Secure' : ''}`;
+            document.cookie = `${CONSENT_KEY}=${encodeURIComponent(payload)}; path=/; max-age=${CONSENT_MAX_AGE}; SameSite=Lax${isHttps ? '; Secure' : ''}`;
         } catch (e) {}
     }
 
@@ -1376,26 +1446,25 @@ onDocumentParsed(() => {
         document.head.appendChild(sc);
     }
 
-    function applyConsentChoice(choice) {
+    function applyConsentChoice(prefs) {
+        const p = normalizePrefs(prefs) || { necessary: true, analytics: false, marketing: false };
         const gtag = ensureGtag();
-        if (choice === 'all') {
-            gtag('consent', 'update', {
-                ad_storage: 'granted',
-                ad_user_data: 'granted',
-                ad_personalization: 'granted',
-                analytics_storage: 'granted'
-            });
-            window.dataLayer.push({ event: 'dp_consent_updated', cookie_consent: 'all' });
-            loadGtmScriptOnce();
-        } else {
-            gtag('consent', 'update', {
-                ad_storage: 'denied',
-                ad_user_data: 'denied',
-                ad_personalization: 'denied',
-                analytics_storage: 'denied'
-            });
-            window.dataLayer.push({ event: 'dp_consent_updated', cookie_consent: 'necessary' });
-        }
+        gtag('consent', 'update', {
+            ad_storage: p.marketing ? 'granted' : 'denied',
+            ad_user_data: p.marketing ? 'granted' : 'denied',
+            ad_personalization: p.marketing ? 'granted' : 'denied',
+            analytics_storage: p.analytics ? 'granted' : 'denied',
+            functionality_storage: (p.analytics || p.marketing) ? 'granted' : 'denied',
+            personalization_storage: p.marketing ? 'granted' : 'denied',
+            security_storage: 'granted'
+        });
+        window.dataLayer.push({
+            event: 'dp_consent_updated',
+            cookie_consent: p.analytics && p.marketing ? 'all' : (p.analytics || p.marketing ? 'custom' : 'necessary'),
+            consent_analytics: p.analytics,
+            consent_marketing: p.marketing
+        });
+        loadGtmScriptOnce();
     }
 
     function removeBanner() {
@@ -1403,13 +1472,26 @@ onDocumentParsed(() => {
         if (existing) existing.remove();
     }
 
-    function showBanner() {
-        if (document.getElementById('dp-cookie-banner')) return;
+    function showBanner(expandSettings) {
+        let bar = document.getElementById('dp-cookie-banner');
+        if (bar) {
+            if (expandSettings) {
+                const panel = bar.querySelector('#dp-cookie-settings-panel');
+                const toggleBtn = bar.querySelector('[data-cookie-toggle-settings]');
+                if (panel && toggleBtn) {
+                    panel.hidden = false;
+                    toggleBtn.setAttribute('aria-expanded', 'true');
+                }
+            }
+            return;
+        }
+
         const lang = detectLang();
         const c = COPY[lang] || COPY.lt;
         const policyUrl = (lang === 'lt' ? '/' : `/${lang}/`) + 'privacy-policy/';
+        const current = readConsent() || { necessary: true, analytics: false, marketing: false };
 
-        const bar = document.createElement('aside');
+        bar = document.createElement('aside');
         bar.id = 'dp-cookie-banner';
         bar.className = 'cookie-consent-bar';
         bar.setAttribute('role', 'dialog');
@@ -1423,15 +1505,75 @@ onDocumentParsed(() => {
                     <p>${c.text} <a href="${policyUrl}">${c.policy}</a>.</p>
                 </div>
                 <div class="cookie-consent-actions">
+                    <button type="button" class="cookie-btn-ghost" data-cookie-toggle-settings aria-expanded="${expandSettings ? 'true' : 'false'}" aria-controls="dp-cookie-settings-panel">${c.customizeBtn}</button>
                     <button type="button" class="cookie-btn-secondary" data-cookie-choice="necessary">${c.necessaryOnly}</button>
                     <button type="button" class="cookie-btn-primary" data-cookie-choice="all">${c.acceptAll}</button>
                 </div>
             </div>
+            <div id="dp-cookie-settings-panel" class="cookie-settings-panel"${expandSettings ? '' : ' hidden'}>
+                <div class="cookie-settings-list">
+                    <div class="cookie-cat-card">
+                        <div class="cookie-cat-info">
+                            <strong>${c.catNecessaryTitle}</strong>
+                            <span>${c.catNecessaryDesc}</span>
+                        </div>
+                        <label class="cookie-switch" aria-label="${c.catNecessaryTitle}">
+                            <input type="checkbox" checked disabled>
+                            <span class="cookie-switch-track"></span>
+                        </label>
+                    </div>
+                    <div class="cookie-cat-card">
+                        <div class="cookie-cat-info">
+                            <strong>${c.catAnalyticsTitle}</strong>
+                            <span>${c.catAnalyticsDesc}</span>
+                        </div>
+                        <label class="cookie-switch" aria-label="${c.catAnalyticsTitle}">
+                            <input type="checkbox" id="dp-consent-analytics"${current.analytics ? ' checked' : ''}>
+                            <span class="cookie-switch-track"></span>
+                        </label>
+                    </div>
+                    <div class="cookie-cat-card">
+                        <div class="cookie-cat-info">
+                            <strong>${c.catMarketingTitle}</strong>
+                            <span>${c.catMarketingDesc}</span>
+                        </div>
+                        <label class="cookie-switch" aria-label="${c.catMarketingTitle}">
+                            <input type="checkbox" id="dp-consent-marketing"${current.marketing ? ' checked' : ''}>
+                            <span class="cookie-switch-track"></span>
+                        </label>
+                    </div>
+                </div>
+                <div class="cookie-settings-footer">
+                    <button type="button" class="cookie-btn-primary" data-cookie-choice="custom">${c.saveBtn}</button>
+                </div>
+            </div>
         `;
+
+        const settingsToggle = bar.querySelector('[data-cookie-toggle-settings]');
+        const settingsPanel = bar.querySelector('#dp-cookie-settings-panel');
+        if (settingsToggle && settingsPanel) {
+            settingsToggle.addEventListener('click', () => {
+                const isOpen = !settingsPanel.hidden;
+                settingsPanel.hidden = isOpen;
+                settingsToggle.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+            });
+        }
 
         bar.querySelectorAll('[data-cookie-choice]').forEach((btn) => {
             btn.addEventListener('click', () => {
-                const choice = btn.getAttribute('data-cookie-choice') === 'all' ? 'all' : 'necessary';
+                const mode = btn.getAttribute('data-cookie-choice');
+                let choice;
+                if (mode === 'all') {
+                    choice = { necessary: true, analytics: true, marketing: true };
+                } else if (mode === 'custom') {
+                    choice = {
+                        necessary: true,
+                        analytics: Boolean(bar.querySelector('#dp-consent-analytics')?.checked),
+                        marketing: Boolean(bar.querySelector('#dp-consent-marketing')?.checked)
+                    };
+                } else {
+                    choice = { necessary: true, analytics: false, marketing: false };
+                }
                 writeConsent(choice);
                 applyConsentChoice(choice);
                 removeBanner();
@@ -1450,21 +1592,29 @@ onDocumentParsed(() => {
         btn.type = 'button';
         btn.className = 'footer-cookie-btn';
         btn.textContent = c.settingsBtn;
-        btn.addEventListener('click', showBanner);
+        btn.addEventListener('click', () => showBanner(true));
         footerBrandCopy.appendChild(btn);
     }
 
-    window.openCookiePreferences = showBanner;
+    window.openCookiePreferences = (expand = true) => showBanner(Boolean(expand));
+
+    document.addEventListener('click', (event) => {
+        const trigger = event.target.closest('[data-open-cookie-settings]');
+        if (!trigger) return;
+        event.preventDefault();
+        showBanner(true);
+    });
 
     onDocumentParsed(() => {
         injectFooterSettingsButton();
         const pathname = window.location.pathname || '/';
         const isPrivateUtility = pathname.startsWith('/admin') || pathname.startsWith('/client-gallery');
         const saved = readConsent();
-        if (saved === 'all') {
-            applyConsentChoice('all');
-        } else if (!saved && !isPrivateUtility) {
-            showBanner();
+        if (saved) {
+            applyConsentChoice(saved);
+        } else if (!isPrivateUtility) {
+            loadGtmScriptOnce();
+            showBanner(false);
         }
     });
 })();

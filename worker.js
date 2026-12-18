@@ -102,6 +102,19 @@ export default {
             return assetRes;
         }
 
+        const langMatch = pathname.match(LANG_PREFIX_RE);
+        const notFoundPath = langMatch ? `/${langMatch[1].toLowerCase()}/404/` : '/404/';
+        const notFoundRes = await env.ASSETS.fetch(new Request(new URL(notFoundPath, request.url), {
+            method: 'GET',
+            headers: request.headers
+        }));
+        if (notFoundRes.ok) {
+            return new Response(notFoundRes.body, {
+                status: 404,
+                headers: { 'content-type': 'text/html; charset=utf-8' }
+            });
+        }
+
         return new Response('Puslapis nerastas (404)', {
             status: 404,
             headers: { 'content-type': 'text/plain; charset=utf-8' }

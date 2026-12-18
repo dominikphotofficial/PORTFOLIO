@@ -15,28 +15,41 @@
       'ad_user_data': 'denied',
       'ad_personalization': 'denied',
       'analytics_storage': 'denied',
-      'functionality_storage': 'granted',
+      'functionality_storage': 'denied',
+      'personalization_storage': 'denied',
       'security_storage': 'granted',
       'wait_for_update': 500
     });
     (function(){
       try {
-        var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
-        var v = (localStorage.getItem('dp_cookie_consent') || (m && decodeURIComponent(m[1])) || '').toLowerCase();
-        if (v === 'all') {
+        var raw = localStorage.getItem('dp_cookie_consent');
+        if (!raw) {
+          var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
+          raw = m ? decodeURIComponent(m[1]) : '';
+        }
+        var c = null;
+        if (raw) {
+          var lower = raw.trim().toLowerCase();
+          if (lower === 'all') c = { analytics: true, marketing: true };
+          else if (lower === 'necessary') c = { analytics: false, marketing: false };
+          else if (raw.trim().charAt(0) === '{') c = JSON.parse(raw);
+        }
+        if (c && (c.analytics || c.marketing)) {
           gtag('consent', 'update', {
-            'ad_storage': 'granted',
-            'ad_user_data': 'granted',
-            'ad_personalization': 'granted',
-            'analytics_storage': 'granted'
+            'analytics_storage': c.analytics ? 'granted' : 'denied',
+            'functionality_storage': (c.analytics || c.marketing) ? 'granted' : 'denied',
+            'ad_storage': c.marketing ? 'granted' : 'denied',
+            'ad_user_data': c.marketing ? 'granted' : 'denied',
+            'ad_personalization': c.marketing ? 'granted' : 'denied',
+            'personalization_storage': c.marketing ? 'granted' : 'denied'
           });
-          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
         }
       } catch(e){}
     })();
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
     </script>
     <title>VDU Botanikos Sodas Kaune – Galerija | DP.PORTFOLIO</title>
-    <meta name="description" content="VDU Botanikos sodas Kaune: oranžerijos egzotika, gausios augalų kolekcijos ir gamtos harmonija įvairiais metų laikais autorinėse nuotraukose. 18 kadrų.">
+    <meta name="description" content="VDU Botanikos sodas Kaune: oranžerijos augalai, gausios kolekcijos ir skirtingų sezonų nuotraukos. 18 kadrų.">
     <meta name="keywords" content="VDU Botanikos sodas, Kaunas, botanikos fotografija, augalai, oranžerija, DP.PORTFOLIO">
     <meta name="author" content="Dominik Šuškevič, DP.PORTFOLIO">
     <meta name="robots" content="index, follow, max-image-preview:large, max-video-preview:-1">
@@ -51,7 +64,7 @@
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="DP.PORTFOLIO">
     <meta property="og:title" content="VDU Botanikos Sodas Kaune – Galerija | DP.PORTFOLIO">
-    <meta property="og:description" content="VDU Botanikos sodas Kaune: oranžerijos egzotika, gausios augalų kolekcijos ir gamtos harmonija įvairiais metų laikais autorinėse nuotraukose. 18 kadrų.">
+    <meta property="og:description" content="VDU Botanikos sodas Kaune: oranžerijos augalai, gausios kolekcijos ir skirtingų sezonų nuotraukos. 18 kadrų.">
     <meta property="og:url" content="https://dominikphotofficial.lt/albums/vdu-sodas/">
     <meta property="og:image" content="https://i.postimg.cc/HL0Fv0Xk/vdu-botanikos-sodas-01.jpg">
     <meta property="og:image:alt" content="VDU Botanikos sodas Kaune fotografijų galerija">
@@ -63,7 +76,7 @@
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="VDU Botanikos Sodas Kaune – Galerija | DP.PORTFOLIO">
-    <meta name="twitter:description" content="VDU Botanikos sodas Kaune: oranžerijos egzotika, gausios augalų kolekcijos ir gamtos harmonija įvairiais metų laikais autorinėse nuotraukose. 18 kadrų.">
+    <meta name="twitter:description" content="VDU Botanikos sodas Kaune: oranžerijos augalai, gausios kolekcijos ir skirtingų sezonų nuotraukos. 18 kadrų.">
     <meta name="twitter:image" content="https://i.postimg.cc/HL0Fv0Xk/vdu-botanikos-sodas-01.jpg">
     <meta name="twitter:image:alt" content="VDU Botanikos sodas Kaune fotografijų galerija">
 
@@ -80,7 +93,7 @@
           "@id": "https://dominikphotofficial.lt/albums/vdu-sodas/#gallery",
           "name": "VDU Botanikos Sodas",
           "headline": "VDU Botanikos Sodas Kaune – Galerija | DP.PORTFOLIO",
-          "description": "VDU Botanikos sodas Kaune: oranžerijos egzotika, gausios augalų kolekcijos ir gamtos harmonija įvairiais metų laikais autorinėse nuotraukose. 18 kadrų.",
+          "description": "VDU Botanikos sodas Kaune: oranžerijos augalai, gausios kolekcijos ir skirtingų sezonų nuotraukos. 18 kadrų.",
           "url": "https://dominikphotofficial.lt/albums/vdu-sodas/",
           "inLanguage": "lt",
           "image": {
@@ -198,7 +211,7 @@
             <div class="album-intro-copy">
 <h2 data-copy="vdu-sodas-3">VDU Botanikos Sodas</h2>
         <div class="divider"></div>
-        <p data-copy="vdu-sodas-4">Viena turtingiausių augalų karalysčių Baltijos šalyse. Istorinė aplinka, oranžerija ir sezonų kaita.</p>
+        <p data-copy="vdu-sodas-4">Vienas gausiausių augalų kolekcijomis botanikos sodų Baltijos šalyse. Šioje serijoje – istorinė Fredos dvaro aplinka, oranžerija ir besikeičiantys metų laikai.</p>
             </div>
             <div class="album-intro-meta">
                 <div class="album-intro-meta-row">

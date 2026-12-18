@@ -15,29 +15,42 @@
       'ad_user_data': 'denied',
       'ad_personalization': 'denied',
       'analytics_storage': 'denied',
-      'functionality_storage': 'granted',
+      'functionality_storage': 'denied',
+      'personalization_storage': 'denied',
       'security_storage': 'granted',
       'wait_for_update': 500
     });
     (function(){
       try {
-        var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
-        var v = (localStorage.getItem('dp_cookie_consent') || (m && decodeURIComponent(m[1])) || '').toLowerCase();
-        if (v === 'all') {
+        var raw = localStorage.getItem('dp_cookie_consent');
+        if (!raw) {
+          var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
+          raw = m ? decodeURIComponent(m[1]) : '';
+        }
+        var c = null;
+        if (raw) {
+          var lower = raw.trim().toLowerCase();
+          if (lower === 'all') c = { analytics: true, marketing: true };
+          else if (lower === 'necessary') c = { analytics: false, marketing: false };
+          else if (raw.trim().charAt(0) === '{') c = JSON.parse(raw);
+        }
+        if (c && (c.analytics || c.marketing)) {
           gtag('consent', 'update', {
-            'ad_storage': 'granted',
-            'ad_user_data': 'granted',
-            'ad_personalization': 'granted',
-            'analytics_storage': 'granted'
+            'analytics_storage': c.analytics ? 'granted' : 'denied',
+            'functionality_storage': (c.analytics || c.marketing) ? 'granted' : 'denied',
+            'ad_storage': c.marketing ? 'granted' : 'denied',
+            'ad_user_data': c.marketing ? 'granted' : 'denied',
+            'ad_personalization': c.marketing ? 'granted' : 'denied',
+            'personalization_storage': c.marketing ? 'granted' : 'denied'
           });
-          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
         }
       } catch(e){}
     })();
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
     </script>
-    <title>Заявка на TFP-фотосессию | DP.PORTFOLIO Каунас</title>
-    <meta name="description" content="Подайте заявку на бесплатную творческую TFP-съёмку в Каунасе или Швенчёнеляй и получите 10–15 обработанных кадров в полном разрешении.">
-    <meta name="keywords" content="TFP Каунас, бесплатная фотосессия Литва, DP.PORTFOLIO">
+    <title>TFP Фотосессия в Каунасе – Регистрация | DP.PORTFOLIO</title>
+    <meta name="description" content="Бесплатные TFP-фотосессии в Каунасе: портреты, автомобили и творческие идеи. Заполните анкету и получите 10–15 готовых фотографий.">
+    <meta name="keywords" content="TFP фотосессия Каунас, бесплатная съёмка Каунас, поиск моделей Каунас, портретная съёмка TFP, DP.PORTFOLIO">
     <meta name="author" content="Dominik Šuškevič, DP.PORTFOLIO">
     <meta name="robots" content="index, follow, max-image-preview:large, max-video-preview:-1">
     <link rel="canonical" href="https://dominikphotofficial.lt/ru/tfp-booking/">
@@ -49,23 +62,23 @@
     <link rel="alternate" hreflang="x-default" href="https://dominikphotofficial.lt/tfp-booking/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="DP.PORTFOLIO">
-    <meta property="og:title" content="Заявка на TFP-фотосессию | DP.PORTFOLIO Каунас">
-    <meta property="og:description" content="Подайте заявку на бесплатную творческую TFP-съёмку в Каунасе или Швенчёнеляй и получите 10–15 обработанных кадров в полном разрешении.">
+    <meta property="og:title" content="TFP Фотосессия в Каунасе – Регистрация | DP.PORTFOLIO">
+    <meta property="og:description" content="Бесплатные TFP-фотосессии в Каунасе: портреты, автомобили и творческие идеи. Заполните анкету и получите 10–15 готовых фотографий.">
     <meta property="og:url" content="https://dominikphotofficial.lt/ru/tfp-booking/">
     <meta property="og:image" content="https://dominikphotofficial.lt/assets/tfp-01.jpg">
     <meta property="og:image:width" content="670">
     <meta property="og:image:height" content="800">
-    <meta property="og:image:alt" content="TFP portretinė fotosesija Kaune – DP.PORTFOLIO">
+    <meta property="og:image:alt" content="Портретная TFP-фотосессия в Каунасе – DP.PORTFOLIO">
     <meta property="og:locale" content="ru_RU">
     <meta property="og:locale:alternate" content="lt_LT">
     <meta property="og:locale:alternate" content="en_US">
     <meta property="og:locale:alternate" content="pl_PL">
     <meta property="og:locale:alternate" content="ko_KR">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Заявка на TFP-фотосессию | DP.PORTFOLIO Каунас">
-    <meta name="twitter:description" content="Подайте заявку на бесплатную творческую TFP-съёмку в Каунасе или Швенчёнеляй и получите 10–15 обработанных кадров в полном разрешении.">
+    <meta name="twitter:title" content="TFP Фотосессия в Каунасе – Регистрация | DP.PORTFOLIO">
+    <meta name="twitter:description" content="Бесплатные TFP-фотосессии в Каунасе: портреты, авто и творческие проекты. Подайте заявку.">
     <meta name="twitter:image" content="https://dominikphotofficial.lt/assets/tfp-01.jpg">
-    <meta name="twitter:image:alt" content="TFP portretinė fotosesija Kaune – DP.PORTFOLIO">
+    <meta name="twitter:image:alt" content="Портретная TFP-фотосессия в Каунасе – DP.PORTFOLIO">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <link rel="stylesheet" href="/style.css">
@@ -405,105 +418,105 @@
 
     <script type="application/ld+json">
     {
-      "@context": "https://schema.org",
-      "@graph": [
+    "@context": "https://schema.org",
+    "@graph": [
         {
-          "@type": "WebPage",
-          "@id": "https://dominikphotofficial.lt/ru/tfp-booking/#webpage",
-          "url": "https://dominikphotofficial.lt/ru/tfp-booking/",
-          "name": "Заявка на TFP-фотосессию | DP.PORTFOLIO Каунас",
-          "description": "Подайте заявку на бесплатную творческую TFP-съёмку в Каунасе или Швенчёнеляй и получите 10–15 обработанных кадров в полном разрешении.",
-          "inLanguage": "ru",
-          "isPartOf": {
-            "@id": "https://dominikphotofficial.lt/#website"
-          },
-          "breadcrumb": {
-            "@id": "https://dominikphotofficial.lt/tfp-booking/#breadcrumb"
-          }
-        },
-        {
-          "@type": "BreadcrumbList",
-          "@id": "https://dominikphotofficial.lt/tfp-booking/#breadcrumb",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "Главная",
-              "item": "https://dominikphotofficial.lt/ru/"
+            "@type": "WebPage",
+            "@id": "https://dominikphotofficial.lt/ru/tfp-booking/#webpage",
+            "url": "https://dominikphotofficial.lt/ru/tfp-booking/",
+            "name": "TFP Фотосессия в Каунасе – Регистрация | DP.PORTFOLIO",
+            "description": "Бесплатные TFP-фотосессии в Каунасе: портреты, автомобили и творческие идеи. Заполните анкету и получите 10–15 готовых фотографий.",
+            "inLanguage": "ru",
+            "isPartOf": {
+                "@id": "https://dominikphotofficial.lt/#website"
             },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "TFP Registracija",
-              "item": "https://dominikphotofficial.lt/ru/tfp-booking/"
+            "breadcrumb": {
+                "@id": "https://dominikphotofficial.lt/ru/tfp-booking/#breadcrumb"
             }
-          ]
         },
         {
-          "@type": "Service",
-          "@id": "https://dominikphotofficial.lt/tfp-booking/#service",
-          "name": "TFP Fotosesija Kaune",
-          "serviceType": "TFP (Time for Print) fotografija",
-          "description": "Nemokamos TFP фотосессии в Каунасе žmonėms, norintiems įgyvendinti idėją prieš kamerą ir gauti 10–15 paruoštų nuotraukų.",
-          "provider": {
-            "@type": [
-              "ProfessionalService",
-              "LocalBusiness"
+            "@type": "BreadcrumbList",
+            "@id": "https://dominikphotofficial.lt/ru/tfp-booking/#breadcrumb",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "name": "Главная",
+                    "item": "https://dominikphotofficial.lt/ru/"
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "name": "TFP Заявка",
+                    "item": "https://dominikphotofficial.lt/ru/tfp-booking/"
+                }
+            ]
+        },
+        {
+            "@type": "Service",
+            "@id": "https://dominikphotofficial.lt/ru/tfp-booking/#service",
+            "name": "TFP Фотосессия в Каунасе",
+            "serviceType": "TFP (Time for Print) fotografija",
+            "description": "Бесплатные TFP-съёмки в Каунасе для тех, кто хочет воплотить идею перед камерой и получить 10–15 готовых фото.",
+            "provider": {
+                "@type": [
+                    "ProfessionalService",
+                    "LocalBusiness"
+                ],
+                "@id": "https://dominikphotofficial.lt/#organization",
+                "name": "DP.PORTFOLIO",
+                "telephone": "+37062337615",
+                "email": "info@dominikphotofficial.lt"
+            },
+            "areaServed": [
+                {
+                    "@type": "City",
+                    "name": "Каунас"
+                },
+                {
+                    "@type": "City",
+                    "name": "Швянчёнеляй"
+                }
             ],
-            "@id": "https://dominikphotofficial.lt/#organization",
-            "name": "DP.PORTFOLIO",
-            "telephone": "+37062337615",
-            "email": "info@dominikphotofficial.lt"
-          },
-          "areaServed": [
-            {
-              "@type": "City",
-              "name": "Kaunas"
-            },
-            {
-              "@type": "City",
-              "name": "Švenčionėliai"
+            "offers": {
+                "@type": "Offer",
+                "price": "0.00",
+                "priceCurrency": "EUR",
+                "url": "https://dominikphotofficial.lt/ru/tfp-booking/"
             }
-          ],
-          "offers": {
-            "@type": "Offer",
-            "price": "0.00",
-            "priceCurrency": "EUR",
-            "url": "https://dominikphotofficial.lt/tfp-booking/"
-          }
         },
         {
-          "@type": "HowTo",
-          "name": "Kaip vyksta TFP fotosesijos registracija",
-          "step": [
-            {
-              "@type": "HowToStep",
-              "position": 1,
-              "name": "Anketos pildymas",
-              "text": "Aprašykite savo idėją, pridėkite profilį ir pasirinkite patogią datą."
-            },
-            {
-              "@type": "HowToStep",
-              "position": 2,
-              "name": "Idėjos suderinimas",
-              "text": "Susisiekiu per 24–48 val., aptariame aprangą ir tikslią vietą."
-            },
-            {
-              "@type": "HowToStep",
-              "position": 3,
-              "name": "Fotosesija (1–2 val.)",
-              "text": "Laisva fotosesija Kaune arba kitoje sutartoje lauko vietoje."
-            },
-            {
-              "@type": "HowToStep",
-              "position": 4,
-              "name": "Nuotraukų gavimas",
-              "text": "Nuotraukas suredaguoju per 7–14 darbo dienų ir atsiunčiu privačią Wfolio galeriją."
-            }
-          ]
+            "@type": "HowTo",
+            "name": "Как проходит запись на TFP-фотосессию",
+            "step": [
+                {
+                    "@type": "HowToStep",
+                    "position": 1,
+                    "name": "Заполнение анкеты",
+                    "text": "Опишите идею, добавьте профиль и выберите удобную дату."
+                },
+                {
+                    "@type": "HowToStep",
+                    "position": 2,
+                    "name": "Согласование идеи",
+                    "text": "Свяжусь в течение 24–48 часов, обсудим образ и точную локацию."
+                },
+                {
+                    "@type": "HowToStep",
+                    "position": 3,
+                    "name": "Фотосессия (1–2 часа)",
+                    "text": "Спокойная съёмка в Каунасе или на другой оговорённой локации."
+                },
+                {
+                    "@type": "HowToStep",
+                    "position": 4,
+                    "name": "Получение фото",
+                    "text": "Обработаю снимки за 7–14 рабочих дней и отправлю закрытую галерею Wfolio."
+                }
+            ]
         }
-      ]
-    }
+    ]
+}
     </script>
 </head>
 <body>
@@ -514,7 +527,7 @@
         <div class="header-container">
             <a href="/ru/" class="logo" aria-label="DP.PORTFOLIO">
                 <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" width="44" height="44" decoding="async" alt="DP.PORTFOLIO" class="logo-img"></span>
-                <span class="logo-sub">Portfolio</span>
+                <span class="logo-sub">Портфолио</span>
             </a>
             <button type="button" class="burger" id="burger-menu" aria-label="Открыть меню" aria-expanded="false" aria-controls="nav-overlay">
                 <span></span>
@@ -533,18 +546,18 @@
                 </div>
                 <nav class="mobile-nav">
                     <a href="/ru/" class="nav-link"><span class="nav-num">01</span><span class="nav-label-text">Работы</span></a>
-                    <a href="/ru/tfp-booking/" class="nav-link active"><span class="nav-num">02</span><span class="nav-label-text">TFP Регистрация</span></a>
+                    <a href="/ru/tfp-booking/" class="nav-link active"><span class="nav-num">02</span><span class="nav-label-text">TFP Заявка</span></a>
                     <a href="/ru/services/" class="nav-link"><span class="nav-num">03</span><span class="nav-label-text">Услуги</span></a>
                     <a href="/ru/biography/" class="nav-link"><span class="nav-num">04</span><span class="nav-label-text">Биография</span></a>
                     <a href="/ru/about/" class="nav-link"><span class="nav-num">05</span><span class="nav-label-text">О проекте</span></a>
                     <a href="/ru/contacts/" class="nav-link"><span class="nav-num">06</span><span class="nav-label-text">Контакты</span></a>
-                    <a href="/ru/faq/" class="nav-link nav-secondary"><span class="nav-label-text">FAQ</span></a>
+                    <a href="/ru/faq/" class="nav-link nav-secondary"><span class="nav-label-text">Частые вопросы</span></a>
                     <a href="/ru/privacy-policy/" class="nav-link nav-secondary"><span class="nav-label-text">Политика конфиденциальности</span></a>
                     <a href="/ru/terms-of-service/" class="nav-link nav-secondary"><span class="nav-label-text">Условия оказания услуг</span></a>
                 </nav>
             </div>
             <div class="nav-panel-footer">
-                <div class="nav-panel-langs" aria-label="Kalba">
+                <div class="nav-panel-langs" aria-label="Язык">
                     <a href="/tfp-booking/">LT</a>
                     <a href="/en/tfp-booking/">EN</a>
                     <a href="/pl/tfp-booking/">PL</a>
@@ -563,98 +576,98 @@
         <div class="tfp-split-layout">
             <!-- Left Info Column -->
             <div class="tfp-info-col fade-in-up">
-                <span class="tfp-tag">Kūrybinis bendradarbiavimas · Kaunas</span>
-                <h1 class="tfp-title" data-copy="tfp-booking-1">TFP Fotosesija Kaune</h1>
+                <span class="tfp-tag">Творческое сотрудничество · Каунас</span>
+                <h1 class="tfp-title" data-copy="tfp-booking-1">TFP Фотосессия в Каунасе</h1>
                 
                 <p class="tfp-desc-lead">
-                    Ieškau žmonių, porų ir automobilių savininkų bendriems fotografijos projektams.
-                    <strong>TFP (Time for Print)</strong> – tai mainai be finansinio atlygio: jūs skiriate savo laiką prieš kamerą, o aš pasirūpinu fotografavimu ir retušu abiejų portfolio.
+                    Ищу моделей, пары и владельцев автомобилей для совместных фотопроектов.
+                    <strong>TFP (Time for Print)</strong> — это обмен без денежной оплаты: вы посвящаете время перед камерой, а я беру на себя съёмку и ретушь для портфолио обеих сторон.
                 </p>
 
                 <!-- Value Boxes -->
                 <div class="tfp-highlights">
                     <div class="tfp-highlight-box">
-                        <h2>Ką gaunate jūs:</h2>
+                        <h2>Что получаете вы:</h2>
                         <ul>
-                            <li>10–15 retušuotų kadrų pilna raiška</li>
-                            <li>Asmeninė internetinė Wfolio galerija be vandens ženklų</li>
-                            <li>Išankstinis idėjos, aprangos ir vietos suderinimas</li>
-                            <li>Pagalba pozavimui ir rami atmosfera fotosesijos metu</li>
+                            <li>10–15 ретушированных кадров в полном разрешении</li>
+                            <li>Личная онлайн-галерея Wfolio без водяных знаков</li>
+                            <li>Предварительное согласование идеи, образа и места</li>
+                            <li>Помощь в позировании и спокойная атмосфера на съёмке</li>
                         </ul>
                     </div>
 
                     <div class="tfp-highlight-box">
-                        <h2>Kokios idėjos dabar domina:</h2>
+                        <h2>Какие идеи сейчас интересны:</h2>
                         <ul>
-                            <li>Gatvės stilius ir kasdieniai portretai (Streetwear / Casual)</li>
-                            <li>Išraiškingi asmeniniai ir porų portretai</li>
-                            <li>Automobilių, motociklų kultūra ir vakarinis Kaunas</li>
-                            <li>Nespalvotos ir minimalistinės serijos gamtoje ar mieste</li>
+                            <li>Уличный стиль и естественные портреты (Streetwear / Casual)</li>
+                            <li>Выразительные персональные и парные портреты</li>
+                            <li>Авто- и мотокультура, вечерний Каунас</li>
+                            <li>Чёрно-белые и минималистичные серии на природе или в городе</li>
                         </ul>
                     </div>
                 </div>
 
                 <!-- 4 Steps -->
                 <div class="tfp-steps-box">
-                    <h2>Kaip vyksta procesas:</h2>
+                    <h2>Как проходит процесс:</h2>
                     <div class="steps-list">
                         <div class="step-mini-card">
                             <div class="step-mini-num">01</div>
-                            <strong>Užpildykite anketą</strong>
-                            <p data-copy="tfp-booking-2">Aprašykite savo idėją, pridėkite profilį ir pasirinkite patogią datą.</p>
+                            <strong>Заполните анкету</strong>
+                            <p data-copy="tfp-booking-2">Опишите идею, добавьте профиль и выберите удобную дату.</p>
                         </div>
                         <div class="step-mini-card">
                             <div class="step-mini-num">02</div>
-                            <strong>Idėjos suderinimas</strong>
-                            <p data-copy="tfp-booking-3">Susisiekiu per 24–48 val., aptariame aprangą ir tikslią vietą.</p>
+                            <strong>Согласование идеи</strong>
+                            <p data-copy="tfp-booking-3">Свяжусь в течение 24–48 часов, обсудим образ и точную локацию.</p>
                         </div>
                         <div class="step-mini-card">
                             <div class="step-mini-num">03</div>
-                            <strong>Fotosesija (1–2 val.)</strong>
-                            <p data-copy="tfp-booking-4">Laisva fotosesija Kaune arba kitoje sutartoje lauko vietoje.</p>
+                            <strong>Фотосессия (1–2 часа)</strong>
+                            <p data-copy="tfp-booking-4">Спокойная съёмка в Каунасе или на другой оговорённой локации.</p>
                         </div>
                         <div class="step-mini-card">
                             <div class="step-mini-num">04</div>
-                            <strong>Nuotraukų gavimas</strong>
-                            <p data-copy="tfp-booking-5">Nuotraukas paruošiu per 7–14 darbo dienų ir atsiunčiu į privačią galeriją.</p>
+                            <strong>Получение фото</strong>
+                            <p data-copy="tfp-booking-5">Снимки будут готовы за 7–14 рабочих дней в закрытой галерее.</p>
                         </div>
                     </div>
                 </div>
 
                 <!-- Inspiration Moodboard Carousel -->
                 <div>
-                    <h2 style="font-size: var(--fs-base); font-weight: var(--fw-bold); color: var(--text); margin-bottom: var(--sp-2);">Vizualinis įkvėpimas</h2>
-                    <div class="dp-carousel dp-carousel--portrait dp-carousel--compact" data-carousel="tfp-booking" aria-label="TFP vizualinio įkvėpimo karuselė">
+                    <h2 style="font-size: var(--fs-base); font-weight: var(--fw-bold); color: var(--text); margin-bottom: var(--sp-2);">Визуальное вдохновение</h2>
+                    <div class="dp-carousel dp-carousel--portrait dp-carousel--compact" data-carousel="tfp-booking" aria-label="Карусель вдохновения TFP">
                         <div class="dp-carousel-viewport">
                             <div class="dp-carousel-track" role="list">
                                 <figure class="dp-carousel-slide is-active" role="listitem">
                                     <picture>
-                                        <source srcset="../assets/tfp-01.webp" type="image/webp">
-                                        <img src="/assets/tfp-01.jpg" width="670" height="800" fetchpriority="high" loading="eager" decoding="async" alt="TFP portretinė fotosesija auksinių laukų šviesoje" style="object-position: center 22%;">
+                                        <source srcset="/assets/tfp-01.webp" type="image/webp">
+                                        <img src="/assets/tfp-01.jpg" width="670" height="800" fetchpriority="high" loading="eager" decoding="async" alt="Портретная TFP-съёмка в свете полей" style="object-position: center 22%;">
                                     </picture>
                                 </figure>
                                 <figure class="dp-carousel-slide" role="listitem">
                                     <picture>
-                                        <source srcset="../assets/tfp-02.webp" type="image/webp">
-                                        <img src="/assets/tfp-02.jpg" width="600" height="800" loading="lazy" decoding="async" alt="Natūralus TFP moters portretas gamtos apsuptyje" style="object-position: center 20%;">
+                                        <source srcset="/assets/tfp-02.webp" type="image/webp">
+                                        <img src="/assets/tfp-02.jpg" width="600" height="800" loading="lazy" decoding="async" alt="Естественный женский TFP-портрет на природе" style="object-position: center 20%;">
                                     </picture>
                                 </figure>
                                 <figure class="dp-carousel-slide" role="listitem">
                                     <picture>
-                                        <source srcset="../assets/tfp-03.webp" type="image/webp">
-                                        <img src="/assets/tfp-03.jpg" width="600" height="800" loading="lazy" decoding="async" alt="TFP fotosesija automobilyje prie Audi vairo" style="object-position: center center;">
+                                        <source srcset="/assets/tfp-03.webp" type="image/webp">
+                                        <img src="/assets/tfp-03.jpg" width="600" height="800" loading="lazy" decoding="async" alt="TFP-съёмка за рулём автомобиля Audi" style="object-position: center center;">
                                     </picture>
                                 </figure>
                                 <figure class="dp-carousel-slide" role="listitem">
                                     <picture>
-                                        <source srcset="../assets/tfp-04.webp" type="image/webp">
-                                        <img src="/assets/tfp-04.jpg" width="600" height="800" loading="lazy" decoding="async" alt="TFP fotosesija su sidabriniu Audi automobiliu gamtoje" style="object-position: center 22%;">
+                                        <source srcset="/assets/tfp-04.webp" type="image/webp">
+                                        <img src="/assets/tfp-04.jpg" width="600" height="800" loading="lazy" decoding="async" alt="TFP-съёмка с серебристым Audi на природе" style="object-position: center 22%;">
                                     </picture>
                                 </figure>
                                 <figure class="dp-carousel-slide" role="listitem">
                                     <picture>
-                                        <source srcset="../assets/tfp-05.webp" type="image/webp">
-                                        <img src="/assets/tfp-05.jpg" width="533" height="800" loading="lazy" decoding="async" alt="Šiltas mamos ir vaiko TFP portretas prie spalvotos sienos" style="object-position: center 25%;">
+                                        <source srcset="/assets/tfp-05.webp" type="image/webp">
+                                        <img src="/assets/tfp-05.jpg" width="533" height="800" loading="lazy" decoding="async" alt="Тёплый TFP-портрет мамы с ребёнком у цветной стены" style="object-position: center 25%;">
                                     </picture>
                                 </figure>
                             </div>
@@ -666,7 +679,7 @@
                             </button>
                         </div>
                         <div class="dp-carousel-footer">
-                            <div class="dp-carousel-thumbs" role="tablist" aria-label="TFP įkvėpimo skaidrės"></div>
+                            <div class="dp-carousel-thumbs" role="tablist" aria-label="Слайды вдохновения TFP"></div>
                         </div>
                     </div>
                 </div>
@@ -674,12 +687,12 @@
                 <!-- FAQ Callout Redirect -->
                 <aside class="dp-faq-callout dp-faq-callout--compact" aria-label="Частые вопросы">
                     <div>
-                        <span class="dp-faq-callout-tag">FAQ и условия</span>
-                        <h2 class="dp-faq-callout-title">Jei norite daugiau sužinoti apie TFP</h2>
-                        <p class="dp-faq-callout-text">Kaip vyksta atranka, pasiruošimas fotosesijai, oro sąlygos ir nuotraukų perdavimas – visus atsakymus rasite DUK puslapyje.</p>
+                        <span class="dp-faq-callout-tag">Вопросы и условия</span>
+                        <h2 class="dp-faq-callout-title">Хотите узнать больше о TFP?</h2>
+                        <p class="dp-faq-callout-text">Отбор заявок, подготовка к съёмке, погода и передача файлов — все ответы собраны на странице FAQ.</p>
                     </div>
                     <a href="/ru/faq/" class="dp-faq-arrow-link">
-                        <span>Peržiūrėti DUK puslapį</span>
+                        <span>Открыть страницу FAQ</span>
                         <span class="dp-faq-arrow-icon" aria-hidden="true">&rarr;</span>
                     </a>
                 </aside>
@@ -692,115 +705,115 @@
                     <div class="success-icon">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                     </div>
-                    <h2>Ačiū už registraciją</h2>
-                    <p data-copy="tfp-booking-6">Gavau jūsų anketą. Peržiūrėsiu idėją ir susisieksiu per 24–48 val. el. paštu arba jūsų pasirinktu kontaktu.</p>
-                    <a href="/ru/" class="submit-tfp-btn" style="text-decoration: none; width: auto; display: inline-block; padding: 14px 35px;">Grįžti į pradžią</a>
+                    <h2>Спасибо за заявку</h2>
+                    <p data-copy="tfp-booking-6">Я получил вашу анкету. Изучу идею и свяжусь в течение 24–48 часов по email или выбранному контакту.</p>
+                    <a href="/ru/" class="submit-tfp-btn" style="text-decoration: none; width: auto; display: inline-block; padding: 14px 35px;">На главную</a>
                 </div>
 
                 <!-- Form Container -->
                 <div id="form-container">
                     <div class="tfp-form-header">
-                        <h2>Registracijos anketa</h2>
-                        <p data-copy="tfp-booking-7">Užpildykite duomenis bendram projektui</p>
+                        <h2>Анкета регистрации</h2>
+                        <p data-copy="tfp-booking-7">Заполните данные для совместного проекта</p>
                     </div>
 
                     <form id="tfp-firebase-form" method="post">
                         <div class="form-row-2">
                             <div class="input-group">
-                                <label class="input-label" for="tfp-name">Vardas ir Pavardė *</label>
-                                <input type="text" id="tfp-name" maxlength="100" name="name" class="form-control" placeholder="Jūsų vardas" required autocomplete="name">
+                                <label class="input-label" for="tfp-name">Имя и Фамилия *</label>
+                                <input type="text" id="tfp-name" maxlength="100" name="name" class="form-control" placeholder="Ваше имя" required autocomplete="name">
                             </div>
                             <div class="input-group">
-                                <label class="input-label" for="tfp-email">El. Paštas *</label>
-                                <input type="email" id="tfp-email" maxlength="120" name="email" class="form-control" placeholder="vardas@pavyzdys.lt" required autocomplete="email">
+                                <label class="input-label" for="tfp-email">Эл. почта *</label>
+                                <input type="email" id="tfp-email" maxlength="120" name="email" class="form-control" placeholder="imya@primer.ru" required autocomplete="email">
                             </div>
                         </div>
 
                         <div class="input-group">
-                            <label class="input-label" for="tfp-social-platform">Socialinis tinklas susisiekimui (kur patogiau parašyti) *</label>
+                            <label class="input-label" for="tfp-social-platform">Соцсеть для связи *</label>
                             <div class="contact-channel-split">
-                                <select id="tfp-social-platform" class="form-control" aria-label="Pasirinkite socialinį tinklą">
+                                <select id="tfp-social-platform" class="form-control" aria-label="Выберите соцсеть">
                                     <option value="Instagram">Instagram</option>
                                     <option value="Telegram">Telegram</option>
                                     <option value="Facebook / Messenger">Facebook / Messenger</option>
                                     <option value="TikTok">TikTok</option>
                                     <option value="Discord">Discord</option>
-                                    <option value="Kita">Kita platforma</option>
+                                    <option value="Kita">Другая платформа</option>
                                 </select>
-                                <input type="text" id="tfp-social" maxlength="135" name="social" class="form-control" placeholder="@jusu_instagram arba nuoroda" required aria-label="Socialinio tinklo profilis arba nuoroda">
+                                <input type="text" id="tfp-social" maxlength="135" name="social" class="form-control" placeholder="@vash_instagram или ссылка" required aria-label="Профиль в соцсети или ссылка">
                             </div>
-                            <span class="contact-channel-note">Pasirinkite patogiausią socialinį tinklą ir įrašykite savo slapyvardį arba profilio nuorodą.</span>
+                            <span class="contact-channel-note">Выберите удобную соцсеть и укажите ваш ник или ссылку на профиль.</span>
                         </div>
 
                         <div class="input-group">
-                            <label class="input-label" for="tfp-phone">Telefono numeris ir susisiekimo būdas (neprivaloma)</label>
+                            <label class="input-label" for="tfp-phone">Номер телефона и способ связи (необязательно)</label>
                             <div class="contact-channel-split">
-                                <select id="tfp-phone-channel" class="form-control" aria-label="Pasirinkite susisiekimo būdą telefonu">
+                                <select id="tfp-phone-channel" class="form-control" aria-label="Выберите способ телефонной связи">
                                     <option value="WhatsApp">WhatsApp</option>
-                                    <option value="Mobilusis">Mobilusis (Skambutis / SMS)</option>
-                                    <option value="WhatsApp ir Mobilusis">WhatsApp arba Mobilusis</option>
+                                    <option value="Mobilusis">Мобильный (Звонок / SMS)</option>
+                                    <option value="WhatsApp ir Mobilusis">WhatsApp или Мобильный</option>
                                 </select>
                                 <input type="tel" id="tfp-phone" maxlength="18" name="phone" class="form-control" placeholder="+370 600 00000" autocomplete="tel">
                             </div>
-                            <span class="contact-channel-note">Pasirinkite, ar patogiau gauti žinutę per „WhatsApp“, ar susisiekti mobiliuoju telefonu.</span>
+                            <span class="contact-channel-note">Укажите, удобнее ли получить сообщение в WhatsApp или созвониться по телефону.</span>
                         </div>
 
                         <div class="form-row-2">
                             <div class="input-group">
-                                <label class="input-label" for="datetime-picker">Pageidaujama data ir laikas *</label>
-                                <input type="datetime-local" id="datetime-picker" name="date_time" class="form-control" placeholder="Pasirinkite..." required style="cursor: pointer; background-color: #fff;">
+                                <label class="input-label" for="datetime-picker">Желаемая дата и время *</label>
+                                <input type="datetime-local" id="datetime-picker" name="date_time" class="form-control" placeholder="Выберите..." required style="cursor: pointer; background-color: #fff;">
                             </div>
                             <div class="input-group">
-                                <label class="input-label" for="tfp-location">Pageidaujama vieta *</label>
-                                <input type="text" id="tfp-location" maxlength="150" name="location" class="form-control" placeholder="Kauno Senamiestis, Gamta..." required>
+                                <label class="input-label" for="tfp-location">Желаемая локация *</label>
+                                <input type="text" id="tfp-location" maxlength="150" name="location" class="form-control" placeholder="Старый город Каунаса, Природа..." required>
                                 <div class="location-chips">
-                                    <span class="location-chip" onclick="window.pickLocation('Kauno Senamiestis')">Senamiestis</span>
-                                    <span class="location-chip" onclick="window.pickLocation('Ąžuolynas')">Ąžuolynas</span>
-                                    <span class="location-chip" onclick="window.pickLocation('Nemuno Sala')">Nemuno Sala</span>
-                                    <span class="location-chip" onclick="window.pickLocation('Studija / Patalpos')">Studija</span>
-                                    <span class="location-chip" onclick="window.pickLocation('Urban / Gatvė')">Urban</span>
+                                    <span class="location-chip" onclick="window.pickLocation('Kauno Senamiestis')">Старый город</span>
+                                    <span class="location-chip" onclick="window.pickLocation('Ąžuolynas')">Ажуолинас</span>
+                                    <span class="location-chip" onclick="window.pickLocation('Nemuno Sala')">Остров Немана</span>
+                                    <span class="location-chip" onclick="window.pickLocation('Studija / Patalpos')">Студия</span>
+                                    <span class="location-chip" onclick="window.pickLocation('Urban / Gatvė')">Город / Urban</span>
                                 </div>
                             </div>
                         </div>
 
                         <div class="input-group">
-                            <label class="input-label" for="tfp-idea">Fotosesijos idėja & stiliaus vizija *</label>
-                            <textarea id="tfp-idea" maxlength="1000" name="idea" class="form-control" rows="3" placeholder="Aprašykite norimą įvaizdį, drabužių stilių, nuotaiką ar konkrečią idėją..." required></textarea>
+                            <label class="input-label" for="tfp-idea">Идея съёмки и видение стиля *</label>
+                            <textarea id="tfp-idea" maxlength="1000" name="idea" class="form-control" rows="3" placeholder="Опишите желаемый образ, стиль одежды, настроение или идею..." required></textarea>
                         </div>
 
                         <div class="input-group">
-                            <label class="input-label">Nuotraukos-referencijos / Portretas (neprivaloma)</label>
+                            <label class="input-label">Фото-референсы / Портрет (необязательно)</label>
                             <input type="file" id="tfp-photos" multiple accept="image/jpeg, image/png, image/webp" class="form-control" style="padding: 10px;">
                             <div id="photo-preview-container" class="thumbs-grid"></div>
                         </div>
 
                         <div class="input-group">
-                            <label class="input-label" for="tfp-extra">Papildoma informacija / Pinterest nuorodos</label>
-                            <textarea id="tfp-extra" maxlength="1500" name="extra_info" class="form-control" rows="2" placeholder="Pinterest lenta, Instagram nuoroda ar kiti pastebėjimai..."></textarea>
+                            <label class="input-label" for="tfp-extra">Дополнительная информация / ссылки Pinterest</label>
+                            <textarea id="tfp-extra" maxlength="1500" name="extra_info" class="form-control" rows="2" placeholder="Доска Pinterest, ссылка на Instagram или другие заметки..."></textarea>
                         </div>
 
                         <!-- TFP Sutartis & Model Release Sutikimas -->
                         <div class="tfp-contract-card">
                             <div class="tfp-contract-head">
-                                <div class="tfp-contract-title">Oficiali TFP sutartis ir Model Release</div>
+                                <div class="tfp-contract-title">Официальный TFP-договор и Model Release</div>
                                 <button type="button" onclick="window.openTfpContractTermsModal()" class="btn-secondary" style="padding: 8px 14px; font-size: var(--fs-sm);">
-                                    Peržiūrėti sąlygas &rarr;
+                                    Открыть условия →
                                 </button>
                             </div>
                             <p class="tfp-contract-desc">
-                                TFP (Time for Print) bendradarbiavimas vyksta be piniginio atlygio: jūs gaunate 10–15 retušuotų didelės raiškos nuotraukų per 7–14 darbo dienų privačioje Wfolio galerijoje, o kadrus publikuoju tik gavęs jūsų leidimą.
+                                Сотрудничество TFP (Time for Print) проходит без денежной оплаты: вы получаете 10–15 ретушированных фото высокого разрешения за 7–14 раб. дней в закрытой галерее Wfolio, а публикация возможна только с вашего согласия.
                             </p>
                             <label class="tfp-contract-check">
                                 <input type="checkbox" id="tfp-contract-agree" name="contract_agreed" required>
-                                <span>Patvirtinu, kad susipažinau ir <strong>sutinku su TFP sutartimi</strong>, autorių teisių bei Model Release sąlygomis. *</span>
+                                <span>Подтверждаю, что ознакомился(-лась) и <strong>соглашаюсь с TFP-договором</strong>, авторскими правами и условиями Model Release. *</span>
                             </label>
                         </div>
 
-                        <label class="input-label" for="publication-consent">Ar leidžiate skelbti atrinktas nuotraukas fotografo portfolio ir socialiniuose tinkluose?</label>
-                        <select class="form-control" id="publication-consent" required><option value="">Pasirinkite</option><option value="no">Ne, nuotraukos privačios</option><option value="yes">Taip, leidžiu</option></select>
+                        <label class="input-label" for="publication-consent">Разрешаете ли вы публикацию отобранных фото в портфолио и соцсетях фотографа?</label>
+                        <select class="form-control" id="publication-consent" required><option value="">Выберите</option><option value="no">Нет, фотографии приватные</option><option value="yes">Да, разрешаю</option></select>
                         <div id="tfp-form-alert" class="form-inline-alert" role="alert" aria-live="polite"></div>
                         <button type="submit" disabled id="submit-btn" class="submit-tfp-btn">
-                            <span>Siųsti Registraciją</span>
+                            <span>Отправить Заявку</span>
                         </button>
                     </form>
                 </div>
@@ -811,9 +824,9 @@
         <!-- TFP Reviews Section -->
         <section hidden id="tfp-reviews-section" class="reviews-section fade-in-up" style="margin-top: var(--sp-6);">
             <div class="reviews-header">
-                <span class="section-tag">Atsiliepimai</span>
-                <h2 data-copy="tfp-booking-8">TFP Modelių &amp; Dalyvių Įspūdžiai</h2>
-                <p data-copy="tfp-booking-9">Ką apie kūrybinį procesą ir gautus kadrus sako ankstesnių TFP fotosesijų dalyviai.</p>
+                <span class="section-tag">Отзывы</span>
+                <h2 data-copy="tfp-booking-8">Впечатления Моделей и Участников TFP</h2>
+                <p data-copy="tfp-booking-9">Что говорят участники прошлых TFP-съёмок о процессе и результате.</p>
             </div>
             <div id="tfp-reviews-grid" class="reviews-grid">
                 <!-- Dynamically loaded from Firestore or curated fallback -->
@@ -827,15 +840,15 @@
                 <div class="footer-brand-col">
                     <a href="/ru/" class="footer-logo" aria-label="DP.PORTFOLIO">
                         <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" width="44" height="44" decoding="async" alt="DP.PORTFOLIO" class="logo-img"></span>
-                        <span class="logo-sub">Portfolio</span>
+                        <span class="logo-sub">Портфолио</span>
                     </a>
-                    <p class="footer-tagline">Портретная, автомобильная и репортажная фотография и видео · Каунас, Швенчёнеляй, Литва.</p>
+                    <p class="footer-tagline">Портретная, автомобильная и событийная фотография и видео · Каунас, Швянчёнеляй, Литва.</p>
                     <a href="mailto:info@dominikphotofficial.lt" class="footer-email">info@dominikphotofficial.lt</a>
                 </div>
                 <div class="footer-nav-col">
                     <span class="footer-col-label">Навигация</span>
                     <a href="/ru/">Работы</a>
-                    <a href="/ru/tfp-booking/">TFP Регистрация</a>
+                    <a href="/ru/tfp-booking/">TFP Заявка</a>
                     <a href="/ru/services/">Услуги</a>
                     <a href="/ru/biography/">Биография</a>
                 </div>
@@ -843,7 +856,7 @@
                     <span class="footer-col-label">Информация</span>
                     <a href="/ru/about/">О проекте</a>
                     <a href="/ru/contacts/">Контакты</a>
-                    <a href="/ru/faq/">FAQ</a>
+                    <a href="/ru/faq/">Частые вопросы</a>
                     <a href="/ru/privacy-policy/">Политика конфиденциальности</a>
                     <a href="/ru/terms-of-service/">Условия оказания услуг</a>
                 </div>
@@ -872,19 +885,19 @@
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
             </button>
         </div>
-        <button type="button" class="lightbox-prev" aria-label="Ankstesnė">
+        <button type="button" class="lightbox-prev" aria-label="Назад">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
         </button>
         <div class="lightbox-image-wrapper">
-            <img id="lightbox-img" src="" alt="TFP nuotraukos peržiūra">
+            <img id="lightbox-img" src="" alt="Просмотр TFP-фото">
         </div>
-        <button type="button" class="lightbox-next" aria-label="Kita">
+        <button type="button" class="lightbox-next" aria-label="Вперёд">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
         </button>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/lt.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ru.js"></script>
     <script src="/script.js"></script>
 
     <script>
@@ -895,7 +908,7 @@
                 minDate: "today", 
                 time_24hr: true, 
                 disableMobile: true, 
-                locale: "lt" 
+                locale: "ru" 
             });
         });
 
@@ -936,7 +949,7 @@
             if (!Array.isArray(list) || list.length === 0) {
                 container.innerHTML = `
                     <div class="review-card fade-in-up" style="grid-column: 1 / -1; text-align: center; padding: 32px 24px;">
-                        <p class="review-text" style="margin: 0;">TFP modelių atsiliepimai šiuo metu pildomi. Nuoroda įspūdžiams palikti išsiunčiama dalyviams asmeniškai el. paštu po fotosesijos.</p>
+                        <p class="review-text" style="margin: 0;">Отзывы участников TFP сейчас пополняются. Ссылка отправляется участникам лично на email после фотосессии.</p>
                     </div>
                 `;
                 return;
@@ -949,20 +962,20 @@
                 const initials = getInitials(rev.clientName);
 
                 const safeUrl = safeReviewLink(rev.reviewLink);
-                const linkHtml = safeUrl ? `<a href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer" class="review-link-badge">Atsiliepimo nuoroda ↗</a>` : '';
+                const linkHtml = safeUrl ? `<a href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer" class="review-link-badge">Ссылка на отзыв ↗</a>` : '';
 
                 card.innerHTML = `
                     <div class="review-top">
                         <span class="review-stars">${starsHtml}</span>
-                        <span class="review-badge review-badge-tfp">TFP Projektas</span>
+                        <span class="review-badge review-badge-tfp">TFP Проект</span>
                     </div>
                     <p class="review-text">„${esc(rev.comment || rev.reviewText || '')}“</p>
                     <div class="review-author-block">
                         <div class="review-author-row">
                             <div class="review-avatar">${esc(initials)}</div>
                             <div class="review-author-info">
-                                <span class="review-author-name">${esc(rev.clientName || 'Modelis')}</span>
-                                <span class="review-session-note">${esc(rev.sessionTag || 'TFP Fotosesija')}</span>
+                                <span class="review-author-name">${esc(rev.clientName || 'Модель')}</span>
+                                <span class="review-session-note">${esc(rev.sessionTag || 'TFP Фотосессия')}</span>
                             </div>
                         </div>
                         ${linkHtml}
@@ -1022,7 +1035,7 @@
             });
         }
 
-        const lang = 'lt';
+        const lang = 'ru';
 
         let selectedFiles = [];
         const uploadedFiles = new WeakMap();
@@ -1045,10 +1058,10 @@
         photoInput.addEventListener('change', (e) => {
             clearTfpAlert();
             const files = Array.from(e.target.files);
-            if(selectedFiles.length+files.length>10){showTfpAlert('Galite pridėti iki 10 nuotraukų.');photoInput.value='';return;}
+            if(selectedFiles.length+files.length>10){showTfpAlert('Можно прикрепить до 10 фотографий.');photoInput.value='';return;}
             files.forEach(file => {
                 if (file.size > 10 * 1024 * 1024) {
-                    showTfpAlert(`Failas ${file.name} viršija 10 MB limitą.`);
+                    showTfpAlert(`Файл ${file.name} превышает лимит 10 МБ.`);
                     return;
                 }
                 selectedFiles.push(file);
@@ -1058,7 +1071,7 @@
                     div.className = 'thumb-item';
                     div.innerHTML = `
                         <img decoding="async" src="${ev.target.result}" alt="Preview">
-                        <button type="button" class="thumb-del-btn" title="Pašalinti">&times;</button>
+                        <button type="button" class="thumb-del-btn" title="Удалить">&times;</button>
                     `;
                     div.querySelector('.thumb-del-btn').addEventListener('click', () => {
                         selectedFiles = selectedFiles.filter(f => f !== file);
@@ -1074,16 +1087,16 @@
         const socialPlatformSelect = document.getElementById('tfp-social-platform');
         const socialInput = document.getElementById('tfp-social');
         const socialPlaceholders = {
-            'Instagram': '@jusu_instagram arba nuoroda',
-            'Telegram': '@jusu_telegram arba t.me/...',
-            'Facebook / Messenger': 'Vardas Pavardė arba fb.com/...',
-            'TikTok': '@jusu_tiktok',
-            'Discord': 'vartotojas arba vartotojas#0000',
-            'Kita': 'Platformos pavadinimas ir profilis'
+            'Instagram': '@vash_instagram или ссылка',
+            'Telegram': '@vash_telegram или t.me/...',
+            'Facebook / Messenger': 'Имя Фамилия или fb.com/...',
+            'TikTok': '@vash_tiktok',
+            'Discord': 'логин или логин#0000',
+            'Kita': 'Название платформы и профиль'
         };
         if (socialPlatformSelect && socialInput) {
             const syncSocialPlaceholder = () => {
-                socialInput.placeholder = socialPlaceholders[socialPlatformSelect.value] || '@jusu_profilis arba nuoroda';
+                socialInput.placeholder = socialPlaceholders[socialPlatformSelect.value] || '@vash_profil или ссылка';
             };
             socialPlatformSelect.addEventListener('change', syncSocialPlaceholder);
             syncSocialPlaceholder();
@@ -1119,9 +1132,9 @@
                 const socialPlatform = document.getElementById('tfp-social-platform')?.value || 'Instagram';
                 const socialVal = (document.getElementById('tfp-social')?.value || '').trim();
                 if (!socialVal) {
-                    showTfpAlert('Įveskite savo socialinio tinklo slapyvardį arba profilio nuorodą.');
+                    showTfpAlert('Укажите ваш ник или ссылку на профиль в соцсети.');
                     submitBtn.disabled = false;
-                    submitBtn.innerHTML = `<span>Siųsti Registraciją</span>`;
+                    submitBtn.innerHTML = `<span>Отправить Заявку</span>`;
                     document.getElementById('tfp-social')?.focus();
                     return;
                 }
@@ -1130,8 +1143,8 @@
                 const phoneChannel = document.getElementById('tfp-phone-channel')?.value || 'WhatsApp';
                 const phoneSuffixMap = {
                     'WhatsApp': '(WhatsApp)',
-                    'Mobilusis': '(Mob.)',
-                    'WhatsApp ir Mobilusis': '(WA/Mob)'
+                    'Mobilusis': '(Моб.)',
+                    'WhatsApp ir Mobilusis': '(WA/Моб)'
                 };
                 const phoneSuffix = phoneSuffixMap[phoneChannel] || '(WhatsApp)';
                 const phoneVal = rawPhone
@@ -1161,7 +1174,7 @@
                 };
 
                 // Retrying an unacknowledged write must not create another booking.
-                if (!requestData.date_time) throw Error('Pasirinkite fotosesijos datą.');
+                if (!requestData.date_time) throw Error('Выберите дату фотосессии.');
                 const signature=JSON.stringify([requestData,selectedFiles.map(f=>[f.name,f.size,f.lastModified])]);
                 const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(signature));
                 const key='dp-tfp-'+Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
@@ -1170,7 +1183,7 @@
                     sessionStorage.setItem(key,id);
                     for(const file of selectedFiles){
                         if(!uploadedFiles.has(file)){
-                            submitBtn.textContent='Įkeliamos nuotraukos…';
+                            submitBtn.textContent='Загрузка фотографий…';
                             const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
                             const target=ref(storage,`tfp_references/${crypto.randomUUID()}_${safeName}`);
                             await uploadBytes(target,file);
@@ -1178,7 +1191,7 @@
                         }
                         requestData.reference_photos.push(uploadedFiles.get(file));
                     }
-                    submitBtn.textContent='Išsaugoma registracija…';
+                    submitBtn.textContent='Сохранение заявки…';
                     await setDoc(doc(db,"tfp_requests",id),{...requestData,createdAt:serverTimestamp()});
                     sessionStorage.setItem(key,'saved');
                 }
@@ -1188,8 +1201,8 @@
             } catch (error) {
                 console.error("Submission error:", error);
                 submitBtn.disabled = false;
-                submitBtn.innerHTML = `<span>Bandyti dar kartą</span>`;
-                showTfpAlert("Nepavyko pateikti registracijos: " + (error.message || error));
+                submitBtn.innerHTML = `<span>Попробовать снова</span>`;
+                showTfpAlert("Не удалось отправить заявку: " + (error.message || error));
             }
         });
 
@@ -1212,41 +1225,41 @@
         <div style="background: var(--bg); width: 100%; max-width: 680px; max-height: 85vh; border-radius: var(--radius); border: 1px solid var(--border); overflow-y: auto; padding: var(--sp-4); font-family: var(--font); color: var(--text); line-height: var(--lh); font-size: var(--fs-base);">
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: var(--sp-3); margin-bottom: var(--sp-3);">
                 <h2 style="margin: 0; color: var(--text); font-size: var(--fs-lg); font-weight: var(--fw-bold);">
-                    TFP sutartis ir Model Release sąlygos
+                    TFP-договор и условия Model Release
                 </h2>
                 <button type="button" onclick="closeTfpContractTermsModal()" style="background: none; border: none; min-width: 44px; min-height: 44px; font-size: 24px; cursor: pointer; color: var(--text-muted); line-height: 1;">&times;</button>
             </div>
             
             <div style="margin-bottom: var(--sp-3); font-size: var(--fs-sm); color: var(--text-muted); padding: var(--sp-2) var(--sp-3); border-radius: var(--radius); border: 1px solid var(--border);">
-                Fotografas: <strong>Dominik Šuškevič</strong> (DP.PORTFOLIO) &bull; EVRK 74.20 Fotografavimo veikla &bull; Kaunas, Lietuva
+                Фотограф: <strong>Доминик Шушкевич</strong> (DP.PORTFOLIO) • EVRK 74.20 Фотодеятельность • Каунас, Литва
             </div>
 
-            <h3 style="color: var(--text); margin: var(--sp-3) 0 var(--sp-1); font-size: var(--fs-base); font-weight: var(--fw-bold);">1. Sutarties dalykas ir sąlygos</h3>
+            <h3 style="color: var(--text); margin: var(--sp-3) 0 var(--sp-1); font-size: var(--fs-base); font-weight: var(--fw-bold);">1. Предмет и условия договора</h3>
             <p style="margin: 0 0 var(--sp-3); color: var(--text-muted);">
-                TFP (Time for Print) – tai kūrybinis bendradarbiavimas tarp dalyvio ir fotografo. Abi pusės be finansinio atlygio skiria savo laiką bendrai nuotraukų serijai sukurti.
+                TFP (Time for Print) — творческое сотрудничество участника и фотографа. Обе стороны без денежной оплаты вкладывают своё время в создание общей серии снимков.
             </p>
 
-            <h3 style="color: var(--text); margin: var(--sp-3) 0 var(--sp-1); font-size: var(--fs-base); font-weight: var(--fw-bold);">2. Rezultato perdavimas</h3>
+            <h3 style="color: var(--text); margin: var(--sp-3) 0 var(--sp-1); font-size: var(--fs-base); font-weight: var(--fw-bold);">2. Передача результата</h3>
             <p style="margin: 0 0 var(--sp-3); color: var(--text-muted);">
-                Fotografas atrenka, retušuoja ir perduoda <strong>10–15 didelės raiškos skaitmeninių nuotraukų</strong> privačioje internetinėje „Wfolio“ galerijoje per <strong>7–14 darbo dienų</strong> po fotosesijos. Neapdoroti RAW failai neperduodami.
+                Фотограф отбирает, ретуширует и передаёт <strong>10–15 цифровых фотографий высокого разрешения</strong> в закрытой онлайн-галерее «Wfolio» в течение <strong>7–14 рабочих дней</strong> после съёмки. Необработанные RAW-файлы не передаются.
             </p>
 
-            <h3 style="color: var(--text); margin: var(--sp-3) 0 var(--sp-1); font-size: var(--fs-base); font-weight: var(--fw-bold);">3. Autorinės teisės ir nuotraukų naudojimas (Model Release)</h3>
+            <h3 style="color: var(--text); margin: var(--sp-3) 0 var(--sp-1); font-size: var(--fs-base); font-weight: var(--fw-bold);">3. Авторские права и публикация (Model Release)</h3>
             <p style="margin: 0 0 var(--sp-3); color: var(--text-muted);">
-                &bull; Autorinės teisės į sukurtas fotografijas priklauso fotografui Dominik Šuškevič.<br>
-                &bull; Dalyvis gauna neterminuotą teisę naudoti nuotraukas asmeniniais nekomerciniais tikslais (socialiniams tinklams, asmeniniam portfolio), pažymėdamas fotografą: <strong>@dominikphotofficial</strong>.<br>
-                &bull; Fotografas gali skelbti atrinktas nuotraukas savo portfolio ir socialiniuose tinkluose tik jei anketoje pasirinkta „Taip, leidžiu“.<br>
-                &bull; Nei viena šalis negali parduoti nuotraukų tretiesiems asmenims ar fotobankams (Stock) be atskiro raštiško susitarimo.
+                &bull; Авторские права на созданные фотографии принадлежат фотографу Доминику Шушкевичу.<br>
+                &bull; Участник получает бессрочное право использовать фото в личных некоммерческих целях (соцсети, личное портфолио) с отметкой фотографа: <strong>@dominikphotofficial</strong>.<br>
+                &bull; Фотограф вправе публиковать отобранные кадры в портфолио и соцсетях только при выборе в анкете пункта «Да, разрешаю».<br>
+                &bull; Ни одна из сторон не вправе продавать снимки третьим лицам или на фотостоки без отдельного письменного соглашения.
             </p>
 
-            <h3 style="color: var(--text); margin: var(--sp-3) 0 var(--sp-1); font-size: var(--fs-base); font-weight: var(--fw-bold);">4. Laikas ir datos perkėlimas</h3>
+            <h3 style="color: var(--text); margin: var(--sp-3) 0 var(--sp-1); font-size: var(--fs-base); font-weight: var(--fw-bold);">4. Сроки и перенос даты</h3>
             <p style="margin: 0 0 var(--sp-3); color: var(--text-muted);">
-                Esant netinkamoms oro sąlygoms ar nenumatytoms aplinkybėms, fotosesija nemokamai perkeliama į kitą abiem pusėms tinkamą dieną.
+                При неподходящей погоде или непредвиденных обстоятельствах съёмка бесплатно переносится на другой удобный день.
             </p>
 
             <div style="text-align: right; border-top: 1px solid var(--border); padding-top: var(--sp-3); margin-top: var(--sp-3);">
                 <button type="button" onclick="closeTfpContractTermsModal()" class="btn-primary">
-                    Supratau ir sutinku
+                    Понятно и соглашаюсь
                 </button>
             </div>
         </div>

@@ -332,6 +332,17 @@ app.get('/album/:slug', (req, res) => {
 // Block private files & internal AI Studio attachments
 app.get(['/reviews.json', '/reviews-visibility.json', '/assets/aistudio/*'], (req, res) => res.sendStatus(404));
 
+function sendLocalized404(req, res) {
+    const langMatch = (req.path || '').match(/^\/(en|pl|ru|kr)(?:\/|$)/i);
+    const localizedFile = langMatch
+        ? path.join(PUBLIC_DIR, langMatch[1].toLowerCase(), '404', 'index.html')
+        : path.join(PUBLIC_DIR, '404', 'index.html');
+    if (fs.existsSync(localizedFile)) {
+        return res.status(404).sendFile(localizedFile);
+    }
+    return res.status(404).send('Puslapis nerastas (404)');
+}
+
 // Allowlist public routes & static files inside ./public
 app.use((req, res, next) => {
     let asset;
@@ -351,7 +362,7 @@ app.use((req, res, next) => {
     ) {
         return next();
     }
-    return res.sendStatus(404);
+    return sendLocalized404(req, res);
 });
 
 app.use(express.static(PUBLIC_DIR, {
@@ -370,7 +381,7 @@ app.use((err, req, res, next) => {
 
 // 404 fallback
 app.use((req, res) => {
-    res.status(404).sendFile(path.join(PUBLIC_DIR, 'index.html'));
+    return sendLocalized404(req, res);
 });
 
 app.listen(PORT, HOST, () => {

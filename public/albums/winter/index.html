@@ -15,28 +15,41 @@
       'ad_user_data': 'denied',
       'ad_personalization': 'denied',
       'analytics_storage': 'denied',
-      'functionality_storage': 'granted',
+      'functionality_storage': 'denied',
+      'personalization_storage': 'denied',
       'security_storage': 'granted',
       'wait_for_update': 500
     });
     (function(){
       try {
-        var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
-        var v = (localStorage.getItem('dp_cookie_consent') || (m && decodeURIComponent(m[1])) || '').toLowerCase();
-        if (v === 'all') {
+        var raw = localStorage.getItem('dp_cookie_consent');
+        if (!raw) {
+          var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
+          raw = m ? decodeURIComponent(m[1]) : '';
+        }
+        var c = null;
+        if (raw) {
+          var lower = raw.trim().toLowerCase();
+          if (lower === 'all') c = { analytics: true, marketing: true };
+          else if (lower === 'necessary') c = { analytics: false, marketing: false };
+          else if (raw.trim().charAt(0) === '{') c = JSON.parse(raw);
+        }
+        if (c && (c.analytics || c.marketing)) {
           gtag('consent', 'update', {
-            'ad_storage': 'granted',
-            'ad_user_data': 'granted',
-            'ad_personalization': 'granted',
-            'analytics_storage': 'granted'
+            'analytics_storage': c.analytics ? 'granted' : 'denied',
+            'functionality_storage': (c.analytics || c.marketing) ? 'granted' : 'denied',
+            'ad_storage': c.marketing ? 'granted' : 'denied',
+            'ad_user_data': c.marketing ? 'granted' : 'denied',
+            'ad_personalization': c.marketing ? 'granted' : 'denied',
+            'personalization_storage': c.marketing ? 'granted' : 'denied'
           });
-          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
         }
       } catch(e){}
     })();
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
     </script>
     <title>WINTER | LITHUANIA – Žiemos Ciklas | DP.PORTFOLIO</title>
-    <meta name="description" content="WINTER | LITHUANIA – dviejų dalių nespalvotas žiemos fotografijų ciklas iš Cirkliškio ir Šventos: minimalistinė tylos, sniego ir šviesos estetika.">
+    <meta name="description" content="WINTER | LITHUANIA – dviejų dalių nespalvotas žiemos fotografijų ciklas iš Cirkliškio ir Šventos. 2 serijos.">
     <meta name="keywords" content="Winter Lithuania, nespalvota fotografija, Cirkliškis, Šventa, žiemos ciklas, DP.PORTFOLIO">
     <meta name="author" content="Dominik Šuškevič, DP.PORTFOLIO">
     <meta name="robots" content="index, follow, max-image-preview:large, max-video-preview:-1">
@@ -51,7 +64,7 @@
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="DP.PORTFOLIO">
     <meta property="og:title" content="WINTER | LITHUANIA – Žiemos Ciklas | DP.PORTFOLIO">
-    <meta property="og:description" content="WINTER | LITHUANIA – dviejų dalių nespalvotas žiemos fotografijų ciklas iš Cirkliškio ir Šventos: minimalistinė tylos, sniego ir šviesos estetika.">
+    <meta property="og:description" content="WINTER | LITHUANIA – dviejų dalių nespalvotas žiemos fotografijų ciklas iš Cirkliškio ir Šventos. 2 serijos.">
     <meta property="og:url" content="https://dominikphotofficial.lt/albums/winter/">
     <meta property="og:image" content="https://i.postimg.cc/G3SvWg4k/winter-album-cirkliskis-01.jpg">
     <meta property="og:image:alt" content="WINTER | LITHUANIA nespalvotos žiemos ciklas">
@@ -63,7 +76,7 @@
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="WINTER | LITHUANIA – Žiemos Ciklas | DP.PORTFOLIO">
-    <meta name="twitter:description" content="WINTER | LITHUANIA – dviejų dalių nespalvotas žiemos fotografijų ciklas iš Cirkliškio ir Šventos: minimalistinė tylos, sniego ir šviesos estetika.">
+    <meta name="twitter:description" content="WINTER | LITHUANIA – dviejų dalių nespalvotas žiemos fotografijų ciklas iš Cirkliškio ir Šventos. 2 serijos.">
     <meta name="twitter:image" content="https://i.postimg.cc/G3SvWg4k/winter-album-cirkliskis-01.jpg">
     <meta name="twitter:image:alt" content="WINTER | LITHUANIA nespalvotos žiemos ciklas">
 
@@ -80,7 +93,7 @@
           "@id": "https://dominikphotofficial.lt/albums/winter/#gallery",
           "name": "WINTER | LITHUANIA",
           "headline": "WINTER | LITHUANIA – Žiemos Ciklas | DP.PORTFOLIO",
-          "description": "WINTER | LITHUANIA – dviejų dalių nespalvotas žiemos fotografijų ciklas iš Cirkliškio ir Šventos: minimalistinė tylos, sniego ir šviesos estetika.",
+          "description": "WINTER | LITHUANIA – dviejų dalių nespalvotas žiemos fotografijų ciklas iš Cirkliškio ir Šventos. 2 serijos.",
           "url": "https://dominikphotofficial.lt/albums/winter/",
           "inLanguage": "lt",
           "image": {
@@ -198,7 +211,7 @@
 <h2 data-copy="winter-3">WINTER | LITHUANIA</h2>
         <div class="divider"></div>
         <p>
-            Šis ciklas kviečia sustoti ir pajusti žiemą per nespalvotus kadrus ir tylos estetiką. Nuo Cirkliškio dvaro kasdienybės fragmentų iki laukinių Šventos upės vaizdų. Čia žiema yra ramybė, laukimas ir sniego girgždesys. Pasirinkite seriją peržiūrai.
+            Dviejų dalių nespalvotas žiemos fotografijų ciklas iš Cirkliškio ir Šventos. Nuo Cirkliškio dvaro kasdienių žiemos detalių iki apsnigtos Šventos upės. Pasirinkite seriją peržiūrai.
         </p>
             </div>
             <div class="album-intro-meta">

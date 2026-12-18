@@ -15,28 +15,41 @@
       'ad_user_data': 'denied',
       'ad_personalization': 'denied',
       'analytics_storage': 'denied',
-      'functionality_storage': 'granted',
+      'functionality_storage': 'denied',
+      'personalization_storage': 'denied',
       'security_storage': 'granted',
       'wait_for_update': 500
     });
     (function(){
       try {
-        var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
-        var v = (localStorage.getItem('dp_cookie_consent') || (m && decodeURIComponent(m[1])) || '').toLowerCase();
-        if (v === 'all') {
+        var raw = localStorage.getItem('dp_cookie_consent');
+        if (!raw) {
+          var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
+          raw = m ? decodeURIComponent(m[1]) : '';
+        }
+        var c = null;
+        if (raw) {
+          var lower = raw.trim().toLowerCase();
+          if (lower === 'all') c = { analytics: true, marketing: true };
+          else if (lower === 'necessary') c = { analytics: false, marketing: false };
+          else if (raw.trim().charAt(0) === '{') c = JSON.parse(raw);
+        }
+        if (c && (c.analytics || c.marketing)) {
           gtag('consent', 'update', {
-            'ad_storage': 'granted',
-            'ad_user_data': 'granted',
-            'ad_personalization': 'granted',
-            'analytics_storage': 'granted'
+            'analytics_storage': c.analytics ? 'granted' : 'denied',
+            'functionality_storage': (c.analytics || c.marketing) ? 'granted' : 'denied',
+            'ad_storage': c.marketing ? 'granted' : 'denied',
+            'ad_user_data': c.marketing ? 'granted' : 'denied',
+            'ad_personalization': c.marketing ? 'granted' : 'denied',
+            'personalization_storage': c.marketing ? 'granted' : 'denied'
           });
-          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
         }
       } catch(e){}
     })();
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
     </script>
     <title>Street | Ąžuolynas – Miesto ir Gamtos Serija | DP.PORTFOLIO</title>
-    <meta name="description" content="Kauno Ąžuolyno parko fotografijų serija: didžiausias Europoje miesto ąžuolynas, šimtamečių medžių ramybė ir gyva miesto dinamika. 51 autorinis kadras.">
+    <meta name="description" content="Kauno Ąžuolyno parko fotografijų serija: didžiausias Europoje miesto ąžuolynas, šimtamečių medžių takai ir kasdienis miesto gyvenimas. 51 kadras.">
     <meta name="keywords" content="Kauno Ąžuolynas, gatvės fotografija Kaunas, gamtos fotografija, Žaliakalnis, DP.PORTFOLIO">
     <meta name="author" content="Dominik Šuškevič, DP.PORTFOLIO">
     <meta name="robots" content="index, follow, max-image-preview:large, max-video-preview:-1">
@@ -51,7 +64,7 @@
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="DP.PORTFOLIO">
     <meta property="og:title" content="Street | Ąžuolynas – Miesto ir Gamtos Serija | DP.PORTFOLIO">
-    <meta property="og:description" content="Kauno Ąžuolyno parko fotografijų serija: didžiausias Europoje miesto ąžuolynas, šimtamečių medžių ramybė ir gyva miesto dinamika. 51 autorinis kadras.">
+    <meta property="og:description" content="Kauno Ąžuolyno parko fotografijų serija: didžiausias Europoje miesto ąžuolynas, šimtamečių medžių takai ir kasdienis miesto gyvenimas. 51 kadras.">
     <meta property="og:url" content="https://dominikphotofficial.lt/albums/azuolynas/">
     <meta property="og:image" content="https://i.postimg.cc/B60zcQNx/street-nature-01.jpg">
     <meta property="og:image:alt" content="Street | Ąžuolynas fotografijų serija Kaune">
@@ -63,7 +76,7 @@
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Street | Ąžuolynas – Miesto ir Gamtos Serija | DP.PORTFOLIO">
-    <meta name="twitter:description" content="Kauno Ąžuolyno parko fotografijų serija: didžiausias Europoje miesto ąžuolynas, šimtamečių medžių ramybė ir gyva miesto dinamika. 51 autorinis kadras.">
+    <meta name="twitter:description" content="Kauno Ąžuolyno parko fotografijų serija: didžiausias Europoje miesto ąžuolynas, šimtamečių medžių takai ir kasdienis miesto gyvenimas. 51 kadras.">
     <meta name="twitter:image" content="https://i.postimg.cc/B60zcQNx/street-nature-01.jpg">
     <meta name="twitter:image:alt" content="Street | Ąžuolynas fotografijų serija Kaune">
 
@@ -80,7 +93,7 @@
           "@id": "https://dominikphotofficial.lt/albums/azuolynas/#gallery",
           "name": "Street | Ąžuolynas",
           "headline": "Street | Ąžuolynas – Miesto ir Gamtos Serija | DP.PORTFOLIO",
-          "description": "Kauno Ąžuolyno parko fotografijų serija: didžiausias Europoje miesto ąžuolynas, šimtamečių medžių ramybė ir gyva miesto dinamika. 51 autorinis kadras.",
+          "description": "Kauno Ąžuolyno parko fotografijų serija: didžiausias Europoje miesto ąžuolynas, šimtamečių medžių takai ir kasdienis miesto gyvenimas. 51 kadras.",
           "url": "https://dominikphotofficial.lt/albums/azuolynas/",
           "inLanguage": "lt",
           "image": {
@@ -199,12 +212,12 @@
             <div class="album-intro-copy">
 <h2 data-copy="azuolynas-3">Street | Ąžuolynas</h2>
         <div class="divider"></div>
-        <p data-copy="azuolynas-4">Kauno Ąžuolynas – tai didžiausias Europoje miesto teritorijoje esantis senųjų ąžuolų parkas, užimantis per 80 hektarų plotą Žaliakalnio mikrorajone. Šioje serijoje fiksuojami unikalūs kadrai, kuriuose šimtametė gamtos ramybė ir ilgaamžė medžių aura susipina su kasdiene miesto dinamika. Tai erdvė, kurioje gatvės ritmas susitinka su gamtos didybe.</p>
+        <p data-copy="azuolynas-4">Kauno Ąžuolynas – didžiausias Europoje miesto viduryje esantis senųjų ąžuolų parkas, užimantis per 80 hektarų plotą Žaliakalnyje. Šioje serijoje susitelkiau į ramų parko ritmą: šimtamečių medžių šviesą, takus ir kasdienius praeivių siluetus.</p>
             </div>
             <div class="album-intro-meta">
                 <div class="album-intro-meta-row">
                     <span class="album-info-label">Apimtis</span>
-                    <span class="album-info-value">51 kadrų</span>
+                    <span class="album-info-value">51 kadras</span>
                 </div>
                 <div class="album-intro-meta-row">
                     <span class="album-info-label">Vieta</span>

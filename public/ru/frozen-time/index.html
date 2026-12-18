@@ -16,29 +16,42 @@
       'ad_user_data': 'denied',
       'ad_personalization': 'denied',
       'analytics_storage': 'denied',
-      'functionality_storage': 'granted',
+      'functionality_storage': 'denied',
+      'personalization_storage': 'denied',
       'security_storage': 'granted',
       'wait_for_update': 500
     });
     (function(){
       try {
-        var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
-        var v = (localStorage.getItem('dp_cookie_consent') || (m && decodeURIComponent(m[1])) || '').toLowerCase();
-        if (v === 'all') {
+        var raw = localStorage.getItem('dp_cookie_consent');
+        if (!raw) {
+          var m = document.cookie.match(/(?:^|;\s*)dp_cookie_consent=([^;]+)/);
+          raw = m ? decodeURIComponent(m[1]) : '';
+        }
+        var c = null;
+        if (raw) {
+          var lower = raw.trim().toLowerCase();
+          if (lower === 'all') c = { analytics: true, marketing: true };
+          else if (lower === 'necessary') c = { analytics: false, marketing: false };
+          else if (raw.trim().charAt(0) === '{') c = JSON.parse(raw);
+        }
+        if (c && (c.analytics || c.marketing)) {
           gtag('consent', 'update', {
-            'ad_storage': 'granted',
-            'ad_user_data': 'granted',
-            'ad_personalization': 'granted',
-            'analytics_storage': 'granted'
+            'analytics_storage': c.analytics ? 'granted' : 'denied',
+            'functionality_storage': (c.analytics || c.marketing) ? 'granted' : 'denied',
+            'ad_storage': c.marketing ? 'granted' : 'denied',
+            'ad_user_data': c.marketing ? 'granted' : 'denied',
+            'ad_personalization': c.marketing ? 'granted' : 'denied',
+            'personalization_storage': c.marketing ? 'granted' : 'denied'
           });
-          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
         }
       } catch(e){}
     })();
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WMWJWNML');
     </script>
     <title>Frozen Time: What If (2026) – Фильм | DP.PORTFOLIO</title>
-    <meta name="description" content="Короткометражный фильм «Frozen Time: What If» (2026), реж. Доминик Шушкевич. I место в младшей категории кинофестиваля FEST 2026 в Каунасе.">
-    <meta name="keywords" content="Frozen Time What If, Доминик Шушкевич, FEST 2026, кино Литва">
+    <meta name="description" content="Фильм «Frozen Time: What If» (2026), реж. Доминик Шушкевич. 1-е место в младшей категории на фестивале «Ąžuolynas» FEST 2026 в Каунасе.">
+    <meta name="keywords" content="Frozen Time What If, Доминик Шушкевич, кинофестиваль Ąžuolynas, FEST 2026, Каунасская международная гимназия, Цирклишкис, кино Литва, DP.PORTFOLIO">
     <meta name="author" content="Dominik Šuškevič, DP.PORTFOLIO">
     <meta name="robots" content="index, follow, max-image-preview:large, max-video-preview:-1">
     <link rel="canonical" href="https://dominikphotofficial.lt/ru/frozen-time/">
@@ -51,12 +64,12 @@
     <meta property="og:type" content="video.movie">
     <meta property="og:site_name" content="DP.PORTFOLIO">
     <meta property="og:title" content="Frozen Time: What If (2026) – Фильм | DP.PORTFOLIO">
-    <meta property="og:description" content="Короткометражный фильм «Frozen Time: What If» (2026), реж. Доминик Шушкевич. I место в младшей категории кинофестиваля FEST 2026 в Каунасе.">
+    <meta property="og:description" content="Фильм «Frozen Time: What If» (2026), реж. Доминик Шушкевич. 1-е место в младшей категории на фестивале «Ąžuolynas» FEST 2026 в Каунасе.">
     <meta property="og:url" content="https://dominikphotofficial.lt/ru/frozen-time/">
     <meta property="og:image" content="https://i.postimg.cc/9FtL9g39/Frozen-Time-poster.png">
     <meta property="og:image:width" content="533">
     <meta property="og:image:height" content="800">
-    <meta property="og:image:alt" content="Filmo „Frozen Time: What If“ (2026) plakatas">
+    <meta property="og:image:alt" content="Постер фильма «Frozen Time: What If» (2026)">
     <meta property="og:locale" content="ru_RU">
     <meta property="og:locale:alternate" content="lt_LT">
     <meta property="og:locale:alternate" content="en_US">
@@ -64,98 +77,98 @@
     <meta property="og:locale:alternate" content="ko_KR">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Frozen Time: What If (2026) – Фильм | DP.PORTFOLIO">
-    <meta name="twitter:description" content="Короткометражный фильм «Frozen Time: What If» (2026), реж. Доминик Шушкевич. I место в младшей категории кинофестиваля FEST 2026 в Каунасе.">
+    <meta name="twitter:description" content="Победитель 1-го места в младшей категории фестиваля «Ąžuolynas» (FEST 2026). Режиссёр Доминик Шушкевич.">
     <meta name="twitter:image" content="https://i.postimg.cc/9FtL9g39/Frozen-Time-poster.png">
-    <meta name="twitter:image:alt" content="Filmo „Frozen Time: What If“ (2026) plakatas">
+    <meta name="twitter:image:alt" content="Постер фильма «Frozen Time: What If» (2026)">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/style.css">
     <link rel="icon" type="image/png" href="https://iili.io/fjNLbs4.png">
     <link rel="manifest" href="/site.webmanifest">
     <script type="application/ld+json">
     {
-      "@context": "https://schema.org",
-      "@graph": [
+    "@context": "https://schema.org",
+    "@graph": [
         {
-          "@type": "WebPage",
-          "@id": "https://dominikphotofficial.lt/ru/frozen-time/#webpage",
-          "url": "https://dominikphotofficial.lt/ru/frozen-time/",
-          "name": "Frozen Time: What If (2026) – Фильм | DP.PORTFOLIO",
-          "description": "Короткометражный фильм «Frozen Time: What If» (2026), реж. Доминик Шушкевич. I место в младшей категории кинофестиваля FEST 2026 в Каунасе.",
-          "inLanguage": "ru",
-          "isPartOf": {
-            "@id": "https://dominikphotofficial.lt/#website"
-          },
-          "breadcrumb": {
-            "@id": "https://dominikphotofficial.lt/frozen-time/#breadcrumb"
-          },
-          "mainEntity": {
-            "@id": "https://dominikphotofficial.lt/frozen-time/#movie"
-          }
-        },
-        {
-          "@type": "BreadcrumbList",
-          "@id": "https://dominikphotofficial.lt/frozen-time/#breadcrumb",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "Главная",
-              "item": "https://dominikphotofficial.lt/ru/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "Frozen Time: What If (2026)",
-              "item": "https://dominikphotofficial.lt/ru/frozen-time/"
-            }
-          ]
-        },
-        {
-          "@type": "Movie",
-          "@id": "https://dominikphotofficial.lt/frozen-time/#movie",
-          "name": "Frozen Time: What If",
-          "alternateName": "Frozen Time (Theme: What If)",
-          "description": "Autorinis mokinio filmas „Frozen Time: What If“ (2026). Režisierius Dominik Šuškevič (8c klasė). Filmuota Cirkliškio dvaro apylinkėse, laimėta I-oji vieta jaunesniojoje kategorijoje 6-ajame tarptautiniame mokinių kino festivalyje „Ąžuolynas“ (FEST 2026) Kauno tarptautinėje gimnazijoje.",
-          "url": "https://dominikphotofficial.lt/frozen-time/",
-          "dateCreated": "2026-01-02",
-          "datePublished": "2026-01-02",
-          "inLanguage": "ru",
-          "director": {
-            "@id": "https://dominikphotofficial.lt/biography/#dominik"
-          },
-          "author": {
-            "@type": "Person",
-            "@id": "https://dominikphotofficial.lt/biography/#dominik",
-            "name": "Dominik Šuškevič",
-            "url": "https://dominikphotofficial.lt/biography/"
-          },
-          "producer": {
-            "@id": "https://dominikphotofficial.lt/biography/#dominik"
-          },
-          "productionCompany": {
-            "@type": "Organization",
-            "@id": "https://dominikphotofficial.lt/#organization",
-            "name": "DP.PORTFOLIO"
-          },
-          "award": "I-oji vieta jaunesniojoje kategorijoje – 6-asis tarptautinis mokinių kino festivalis „Ąžuolynas“ (FEST 2026, 2026-04-30, Kauno tarptautinė gimnazija)",
-          "locationCreated": {
-            "@type": "Place",
-            "name": "Cirkliškio dvaras, Lietuva"
-          },
-          "image": "https://i.postimg.cc/9FtL9g39/Frozen-Time-poster.png",
-          "subjectOf": {
             "@type": "WebPage",
+            "@id": "https://dominikphotofficial.lt/ru/frozen-time/#webpage",
+            "url": "https://dominikphotofficial.lt/ru/frozen-time/",
             "name": "Frozen Time: What If (2026) – Фильм | DP.PORTFOLIO",
-            "url": "https://dominikphotofficial.lt/ru/frozen-time/"
-          },
-          "sameAs": [
-            "https://www.imdb.com/title/tt42315532/",
-            "https://www.youtube.com/watch?v=bcLq-VXBpzI",
-            "https://www.azuolynasfilmfestival.lt/lt/azuolynas-fest-2026.html"
-          ]
+            "description": "Фильм «Frozen Time: What If» (2026), реж. Доминик Шушкевич. 1-е место в младшей категории 6-го Международного школьного кинофестиваля «Ąžuolynas» (FEST 2026).",
+            "inLanguage": "ru",
+            "isPartOf": {
+                "@id": "https://dominikphotofficial.lt/#website"
+            },
+            "breadcrumb": {
+                "@id": "https://dominikphotofficial.lt/ru/frozen-time/#breadcrumb"
+            },
+            "mainEntity": {
+                "@id": "https://dominikphotofficial.lt/ru/frozen-time/#movie"
+            }
+        },
+        {
+            "@type": "BreadcrumbList",
+            "@id": "https://dominikphotofficial.lt/ru/frozen-time/#breadcrumb",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "name": "Главная",
+                    "item": "https://dominikphotofficial.lt/ru/"
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "name": "Frozen Time: What If (2026)",
+                    "item": "https://dominikphotofficial.lt/ru/frozen-time/"
+                }
+            ]
+        },
+        {
+            "@type": "Movie",
+            "@id": "https://dominikphotofficial.lt/ru/frozen-time/#movie",
+            "name": "Frozen Time: What If",
+            "alternateName": "Frozen Time (Theme: What If)",
+            "description": "Авторский школьный фильм «Frozen Time: What If» (2026). Режиссёр Доминик Шушкевич (8c класс). Снят в окрестностях усадьбы Цирклишкис, 1-е место в младшей категории на 6-м Международном школьном кинофестивале «Ąžuolynas» (FEST 2026).",
+            "url": "https://dominikphotofficial.lt/ru/frozen-time/",
+            "dateCreated": "2026-01-02",
+            "datePublished": "2026-01-02",
+            "inLanguage": "ru",
+            "director": {
+                "@id": "https://dominikphotofficial.lt/ru/biography/#dominik"
+            },
+            "author": {
+                "@type": "Person",
+                "@id": "https://dominikphotofficial.lt/ru/biography/#dominik",
+                "name": "Доминик Шушкевич",
+                "url": "https://dominikphotofficial.lt/ru/biography/"
+            },
+            "producer": {
+                "@id": "https://dominikphotofficial.lt/ru/biography/#dominik"
+            },
+            "productionCompany": {
+                "@type": "Organization",
+                "@id": "https://dominikphotofficial.lt/#organization",
+                "name": "DP.PORTFOLIO"
+            },
+            "award": "1-е место в младшей категории – 6-й Международный школьный кинофестиваль «Ąžuolynas» (FEST 2026, 30.04.2026, Каунасская международная гимназия)",
+            "locationCreated": {
+                "@type": "Place",
+                "name": "Усадьба Цирклишкис, Литва"
+            },
+            "image": "https://i.postimg.cc/9FtL9g39/Frozen-Time-poster.png",
+            "subjectOf": {
+                "@type": "WebPage",
+                "name": "FEST 2026 | Ąžuolynas International Film Festival",
+                "url": "https://www.azuolynasfilmfestival.lt/lt/azuolynas-fest-2026.html"
+            },
+            "sameAs": [
+                "https://www.imdb.com/title/tt42315532/",
+                "https://www.youtube.com/watch?v=bcLq-VXBpzI",
+                "https://www.azuolynasfilmfestival.lt/lt/azuolynas-fest-2026.html"
+            ]
         }
-      ]
-    }
+    ]
+}
     </script>
 </head>
 <body class="film-page">
@@ -210,7 +223,7 @@
         <div class="header-container">
             <a href="/ru/" class="logo" aria-label="DP.PORTFOLIO">
                 <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" width="44" height="44" decoding="async" alt="DP.PORTFOLIO" class="logo-img"></span>
-                <span class="logo-sub">Portfolio</span>
+                <span class="logo-sub">Портфолио</span>
             </a>
             <button type="button" class="burger" id="burger-menu" aria-label="Открыть меню" aria-expanded="false" aria-controls="nav-overlay">
                 <span></span>
@@ -229,18 +242,18 @@
                 </div>
                 <nav class="mobile-nav">
                     <a href="/ru/" class="nav-link"><span class="nav-num">01</span><span class="nav-label-text">Работы</span></a>
-                    <a href="/ru/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">TFP Регистрация</span></a>
+                    <a href="/ru/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">TFP Заявка</span></a>
                     <a href="/ru/services/" class="nav-link"><span class="nav-num">03</span><span class="nav-label-text">Услуги</span></a>
                     <a href="/ru/biography/" class="nav-link"><span class="nav-num">04</span><span class="nav-label-text">Биография</span></a>
                     <a href="/ru/about/" class="nav-link"><span class="nav-num">05</span><span class="nav-label-text">О проекте</span></a>
                     <a href="/ru/contacts/" class="nav-link"><span class="nav-num">06</span><span class="nav-label-text">Контакты</span></a>
-                    <a href="/ru/faq/" class="nav-link nav-secondary"><span class="nav-label-text">FAQ</span></a>
+                    <a href="/ru/faq/" class="nav-link nav-secondary"><span class="nav-label-text">Частые вопросы</span></a>
                     <a href="/ru/privacy-policy/" class="nav-link nav-secondary"><span class="nav-label-text">Политика конфиденциальности</span></a>
                     <a href="/ru/terms-of-service/" class="nav-link nav-secondary"><span class="nav-label-text">Условия оказания услуг</span></a>
                 </nav>
             </div>
             <div class="nav-panel-footer">
-                <div class="nav-panel-langs" aria-label="Kalba">
+                <div class="nav-panel-langs" aria-label="Язык">
                     <a href="/frozen-time/">LT</a>
                     <a href="/en/frozen-time/">EN</a>
                     <a href="/pl/frozen-time/">PL</a>
@@ -281,153 +294,153 @@
             </div>
 
             <div class="film-showcase-copy">
-                <span class="film-kicker">6-asis „Ąžuolyno“ tarptautinis mokinių kino festivalis (FEST 2026) &middot; Jaunesnioji kategorija</span>
+                <span class="film-kicker">6-й Международный школьный кинофестиваль «Ąžuolynas» (FEST 2026) · Младшая категория</span>
                 <h1 class="film-title">Frozen Time: What If</h1>
-                <p class="film-sub">2026 &middot; Autorinis Dominik Šuškevič (8c kl.) filmas</p>
+                <p class="film-sub">2026 · Авторский фильм Доминика Шушкевича (8c кл.)</p>
                 <div class="film-meta-row">
-                    <span>I-oji vieta</span>
+                    <span>1-е место</span>
                     <span aria-hidden="true">&middot;</span>
-                    <span>Kauno tarptautinė gimnazija (2026-04-30)</span>
+                    <span>Каунасская международная гимназия (30.04.2026)</span>
                     <span aria-hidden="true">&middot;</span>
-                    <span>4 žemynų konkursas</span>
+                    <span>Конкурс из 4 континентов</span>
                     <span aria-hidden="true">&middot;</span>
-                    <span>Cirkliškio dvaro apylinkės</span>
+                    <span>Окрестности усадьбы Цирклишкис</span>
                 </div>
                 <div class="film-showcase-actions">
-                    <a href="#film-player" class="btn-primary film-btn-frost-primary">Žiūrėti filmą</a>
+                    <a href="#film-player" class="btn-primary film-btn-frost-primary">Смотреть фильм</a>
                     <a href="https://www.youtube.com/watch?v=bcLq-VXBpzI" target="_blank" rel="noopener noreferrer" class="btn-secondary film-btn-frost-secondary">YouTube &#8599;</a>
-                    <a href="https://www.azuolynasfilmfestival.lt/lt/azuolynas-fest-2026.html" target="_blank" rel="noopener noreferrer" class="btn-secondary film-btn-frost-secondary">Festivalio metraštis &#8599;</a>
+                    <a href="https://www.azuolynasfilmfestival.lt/lt/azuolynas-fest-2026.html" target="_blank" rel="noopener noreferrer" class="btn-secondary film-btn-frost-secondary">Хроника фестиваля &#8599;</a>
                     <a href="https://www.imdb.com/title/tt42315532/?ref_=ext_shr_lnk" target="_blank" rel="noopener noreferrer" class="btn-secondary film-btn-frost-secondary">IMDb &#8599;</a>
                 </div>
             </div>
 
             <div class="film-showcase-poster">
-                <img src="https://i.postimg.cc/9FtL9g39/Frozen-Time-poster.png" width="533" height="800" fetchpriority="high" loading="eager" decoding="async" alt="Filmo „Frozen Time: What If“ (2026) plakatas">
+                <img src="https://i.postimg.cc/9FtL9g39/Frozen-Time-poster.png" width="533" height="800" fetchpriority="high" loading="eager" decoding="async" alt="Постер фильма «Frozen Time: What If» (2026)">
             </div>
         </section>
 
         <section class="film-screening fade-in-up" id="film-player">
             <div class="film-section-head">
-                <h2>Filmo peržiūra</h2>
-                <span class="film-section-note">„Frozen Time (Theme: What If)“ &middot; Oficialus įrašas</span>
+                <h2>Просмотр фильма</h2>
+                <span class="film-section-note">«Frozen Time (Theme: What If)» · Официальное видео</span>
             </div>
 
             <div class="film-video-wrap">
                 <div class="film-player-facade">
-                    <img src="https://img.youtube.com/vi/bcLq-VXBpzI/maxresdefault.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="Filmo „Frozen Time: What If“ kadras" class="film-player-thumb">
+                    <img src="https://img.youtube.com/vi/bcLq-VXBpzI/maxresdefault.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="Кадр из фильма «Frozen Time: What If»" class="film-player-thumb">
                     <div class="film-player-scrim" aria-hidden="true"></div>
-                    <button type="button" class="film-play-trigger" data-embed-url="https://www.youtube-nocookie.com/embed/bcLq-VXBpzI?autoplay=1&amp;rel=0" data-embed-title="Frozen Time: What If (2026) – Dominik Šuškevič" aria-label="Paleisti filmą „Frozen Time: What If“">
+                    <button type="button" class="film-play-trigger" data-embed-url="https://www.youtube-nocookie.com/embed/bcLq-VXBpzI?autoplay=1&amp;rel=0" data-embed-title="Frozen Time: What If (2026) – Доминик Шушкевич" aria-label="Смотреть фильм «Frozen Time: What If»">
                         <span class="film-play-circle" aria-hidden="true">
                             <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><polygon points="8 5 19 12 8 19 8 5"></polygon></svg>
                         </span>
-                        <span class="film-play-label">Paleisti filmą</span>
+                        <span class="film-play-label">Запустить фильм</span>
                     </button>
                 </div>
             </div>
 
             <div class="film-screening-bar">
-                <span>Publikuota kanale YouTube (@dominikphotofficial)</span>
-                <a href="https://www.youtube.com/watch?v=bcLq-VXBpzI" target="_blank" rel="noopener noreferrer" class="film-external-link">Žiūrėti tiesiogiai per YouTube &#8599;</a>
+                <span>Опубликовано на канале YouTube (@dominikphotofficial)</span>
+                <a href="https://www.youtube.com/watch?v=bcLq-VXBpzI" target="_blank" rel="noopener noreferrer" class="film-external-link">Смотреть на YouTube &#8599;</a>
             </div>
         </section>
 
         <section class="film-details-grid fade-in-up">
             <article class="film-frosted-card film-story">
-                <h2>Festivalis ir I-oji vieta (FEST 2026)</h2>
+                <h2>Фестиваль и 1-е место (FEST 2026)</h2>
                 <p>
-                    Filmas „Frozen Time: What If“ buvo sukurtas specialiai 6-ajam tradiciniam tarptautiniam mokinių kino festivaliui „Ąžuolynas“ (<em>FEST 2026</em>), vykusiam <strong>2026 m. balandžio 30 d.</strong> Kauno tarptautinėje gimnazijoje (Vytauto pr. 50, Kaunas). Pagrindinė festivalio kūrybinė tema buvo <strong>„What If“</strong> (liet. „Kas būtų, jei...“).
+                    Фильм «Frozen Time: What If» был создан специально для 6-го Международного школьного кинофестиваля «Ąžuolynas» (<em>FEST 2026</em>), прошедшего <strong>30 апреля 2026 г.</strong> в Каунасской международной гимназии (пр. Витаутаса, 50, Каунас). Главной темой фестиваля стала фраза <strong>«What If»</strong> (рус. «А что, если…»).
                 </p>
                 <p>
-                    Šioje festivalio edicijoje varžėsi jaunieji kūrėjai iš <strong>4 žemynų</strong> (Europos, Azijos, Šiaurės Amerikos ir Afrikos), o darbus vertino profesionali televizijos ir tarptautinių santykių ekspertų komisija iš Italijos, Serbų Respublikos ir Lietuvos. Kauno tarptautinės gimnazijos 8c klasės mokinys <strong>Dominik Šuškevič</strong> šiuo darbu pelnė <strong>I-ąją vietą jaunesniojoje kategorijoje</strong>.
+                    В этом фестивале участвовали молодые авторы с <strong>4 континентов</strong> (Европы, Азии, Северной Америки и Африки), а работы оценивало жюри экспертов из Италии, Республики Сербской и Литвы. Ученик 8c класса Каунасской международной гимназии <strong>Доминик Шушкевич</strong> завоевал этой работой <strong>1-е место в младшей категории</strong>.
                 </p>
 
-                <h2>Kūrinio esmė ir medžio simbolika</h2>
+                <h2>Смысл фильма и символизм дерева</h2>
                 <p>
-                    Filmuota 2026 m. sausį Cirkliškio dvaro (<em>Cirkliškis Manor</em>) apylinkėse. Nors kūrybos procesas vyko natūraliai, tik vėliau atsiskleidė gilesnė šio darbo prasmė: net jei aplinkui stingtų amžinas šaltis ir miestas sustotų, mes visada turime savo prisiminimus. Laikas su šeima ir buvimas gamtoje yra tai, kas šildo iš vidaus. Medis filmo pabaigoje simbolizuoja prisiminimus, kurie žydi mūsų širdyse.
+                    Съёмки проходили в январе 2026 г. в окрестностях усадьбы Цирклишкис (<em>Cirkliškis Manor</em>). Хотя работа шла интуитивно, позже раскрылся её главный смысл: даже если вокруг вечный холод и город остановится, с нами всегда остаются воспоминания. Время с семьёй и природа согревают изнутри. Дерево в финале символизирует память, цветущую в наших сердцах.
                 </p>
 
                 <div class="film-location-links">
-                    <a href="/ru/albums/winter-cirkliskis/" class="album-yt-inline">Cirkliškio žiemos fotografijų serija &rarr;</a>
-                    <a href="https://www.azuolynasfilmfestival.lt/lt/azuolynas-fest-2026.html" target="_blank" rel="noopener noreferrer" class="album-yt-inline">Oficialus festivalio straipsnis &#8599;</a>
+                    <a href="/ru/albums/winter-cirkliskis/" class="album-yt-inline">Зимняя фотосерия в Цирклишкисе →</a>
+                    <a href="https://www.azuolynasfilmfestival.lt/lt/azuolynas-fest-2026.html" target="_blank" rel="noopener noreferrer" class="album-yt-inline">Официальная статья фестиваля &#8599;</a>
                 </div>
 
                 <blockquote class="film-quote">
-                    „Svarbiausia ne tai, ką matai, o tai, ką jauti, kai laikas sustoja.“
+                    «Главное — не то, что ты видишь, а то, что чувствуешь, когда время останавливается.»
                 </blockquote>
             </article>
 
             <aside class="film-frosted-card">
-                <h2 class="film-specs-title">Patikslinti filmo faktai</h2>
+                <h2 class="film-specs-title">Факты о фильме</h2>
                 <div class="film-spec-list">
                     <div class="film-spec-row">
-                        <span class="film-spec-label">Pavadinimas</span>
+                        <span class="film-spec-label">Название</span>
                         <span class="film-spec-val">Frozen Time: What If</span>
                     </div>
                     <div class="film-spec-row">
-                        <span class="film-spec-label">Kūrėjas</span>
-                        <span class="film-spec-val">Dominik Šuškevič (8c kl.)</span>
+                        <span class="film-spec-label">Автор</span>
+                        <span class="film-spec-val">Доминик Шушкевич (8c кл.)</span>
                     </div>
                     <div class="film-spec-row">
-                        <span class="film-spec-label">Sukurta</span>
+                        <span class="film-spec-label">Создан</span>
                         <span class="film-spec-val">2026-01-02</span>
                     </div>
                     <div class="film-spec-row">
-                        <span class="film-spec-label">Įvertinimas</span>
-                        <span class="film-spec-val">I vieta (jaunesnioji kat.)</span>
+                        <span class="film-spec-label">Награда</span>
+                        <span class="film-spec-val">1-е место (младшая кат.)</span>
                     </div>
                     <div class="film-spec-row">
-                        <span class="film-spec-label">Festivalis</span>
-                        <span class="film-spec-val">„Ąžuolynas“ FEST 2026 (6-oji ed.)</span>
+                        <span class="film-spec-label">Фестиваль</span>
+                        <span class="film-spec-val">«Ąžuolynas» FEST 2026 (6-й фест.)</span>
                     </div>
                     <div class="film-spec-row">
-                        <span class="film-spec-label">Apdovanojimo data</span>
+                        <span class="film-spec-label">Дата награждения</span>
                         <span class="film-spec-val">2026-04-30</span>
                     </div>
                     <div class="film-spec-row">
-                        <span class="film-spec-label">Renginio vieta</span>
-                        <span class="film-spec-val">Kauno tarptautinė gimnazija</span>
+                        <span class="film-spec-label">Место проведения</span>
+                        <span class="film-spec-val">Каунасская международная гимназия</span>
                     </div>
                     <div class="film-spec-row">
-                        <span class="film-spec-label">Komisija</span>
-                        <span class="film-spec-val">Italija, Serbų Respublika, Lietuva</span>
+                        <span class="film-spec-label">Жюри</span>
+                        <span class="film-spec-val">Италия, Республика Сербская, Литва</span>
                     </div>
                     <div class="film-spec-row">
-                        <span class="film-spec-label">Filmavimo vieta</span>
-                        <span class="film-spec-val">Cirkliškio dvaro apylinkės</span>
+                        <span class="film-spec-label">Место съёмок</span>
+                        <span class="film-spec-val">Окрестности усадьбы Цирклишкис</span>
                     </div>
                     <div class="film-spec-row">
-                        <span class="film-spec-label">Muzika</span>
+                        <span class="film-spec-label">Музыка</span>
                         <span class="film-spec-val">Never Felt So Alone</span>
                     </div>
                 </div>
 
                 <div class="film-spec-actions">
-                    <a href="https://www.azuolynasfilmfestival.lt/lt/azuolynas-fest-2026.html" target="_blank" rel="noopener noreferrer" class="btn-primary">Festivalio metraštis &#8599;</a>
-                    <a href="https://www.imdb.com/title/tt42315532/?ref_=ext_shr_lnk" target="_blank" rel="noopener noreferrer" class="btn-secondary">IMDb &mdash; Įvertinti &#8599;</a>
+                    <a href="https://www.azuolynasfilmfestival.lt/lt/azuolynas-fest-2026.html" target="_blank" rel="noopener noreferrer" class="btn-primary">Хроника фестиваля &#8599;</a>
+                    <a href="https://www.imdb.com/title/tt42315532/?ref_=ext_shr_lnk" target="_blank" rel="noopener noreferrer" class="btn-secondary">IMDb — Оценить ↗</a>
                 </div>
-                <p class="film-award-note">I-osios vietos laureatas &middot; Jaunesnioji kategorija</p>
+                <p class="film-award-note">Лауреат 1-го места · Младшая категория</p>
             </aside>
         </section>
 
         <section class="film-credits-card fade-in-up">
             <div class="film-credits-photo">
-                <img src="/assets/dominik-portretas.jpg" width="500" height="800" decoding="async" loading="lazy" alt="Filmo autorius ir režisierius Dominik Šuškevič">
+                <img src="/assets/dominik-portretas.jpg" width="500" height="800" decoding="async" loading="lazy" alt="Автор и режиссёр фильма Доминик Шушкевич">
             </div>
             <div class="film-credits-body">
                 <div>
-                    <h2 class="film-credits-name">Dominik Šuškevič</h2>
-                    <p class="film-credits-role">Kino kūrėjas ir fotografas &middot; Kauno tarptautinė gimnazija (8c kl.)</p>
+                    <h2 class="film-credits-name">Доминик Шушкевич</h2>
+                    <p class="film-credits-role">Режиссёр и фотограф · Каунасская международная гимназия (8c кл.)</p>
                 </div>
-                <div class="film-credits-item"><span>Režisierius</span><strong>Dominik Šuškevič</strong></div>
-                <div class="film-credits-item"><span>Scenarijaus autorius</span><strong>Dominik Šuškevič</strong></div>
-                <div class="film-credits-item"><span>Prodiuseris</span><strong>Dominik Šuškevič</strong></div>
-                <div class="film-credits-item"><span>Operatorius</span><strong>Dominik Šuškevič</strong></div>
+                <div class="film-credits-item"><span>Режиссёр</span><strong>Доминик Шушкевич</strong></div>
+                <div class="film-credits-item"><span>Сценарист</span><strong>Доминик Шушкевич</strong></div>
+                <div class="film-credits-item"><span>Продюсер</span><strong>Доминик Шушкевич</strong></div>
+                <div class="film-credits-item"><span>Оператор</span><strong>Доминик Шушкевич</strong></div>
             </div>
         </section>
 
         <div class="film-bottom-actions fade-in-up">
-            <a href="/ru/biography/" class="btn-secondary">Atgal į biografiją</a>
-            <a href="/ru/albums/winter-cirkliskis/" class="btn-primary">Cirkliškio žiemos serija &rarr;</a>
+            <a href="/ru/biography/" class="btn-secondary">Назад к биографии</a>
+            <a href="/ru/albums/winter-cirkliskis/" class="btn-primary">Зимняя серия Цирклишкиса →</a>
         </div>
     </main>
 
@@ -437,15 +450,15 @@
                 <div class="footer-brand-col">
                     <a href="/ru/" class="footer-logo" aria-label="DP.PORTFOLIO">
                         <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" width="44" height="44" decoding="async" alt="DP.PORTFOLIO" class="logo-img"></span>
-                        <span class="logo-sub">Portfolio</span>
+                        <span class="logo-sub">Портфолио</span>
                     </a>
-                    <p class="footer-tagline">Портретная, автомобильная и репортажная фотография и видео · Каунас, Швенчёнеляй, Литва.</p>
+                    <p class="footer-tagline">Портретная, автомобильная и событийная фотография и видео · Каунас, Швянчёнеляй, Литва.</p>
                     <a href="mailto:info@dominikphotofficial.lt" class="footer-email">info@dominikphotofficial.lt</a>
                 </div>
                 <div class="footer-nav-col">
                     <span class="footer-col-label">Навигация</span>
                     <a href="/ru/">Работы</a>
-                    <a href="/ru/tfp-booking/">TFP Регистрация</a>
+                    <a href="/ru/tfp-booking/">TFP Заявка</a>
                     <a href="/ru/services/">Услуги</a>
                     <a href="/ru/biography/">Биография</a>
                 </div>
@@ -453,7 +466,7 @@
                     <span class="footer-col-label">Информация</span>
                     <a href="/ru/about/">О проекте</a>
                     <a href="/ru/contacts/">Контакты</a>
-                    <a href="/ru/faq/">FAQ</a>
+                    <a href="/ru/faq/">Частые вопросы</a>
                     <a href="/ru/privacy-policy/">Политика конфиденциальности</a>
                     <a href="/ru/terms-of-service/">Условия оказания услуг</a>
                 </div>
