@@ -2,5 +2,5 @@
   "name": "DP.PORTFOLIO",
   "description": "Fotografija Kaune ir Lietuvoje. Asmeninės fotosesijos, renginiai ir ilgesnio formato vaizdo įrašai su baziniu montažu.",
   "permissions": [],
-  "capabilities": []
+  "capabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

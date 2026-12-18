@@ -1,0 +1,96 @@
+name: Auto Translate with Gemma
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - 'public/**'
+      - '!public/en/**'
+      - '!public/pl/**'
+      - '!public/ru/**'
+      - '!public/kr/**'
+      - '!public/assets/**'
+      - '!public/sitemap.xml'
+      - 'scripts/glossary.json'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Re-translate all pages even if cached (false = only new/changed)'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+      page:
+        description: 'Optional single route to translate (e.g. albums/winter-cirkliskis, leave empty for all)'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auto-translate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  translate:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Check if translations are needed
+        id: check
+        run: |
+          node scripts/translate-gemma.js --check
+
+      - name: Run Gemma translation
+        env:
+          GEMMA_API_KEY: ${{ secrets.GEMMA_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMMA_MODEL: ${{ vars.GEMMA_MODEL || 'gemma-3-27b-it' }}
+          GEMMA_API_ENDPOINT: ${{ vars.GEMMA_API_ENDPOINT || '' }}
+        run: |
+          ARGS=""
+          if [ "${{ inputs.force }}" = "true" ]; then
+            ARGS="$ARGS --force"
+          fi
+          if [ -n "${{ inputs.page }}" ]; then
+            ARGS="$ARGS --page=${{ inputs.page }}"
+          fi
+          if [ -z "$GEMMA_API_KEY" ] && [ -z "$GEMINI_API_KEY" ] && [ -z "$GEMMA_API_ENDPOINT" ]; then
+            echo "No GEMMA_API_KEY or GEMINI_API_KEY secret found in GitHub Repository Secrets."
+            echo "Running --check only. Add GEMMA_API_KEY in GitHub -> Settings -> Secrets and variables -> Actions."
+            node scripts/translate-gemma.js --check $ARGS
+            exit 0
+          fi
+          node scripts/translate-gemma.js $ARGS
+
+      - name: Commit and push updated translations
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/en public/pl public/ru public/kr public/sitemap.xml public/script.js scripts/translation-cache.json
+          if git diff --cached --quiet; then
+            echo "No translation changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(i18n): auto-update EN/PL/RU/KR translations via Gemma"
+          git push

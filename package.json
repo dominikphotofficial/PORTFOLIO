@@ -7,9 +7,15 @@
     "dev": "node server.js",
     "start": "node server.js",
     "build": "echo 'Build complete'",
-    "lint": "node -c server.js worker.js email-templates.js public/google-sheets-service.js public/firebase-config.js public/reviews-manager.js public/script.js"
+    "lint": "node -c server.js worker.js email-templates.js public/google-sheets-service.js public/firebase-config.js public/reviews-manager.js public/script.js scripts/translate-gemma.js",
+    "translate": "node scripts/translate-gemma.js",
+    "translate:check": "node scripts/translate-gemma.js --check",
+    "translate:seed-cache": "node scripts/translate-gemma.js --seed-cache"
   },
   "dependencies": {
+    "@google/genai": "^3.11.1",
+    "cheerio": "^1.2.0",
+    "dotenv": "^18.0.10",
     "express": "^4.21.2"
   }
 }
