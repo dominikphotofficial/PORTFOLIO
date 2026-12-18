@@ -719,8 +719,20 @@ function ensureWinterFilmUrls($, targetLang) {
 
 function preservePolishCollabBlock($, existingPlHtml) {
     const $existing = cheerio.load(existingPlHtml);
+    const $existingSpotlight = $existing('#collab-spotlight').first();
     const $existingTab = $existing('.works-filter-btn[data-works-filter="collab"]').first();
     const $existingSection = $existing('#collab-series').first();
+
+    if ($existingSpotlight.length && $('#collab-spotlight').length === 0) {
+        const $servicesOverview = $('#services-overview').first();
+        const $tfp = $('#tfp').first();
+        if ($servicesOverview.length && $tfp.length) {
+            $servicesOverview.replaceWith($existing.html($existingSpotlight));
+            $tfp.after(`\n\n        ${$.html($servicesOverview)}`);
+        } else if ($servicesOverview.length) {
+            $servicesOverview.before(`${$existing.html($existingSpotlight)}\n\n        `);
+        }
+    }
 
     if ($existingTab.length && $('.works-filter-btn[data-works-filter="collab"]').length === 0) {
         const $bar = $('.works-filter-bar').first();
