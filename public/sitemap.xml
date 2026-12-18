@@ -1861,4 +1861,12 @@
         <xhtml:link rel="alternate" hreflang="ko" href="https://dominikphotofficial.lt/kr/albums/zeimenos-zirgai/" />
         <xhtml:link rel="alternate" hreflang="x-default" href="https://dominikphotofficial.lt/albums/zeimenos-zirgai/" />
     </url>
+    <url>
+        <loc>https://dominikphotofficial.lt/pl/albums/wania-honcharuk/</loc>
+        <lastmod>2026-12-18</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
+        <xhtml:link rel="alternate" hreflang="pl" href="https://dominikphotofficial.lt/pl/albums/wania-honcharuk/" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://dominikphotofficial.lt/pl/albums/wania-honcharuk/" />
+    </url>
 </urlset>

@@ -344,6 +344,7 @@ onDocumentParsed(() => {
 
     if (galleryImages.length > 0 && lightbox) {
         const lightboxImg = document.getElementById("lightbox-img");
+        const lightboxCaption = document.getElementById("lightbox-caption");
         const lightboxCounter = document.getElementById("lightbox-counter");
         const closeBtn = document.querySelector(".lightbox-close");
         const prevBtn = document.querySelector(".lightbox-prev");
@@ -378,6 +379,11 @@ onDocumentParsed(() => {
         const renderLightboxMeta = (idx) => {
             if (lightboxCounter) {
                 lightboxCounter.textContent = `${padTwo(idx + 1)} / ${padTwo(imageArray.length)}`;
+            }
+            if (lightboxCaption) {
+                const srcEl = galleryImages[idx];
+                const captionText = (srcEl && (srcEl.getAttribute("data-caption") || "")) || "";
+                lightboxCaption.textContent = captionText;
             }
             if (progressBar) {
                 progressBar.style.width = `${((idx + 1) / imageArray.length) * 100}%`;
@@ -1253,25 +1259,130 @@ document.addEventListener('click', (event) => {
 onDocumentParsed(() => {
     const filterButtons = document.querySelectorAll('.works-filter-btn[data-works-filter]');
     const categoryGroups = document.querySelectorAll('.works-category-group[data-works-cat]');
-    if (!filterButtons.length || !categoryGroups.length) return;
+    if (filterButtons.length && categoryGroups.length) {
+        const applyWorksFilter = (category) => {
+            filterButtons.forEach((btn) => {
+                const isActive = btn.getAttribute('data-works-filter') === category;
+                btn.classList.toggle('active', isActive);
+                btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+            });
+            categoryGroups.forEach((group) => {
+                const show = category === 'all' || group.getAttribute('data-works-cat') === category;
+                group.hidden = !show;
+                if (show) {
+                    group.classList.remove('is-filter-entering');
+                    void group.offsetWidth;
+                    group.classList.add('is-filter-entering');
+                }
+            });
+        };
 
-    const applyWorksFilter = (category) => {
         filterButtons.forEach((btn) => {
-            const isActive = btn.getAttribute('data-works-filter') === category;
-            btn.classList.toggle('active', isActive);
-            btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+            btn.addEventListener('click', () => {
+                applyWorksFilter(btn.getAttribute('data-works-filter') || 'all');
+            });
         });
-        categoryGroups.forEach((group) => {
-            const show = category === 'all' || group.getAttribute('data-works-cat') === category;
-            group.hidden = !show;
-        });
-    };
+    }
 
-    filterButtons.forEach((btn) => {
-        btn.addEventListener('click', () => {
-            applyWorksFilter(btn.getAttribute('data-works-filter') || 'all');
+    // Subtle pointer sheen on hero showcase & album cards (respecting reduced motion)
+    const canHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (canHover && !reduced) {
+        document.querySelectorAll('.hero-frame-canvas, .album-card-media').forEach((el) => {
+            let rafId = 0;
+            el.addEventListener('pointermove', (e) => {
+                if (rafId) return;
+                rafId = requestAnimationFrame(() => {
+                    rafId = 0;
+                    const rect = el.getBoundingClientRect();
+                    if (!rect.width || !rect.height) return;
+                    const x = ((e.clientX - rect.left) / rect.width) * 100;
+                    const y = ((e.clientY - rect.top) / rect.height) * 100;
+                    el.style.setProperty('--mx', `${x.toFixed(1)}%`);
+                    el.style.setProperty('--my', `${y.toFixed(1)}%`);
+                });
+            }, { passive: true });
         });
+    }
+
+    // Interactive story board for PL collaboration album (Wania Honcharuk | Warszawa)
+    document.querySelectorAll('[data-vania-slider]').forEach((board) => {
+        const media = board.querySelector('.vania-story-media');
+        const slides = Array.from(board.querySelectorAll('.vania-story-slide'));
+        const dots = Array.from(board.querySelectorAll('.vania-story-dot'));
+        const prevBtn = board.querySelector('[data-story-prev]');
+        const nextBtn = board.querySelector('[data-story-next]');
+        const counterEl = board.querySelector('[data-story-counter]');
+        const progressEl = board.querySelector('[data-story-progress]');
+        const titleEl = board.querySelector('[data-story-title]');
+        const quoteEl = board.querySelector('[data-story-quote]');
+        const captionEl = board.querySelector('[data-story-caption]');
+        if (!slides.length) return;
+
+        let idx = 0;
+        let autoTimer = null;
+
+        const renderSlide = (nextIdx) => {
+            idx = ((nextIdx % slides.length) + slides.length) % slides.length;
+            slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+            dots.forEach((d, i) => {
+                d.classList.toggle('active', i === idx);
+                d.setAttribute('aria-pressed', i === idx ? 'true' : 'false');
+            });
+            const active = slides[idx];
+            if (counterEl) counterEl.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+            if (progressEl) progressEl.style.width = `${((idx + 1) / slides.length) * 100}%`;
+            if (titleEl && active.dataset.title) titleEl.textContent = active.dataset.title;
+            if (quoteEl && active.dataset.quote) quoteEl.textContent = active.dataset.quote;
+            if (captionEl && active.dataset.note) captionEl.textContent = active.dataset.note;
+        };
+
+        const restartTimer = () => {
+            if (reduced) return;
+            if (autoTimer) clearInterval(autoTimer);
+            autoTimer = setInterval(() => renderSlide(idx + 1), 6200);
+        };
+
+        if (media) {
+            media.addEventListener('click', () => { renderSlide(idx + 1); restartTimer(); });
+            media.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    renderSlide(idx + 1);
+                    restartTimer();
+                }
+            });
+            let sx = 0;
+            media.addEventListener('touchstart', (e) => { if (e.touches[0]) sx = e.touches[0].clientX; }, { passive: true });
+            media.addEventListener('touchend', (e) => {
+                if (!e.changedTouches[0]) return;
+                const dx = e.changedTouches[0].clientX - sx;
+                if (Math.abs(dx) > 36) {
+                    renderSlide(dx < 0 ? idx + 1 : idx - 1);
+                    restartTimer();
+                }
+            }, { passive: true });
+        }
+        if (prevBtn) prevBtn.addEventListener('click', () => { renderSlide(idx - 1); restartTimer(); });
+        if (nextBtn) nextBtn.addEventListener('click', () => { renderSlide(idx + 1); restartTimer(); });
+        dots.forEach((dot, i) => dot.addEventListener('click', () => { renderSlide(i); restartTimer(); }));
+        renderSlide(0);
+        restartTimer();
     });
+
+    // Frozen Time interactive "What If..." contemplation cards
+    const whatIfCards = Array.from(document.querySelectorAll('[data-whatif-item]'));
+    if (whatIfCards.length) {
+        whatIfCards.forEach((card) => {
+            card.addEventListener('click', () => {
+                whatIfCards.forEach((c) => {
+                    const active = c === card;
+                    c.classList.toggle('is-active', active);
+                    c.setAttribute('aria-pressed', active ? 'true' : 'false');
+                });
+            });
+        });
+    }
 });
 
 // ==============================================================================
@@ -1287,80 +1398,80 @@ onDocumentParsed(() => {
     const COPY = {
         lt: {
             kicker: 'Slapukų nustatymai',
-            text: 'Naudojame būtinus slapukus svetainės veikimui, o jūsų sutikimu — Google Tag Manager ir analitiką lankomumo matavimui.',
+            text: 'Naudojame būtinus slapukus svetainės veikimui, o jūsų sutikimu — Google Analytics ir Google Tag Manager lankomumo analizei.',
             policy: 'Privatumo ir slapukų politika',
-            acceptAll: 'Sutinku su visais',
-            necessaryOnly: 'Tik būtini',
+            acceptAll: 'Priimti visus',
+            necessaryOnly: 'Atmesti (tik būtini)',
             customizeBtn: 'Nustatymai',
             saveBtn: 'Išsaugoti pasirinkimus',
             settingsBtn: 'Slapukų nustatymai',
             catNecessaryTitle: 'Būtini',
             catNecessaryDesc: 'Saugumas, formų veikimas ir kalbos bei slapukų pasirinkimo išsaugojimas (visada įjungti).',
-            catAnalyticsTitle: 'Analitika',
+            catAnalyticsTitle: 'Google Analytics',
             catAnalyticsDesc: 'Google Analytics / GTM padeda suprasti, kurie puslapiai ir albumai lankomi dažniausiai.',
             catMarketingTitle: 'Rinkodara',
             catMarketingDesc: 'Google reklaminių signalų ir personalizavimo žymos per GTM.'
         },
         en: {
             kicker: 'Cookie settings',
-            text: 'We use essential cookies to keep the site working and, with your consent, Google Tag Manager and analytics to see which pages visitors use.',
+            text: 'We use essential cookies to keep the site working and, with your consent, Google Analytics and Google Tag Manager to understand visits.',
             policy: 'Privacy & Cookie Policy',
             acceptAll: 'Accept all',
-            necessaryOnly: 'Necessary only',
+            necessaryOnly: 'Decline (necessary only)',
             customizeBtn: 'Settings',
             saveBtn: 'Save preferences',
             settingsBtn: 'Cookie settings',
             catNecessaryTitle: 'Necessary',
             catNecessaryDesc: 'Security, forms, and saving your language and consent choices (always active).',
-            catAnalyticsTitle: 'Analytics',
+            catAnalyticsTitle: 'Google Analytics',
             catAnalyticsDesc: 'Google Analytics / GTM helps understand which pages and galleries get visited.',
             catMarketingTitle: 'Marketing',
             catMarketingDesc: 'Advertising measurement and personalization signals via GTM.'
         },
         pl: {
             kicker: 'Ustawienia plików cookies',
-            text: 'Używamy niezbędnych plików cookies do działania strony oraz, za Twoją zgodą, Google Tag Manager i analityki odwiedzin.',
+            text: 'Używamy niezbędnych plików cookies do działania strony oraz, za Twoją zgodą, Google Analytics i Google Tag Manager do analizy odwiedzin.',
             policy: 'Polityka prywatności i cookies',
             acceptAll: 'Akceptuję wszystkie',
-            necessaryOnly: 'Tylko niezbędne',
+            necessaryOnly: 'Odrzuć (tylko niezbędne)',
             customizeBtn: 'Ustawienia',
             saveBtn: 'Zapisz ustawienia',
             settingsBtn: 'Ustawienia cookies',
             catNecessaryTitle: 'Niezbędne',
             catNecessaryDesc: 'Bezpieczeństwo, działanie formularzy oraz zapis wybranego języka i zgód (zawsze aktywne).',
-            catAnalyticsTitle: 'Analityka',
+            catAnalyticsTitle: 'Google Analytics',
             catAnalyticsDesc: 'Google Analytics / GTM pomaga sprawdzić, które strony i galerie są odwiedzane.',
             catMarketingTitle: 'Marketing',
             catMarketingDesc: 'Znaczniki reklamowe i personalizacja przez Google Tag Manager.'
         },
         ru: {
             kicker: 'Настройки файлов cookie',
-            text: 'Мы используем обязательные cookie для работы сайта, а с вашего согласия — Google Tag Manager и аналитику посещений.',
+            text: 'Мы используем обязательные cookie для работы сайта, а с вашего согласия — Google Analytics и Google Tag Manager для анализа посещений.',
             policy: 'Политика конфиденциальности и cookie',
             acceptAll: 'Принять все',
-            necessaryOnly: 'Только необходимые',
+            necessaryOnly: 'Отклонить (только важные)',
             customizeBtn: 'Настройки',
             saveBtn: 'Сохранить выбор',
             settingsBtn: 'Настройки cookie',
             catNecessaryTitle: 'Обязательные',
             catNecessaryDesc: 'Безопасность, работа форм и сохранение языка и вашего выбора (всегда активны).',
-            catAnalyticsTitle: 'Аналитика',
+            catAnalyticsTitle: 'Google Analytics',
             catAnalyticsDesc: 'Google Analytics / GTM помогает видеть, какие страницы и альбомы просматривают чаще.',
             catMarketingTitle: 'Маркетинг',
             catMarketingDesc: 'Рекламные теги и персонализация через Google Tag Manager.'
         },
         kr: {
             kicker: '쿠키 설정',
-            text: '사이트 기본 동작에 필요한 필수 쿠키를 사용하며, 동의 시 방문 통계를 위해 Google Tag Manager 및 분석 도구를 사용합니다.',
+            text: '사이트 기본 동작에 필요한 필수 쿠키를 사용하며, 동의 시 방문 통계를 위해 Google Analytics 및 Google Tag Manager를 사용합니다.',
             policy: '개인정보 및 쿠키 처리방침',
             acceptAll: '모두 동의',
-            necessaryOnly: '필수 항목만',
+            necessaryOnly: '거부 (필수 항목만)',
             customizeBtn: '설정',
             saveBtn: '선택 저장',
             settingsBtn: '쿠키 설정',
             catNecessaryTitle: '필수 쿠키',
             catNecessaryDesc: '보안, 문의 양식 작동, 언어 및 동의 설정 저장에 필요합니다 (항상 활성).',
-            catAnalyticsTitle: '분석',
+            catAnalyticsTitle: 'Google Analytics',
             catAnalyticsDesc: 'Google Analytics / GTM을 통해 많이 보는 페이지와 앨범을 파악합니다.',
             catMarketingTitle: '마케팅',
             catMarketingDesc: 'GTM을 통한 광고 측정 및 맞춤 설정 신호입니다.'
