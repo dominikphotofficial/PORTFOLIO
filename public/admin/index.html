@@ -6533,6 +6533,7 @@
                         <button type="button" class="${isFeatured ? 'admin-btn' : 'admin-btn-outline'} review-featured-toggle" style="${isFeatured ? 'background:#113939; border-color:#113939; color:#fff;' : ''}">
                             ${isFeatured ? 'Nuimti iš pradžios' : 'Rodyti pradžioje'}
                         </button>
+                        ${isVisible ? `<button type="button" class="admin-btn-outline review-copy-public">Vieša nuoroda</button>` : ''}
                         <button type="button" class="admin-btn-delete review-delete">Ištrinti</button>
                     </div>
                 `;
@@ -6615,6 +6616,18 @@
                 };
                 card.querySelector('.review-toggle').addEventListener('click', () => window.toggleReviewVisibility(data.id, isVisible));
                 card.querySelector('.review-featured-toggle').addEventListener('click', () => window.toggleReviewFeaturedStatus(data.id, isFeatured, isVisible));
+                const copyPublicBtn = card.querySelector('.review-copy-public');
+                if (copyPublicBtn) {
+                    copyPublicBtn.addEventListener('click', async () => {
+                        const shareUrl = `https://dominikphotofficial.lt/?review=${encodeURIComponent(data.id)}`;
+                        try {
+                            await navigator.clipboard.writeText(shareUrl);
+                            showToast('Vieša atsiliepimo ir nuotraukų nuoroda nukopijuota!', 'success');
+                        } catch {
+                            showToast(shareUrl, 'info');
+                        }
+                    });
+                }
                 card.querySelector('.review-delete').addEventListener('click', () => window.handleDeleteReview(data.id));
                 list.appendChild(card);
             });

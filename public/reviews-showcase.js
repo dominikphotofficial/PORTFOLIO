@@ -1,8 +1,8 @@
-// Personalized editorial reviews carousel (top of homepage), card decluttering, photo galleries & lightbox.
+// Editorial reviews carousel, monograph photo grids, shareable review gallery viewer & card polish.
 // Supports LT, EN, PL, RU, KR with real-time Firestore sync + API fallback.
 
 import { db } from '/firebase-config.js';
-import { collection, query, where, limit, onSnapshot } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
+import { collection, query, where, limit, onSnapshot, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
 import { subscribeReviewsVisibility, fetchReviewsList } from '/reviews-manager.js';
 import { escapeReviewText, safeReviewLink } from '/review-render-utils.js';
 
@@ -19,6 +19,9 @@ const LOCALE_COPY = {
         tfp: 'TFP projektas',
         allReviews: 'Visi atsiliepimai',
         profileLink: 'Profilis',
+        viewGallery: 'Nuotraukos',
+        copyLink: 'Kopijuoti nuorodą',
+        copied: 'Nuoroda nukopijuota',
         readMore: 'Skaityti daugiau',
         readLess: 'Suskleisti',
         prev: 'Ankstesnis atsiliepimas',
@@ -28,7 +31,7 @@ const LOCALE_COPY = {
         photoNext: 'Kita nuotrauka',
         photoAlt: 'Atsiliepimo nuotrauka',
         starsLabel: (n) => `${n} iš 5 žvaigždučių`,
-        openPhoto: 'Atidaryti nuotrauką',
+        openPhoto: 'Atidaryti nuotraukų peržiūrą',
         intlLocale: 'lt-LT'
     },
     en: {
@@ -40,6 +43,9 @@ const LOCALE_COPY = {
         tfp: 'TFP project',
         allReviews: 'All reviews',
         profileLink: 'Profile',
+        viewGallery: 'Gallery',
+        copyLink: 'Copy link',
+        copied: 'Link copied',
         readMore: 'Read more',
         readLess: 'Show less',
         prev: 'Previous review',
@@ -49,7 +55,7 @@ const LOCALE_COPY = {
         photoNext: 'Next photo',
         photoAlt: 'Review photo',
         starsLabel: (n) => `${n} out of 5 stars`,
-        openPhoto: 'Open photo',
+        openPhoto: 'Open photo gallery',
         intlLocale: 'en-GB'
     },
     pl: {
@@ -61,6 +67,9 @@ const LOCALE_COPY = {
         tfp: 'Projekt TFP',
         allReviews: 'Wszystkie opinie',
         profileLink: 'Profil',
+        viewGallery: 'Zdjęcia',
+        copyLink: 'Kopiuj link',
+        copied: 'Link skopiowany',
         readMore: 'Czytaj więcej',
         readLess: 'Zwiń',
         prev: 'Poprzednia opinia',
@@ -70,7 +79,7 @@ const LOCALE_COPY = {
         photoNext: 'Następne zdjęcie',
         photoAlt: 'Zdjęcie z opinii',
         starsLabel: (n) => `${n} z 5 gwiazdek`,
-        openPhoto: 'Otwórz zdjęcie',
+        openPhoto: 'Otwórz galerię zdjęć',
         intlLocale: 'pl-PL'
     },
     ru: {
@@ -82,6 +91,9 @@ const LOCALE_COPY = {
         tfp: 'TFP проект',
         allReviews: 'Все отзывы',
         profileLink: 'Профиль',
+        viewGallery: 'Фото',
+        copyLink: 'Скопировать ссылку',
+        copied: 'Ссылка скопирована',
         readMore: 'Читать далее',
         readLess: 'Свернуть',
         prev: 'Предыдущий отзыв',
@@ -91,7 +103,7 @@ const LOCALE_COPY = {
         photoNext: 'Следующее фото',
         photoAlt: 'Фотография к отзыву',
         starsLabel: (n) => `${n} из 5 звёзд`,
-        openPhoto: 'Открыть фото',
+        openPhoto: 'Открыть галерею фото',
         intlLocale: 'ru-RU'
     },
     kr: {
@@ -103,6 +115,9 @@ const LOCALE_COPY = {
         tfp: 'TFP 프로젝트',
         allReviews: '전체 후기',
         profileLink: '프로필',
+        viewGallery: '사진 보기',
+        copyLink: '링크 복사',
+        copied: '링크가 복사되었습니다',
         readMore: '더 보기',
         readLess: '접기',
         prev: '이전 후기',
@@ -112,7 +127,7 @@ const LOCALE_COPY = {
         photoNext: '다음 사진',
         photoAlt: '후기 사진',
         starsLabel: (n) => `5점 만점에 ${n}점`,
-        openPhoto: '사진 크게 보기',
+        openPhoto: '사진 갤러리 열기',
         intlLocale: 'ko-KR'
     }
 };
@@ -203,11 +218,23 @@ function sortCurated(list) {
     });
 }
 
+function buildShareUrl(reviewId) {
+    const url = new URL(window.location.href);
+    url.hash = '';
+    url.searchParams.set('review', String(reviewId || ''));
+    return url.toString();
+}
+
+function isValidReviewIdParam(id) {
+    return typeof id === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(id);
+}
+
 function injectStyles() {
     if (document.getElementById('dp-reviews-showcase-styles')) return;
     const style = document.createElement('style');
     style.id = 'dp-reviews-showcase-styles';
     style.textContent = `
+        /* Top-of-home editorial carousel */
         .dp-rev-carousel {
             position: relative;
             margin: clamp(24px, 4vw, 44px) 0 clamp(28px, 4.5vw, 52px);
@@ -216,9 +243,7 @@ function injectStyles() {
             border-radius: var(--radius, 2px);
             overflow: hidden;
         }
-        .dp-rev-carousel[hidden] {
-            display: none !important;
-        }
+        .dp-rev-carousel[hidden] { display: none !important; }
         .dp-rev-bar {
             display: flex;
             align-items: center;
@@ -284,22 +309,11 @@ function injectStyles() {
             white-space: nowrap;
             transition: background 160ms ease, color 160ms ease;
         }
-        .dp-rev-tab:hover {
-            color: var(--text, #1a1a1a);
-        }
+        .dp-rev-tab:hover { color: var(--text, #1a1a1a); }
         .dp-rev-tab.is-active {
             background: #ffffff;
             color: var(--accent, #113939);
             font-weight: 600;
-        }
-        .dp-rev-tab:focus-visible,
-        .dp-rev-arrow:focus-visible,
-        .dp-rev-dot:focus-visible,
-        .dp-rev-expand:focus-visible,
-        .dp-rev-photo-tile:focus-visible,
-        .dp-rev-photo-btn:focus-visible {
-            outline: 2px solid var(--accent, #113939);
-            outline-offset: 2px;
         }
         .dp-rev-arrows {
             display: inline-flex;
@@ -327,31 +341,23 @@ function injectStyles() {
         .dp-rev-viewport {
             overflow: hidden;
             touch-action: pan-y;
-            cursor: default;
         }
-        .dp-rev-viewport.is-draggable {
-            cursor: grab;
-        }
-        .dp-rev-viewport.is-dragging {
-            cursor: grabbing;
-            user-select: none;
-        }
+        .dp-rev-viewport.is-draggable { cursor: grab; }
+        .dp-rev-viewport.is-dragging { cursor: grabbing; user-select: none; }
         .dp-rev-track {
             display: flex;
             align-items: stretch;
             will-change: transform;
             transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
         }
-        .dp-rev-track.is-dragging {
-            transition: none;
-        }
+        .dp-rev-track.is-dragging { transition: none; }
         .dp-rev-slide {
             flex: 0 0 100%;
             min-width: 100%;
             box-sizing: border-box;
             padding: clamp(22px, 3.8vw, 40px) clamp(20px, 3.5vw, 36px);
             display: grid;
-            grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+            grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
             gap: clamp(20px, 3.6vw, 44px);
             align-items: center;
         }
@@ -396,10 +402,7 @@ function injectStyles() {
             stroke: currentColor;
             stroke-width: 1;
         }
-        .dp-rev-stars svg.is-empty {
-            fill: none;
-            opacity: 0.3;
-        }
+        .dp-rev-stars svg.is-empty { fill: none; opacity: 0.3; }
         .dp-rev-quote-wrap {
             display: flex;
             flex-direction: column;
@@ -426,9 +429,7 @@ function injectStyles() {
             text-decoration: underline;
             text-underline-offset: 3px;
         }
-        .dp-rev-slide--solo .dp-rev-expand {
-            align-self: center;
-        }
+        .dp-rev-slide--solo .dp-rev-expand { align-self: center; }
         .dp-rev-slide-foot {
             display: flex;
             align-items: center;
@@ -474,45 +475,42 @@ function injectStyles() {
             display: inline-flex;
             align-items: center;
             gap: 16px;
+            flex-wrap: wrap;
         }
         .dp-rev-link {
             font-size: 0.8rem;
             font-weight: 500;
             color: var(--accent, #113939);
             text-decoration: none;
+            border: 0;
+            background: transparent;
+            cursor: pointer;
+            padding: 0 0 1px;
             border-bottom: 1px solid transparent;
-            padding-bottom: 1px;
             white-space: nowrap;
             transition: border-color 160ms ease;
         }
-        .dp-rev-link:hover {
-            border-bottom-color: var(--accent, #113939);
-        }
+        .dp-rev-link:hover { border-bottom-color: var(--accent, #113939); }
+
+        /* Monograph photo spread inside featured slide */
         .dp-rev-gallery {
             display: grid;
             gap: 8px;
         }
-        .dp-rev-gallery[data-count="1"] {
-            grid-template-columns: 1fr;
-        }
-        .dp-rev-gallery[data-count="2"] {
-            grid-template-columns: 1fr 1fr;
-        }
+        .dp-rev-gallery[data-count="1"] { grid-template-columns: 1fr; }
+        .dp-rev-gallery[data-count="2"] { grid-template-columns: 1fr 1fr; }
         .dp-rev-gallery[data-count="3"] {
-            grid-template-columns: 1.15fr 0.85fr;
+            grid-template-columns: 1.2fr 0.8fr;
             grid-template-rows: 1fr 1fr;
         }
-        .dp-rev-gallery[data-count="3"] .dp-rev-photo-tile:first-child {
-            grid-row: 1 / span 2;
-        }
-        .dp-rev-gallery[data-count="4"] {
-            grid-template-columns: 1fr 1fr;
-        }
+        .dp-rev-gallery[data-count="3"] .dp-rev-photo-tile:first-child { grid-row: 1 / span 2; }
+        .dp-rev-gallery[data-count="4"] { grid-template-columns: 1fr 1fr; }
         .dp-rev-photo-tile {
+            position: relative;
             display: block;
             padding: 0;
             margin: 0;
-            border: 1px solid var(--border, #e8e8e8);
+            border: 1px solid #e4e2dc;
             border-radius: 2px;
             background: #efefeb;
             overflow: hidden;
@@ -521,7 +519,7 @@ function injectStyles() {
         }
         .dp-rev-gallery[data-count="1"] .dp-rev-photo-tile {
             aspect-ratio: 4 / 3;
-            max-height: 320px;
+            max-height: 340px;
             width: 100%;
         }
         .dp-rev-gallery[data-count="3"] .dp-rev-photo-tile:not(:first-child),
@@ -531,18 +529,33 @@ function injectStyles() {
         .dp-rev-gallery[data-count="3"] .dp-rev-photo-tile:first-child {
             aspect-ratio: auto;
             height: 100%;
-            min-height: 220px;
+            min-height: 235px;
         }
-        .dp-rev-photo-tile img {
+        .dp-rev-photo-tile img,
+        .dp-rev-photo-btn img {
             width: 100%;
             height: 100%;
             display: block;
             object-fit: cover;
-            transition: transform 360ms ease;
+            transition: transform 380ms cubic-bezier(0.2, 0.7, 0.2, 1);
         }
-        .dp-rev-photo-tile:hover img {
+        .dp-rev-photo-tile:hover img,
+        .dp-rev-photo-btn:hover img {
             transform: scale(1.035);
         }
+        .dp-rev-photo-tile::after,
+        .dp-rev-photo-btn::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(14, 18, 18, 0.28), transparent 45%);
+            opacity: 0;
+            transition: opacity 220ms ease;
+            pointer-events: none;
+        }
+        .dp-rev-photo-tile:hover::after,
+        .dp-rev-photo-btn:hover::after { opacity: 1; }
+
         .dp-rev-footer-nav {
             display: flex;
             align-items: center;
@@ -588,25 +601,40 @@ function injectStyles() {
         .dp-rev-progress-fill.is-running {
             animation: dpRevProgress ${AUTOPLAY_MS}ms linear forwards;
         }
-        .dp-rev-progress-fill.is-paused {
-            animation-play-state: paused;
-        }
+        .dp-rev-progress-fill.is-paused { animation-play-state: paused; }
 
-        /* Review card photo strip (Home, Services, TFP cards) */
+        /* Editorial photo spread inside regular review cards (Home, Services, TFP) */
+        .dp-rev-card-media {
+            margin: 12px 0 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
         .dp-rev-photos-strip {
             display: grid;
             gap: 6px;
-            margin: 10px 0 2px;
         }
         .dp-rev-photos-strip[data-count="1"] { grid-template-columns: 1fr; }
-        .dp-rev-photos-strip[data-count="2"] { grid-template-columns: repeat(2, 1fr); }
-        .dp-rev-photos-strip[data-count="3"] { grid-template-columns: repeat(3, 1fr); }
-        .dp-rev-photos-strip[data-count="4"] { grid-template-columns: repeat(4, 1fr); }
+        .dp-rev-photos-strip[data-count="2"] { grid-template-columns: 1fr 1fr; }
+        .dp-rev-photos-strip[data-count="3"] {
+            grid-template-columns: 1.25fr 0.75fr;
+            grid-template-rows: 1fr 1fr;
+        }
+        .dp-rev-photos-strip[data-count="3"] .dp-rev-photo-btn:first-child {
+            grid-row: 1 / span 2;
+            aspect-ratio: auto;
+            height: 100%;
+            min-height: 164px;
+        }
+        .dp-rev-photos-strip[data-count="4"] {
+            grid-template-columns: 1fr 1fr;
+        }
         .dp-rev-photo-btn {
+            position: relative;
             display: block;
             padding: 0;
             margin: 0;
-            border: 1px solid var(--border, #e8e8e8);
+            border: 1px solid #e4e2dc;
             border-radius: 2px;
             overflow: hidden;
             background: #efefeb;
@@ -615,193 +643,332 @@ function injectStyles() {
         }
         .dp-rev-photos-strip[data-count="1"] .dp-rev-photo-btn {
             aspect-ratio: 16 / 10;
-            max-height: 200px;
+            max-height: 220px;
             width: 100%;
         }
-        .dp-rev-photo-btn img {
-            width: 100%;
-            height: 100%;
-            display: block;
-            object-fit: cover;
-            transition: transform 280ms ease;
+        .dp-rev-card-media-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.74rem;
+            color: var(--text-muted, #6b6b6b);
+            font-variant-numeric: tabular-nums;
         }
-        .dp-rev-photo-btn:hover img {
-            transform: scale(1.04);
+        .dp-rev-card-media-open {
+            border: 0;
+            background: transparent;
+            padding: 0;
+            color: var(--accent, #113939);
+            font-size: 0.76rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            border-bottom: 1px solid transparent;
+            transition: border-color 160ms ease;
+        }
+        .dp-rev-card-media-open:hover { border-bottom-color: var(--accent, #113939); }
+
+        .review-session-note.is-redundant { display: none; }
+
+        /* Focus styles */
+        .dp-rev-tab:focus-visible,
+        .dp-rev-arrow:focus-visible,
+        .dp-rev-dot:focus-visible,
+        .dp-rev-expand:focus-visible,
+        .dp-rev-photo-tile:focus-visible,
+        .dp-rev-photo-btn:focus-visible,
+        .dp-rev-card-media-open:focus-visible,
+        .dp-rev-link:focus-visible,
+        .dp-story-btn:focus-visible,
+        .dp-story-thumb:focus-visible {
+            outline: 2px solid var(--accent, #113939);
+            outline-offset: 2px;
         }
 
-        /* Hide redundant duplicate session note injected by existing inline scripts */
-        .review-session-note.is-redundant {
-            display: none;
-        }
-
-        /* Lightbox */
-        .dp-rev-lightbox {
+        /* DP.PORTFOLIO Editorial Review Story Viewer (Fullscreen dark monograph) */
+        .dp-story-modal {
             position: fixed;
             inset: 0;
-            z-index: 9999;
-            background: rgba(14, 18, 18, 0.92);
+            z-index: 10000;
+            background: rgba(11, 15, 15, 0.96);
+            color: #f4f3ef;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 24px;
+            padding: clamp(14px, 3vw, 32px);
             opacity: 0;
             pointer-events: none;
-            transition: opacity 200ms ease;
+            transition: opacity 220ms ease;
         }
-        .dp-rev-lightbox.is-open {
+        .dp-story-modal.is-open {
             opacity: 1;
             pointer-events: auto;
         }
-        .dp-rev-lightbox-inner {
+        .dp-story-shell {
+            width: 100%;
+            max-width: 1220px;
+            max-height: 92vh;
+            display: grid;
+            grid-template-columns: minmax(0, 1.5fr) minmax(290px, 0.85fr);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 2px;
+            background: #101515;
+            overflow: hidden;
+        }
+        .dp-story-shell--no-photos {
+            grid-template-columns: minmax(0, 1fr);
+            max-width: 680px;
+        }
+        .dp-story-stage {
             position: relative;
-            max-width: min(92vw, 1080px);
-            max-height: 88vh;
+            background: #0a0d0d;
             display: flex;
             flex-direction: column;
+            min-width: 0;
+            min-height: 360px;
+        }
+        .dp-story-img-wrap {
+            position: relative;
+            flex: 1 1 auto;
+            display: flex;
             align-items: center;
-            gap: 12px;
+            justify-content: center;
+            padding: 18px;
+            min-height: 300px;
+            max-height: 76vh;
+            overflow: hidden;
         }
-        .dp-rev-lightbox-img {
+        .dp-story-img {
             max-width: 100%;
-            max-height: 78vh;
+            max-height: 72vh;
+            width: auto;
+            height: auto;
             object-fit: contain;
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            border-radius: 2px;
-            background: #111;
+            display: block;
+            border-radius: 1px;
+            transition: opacity 200ms ease;
         }
-        .dp-rev-lightbox-caption {
-            color: rgba(255, 255, 255, 0.85);
-            font-size: 0.85rem;
-            text-align: center;
-        }
-        .dp-rev-lightbox-close,
-        .dp-rev-lightbox-prev,
-        .dp-rev-lightbox-next {
-            position: fixed;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            color: #ffffff;
+        .dp-story-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
             width: 42px;
             height: 42px;
+            border: 1px solid rgba(255, 255, 255, 0.24);
             border-radius: 2px;
+            background: rgba(11, 15, 15, 0.65);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 160ms ease, border-color 160ms ease;
+        }
+        .dp-story-nav:hover {
+            background: rgba(255, 255, 255, 0.16);
+            border-color: rgba(255, 255, 255, 0.55);
+        }
+        .dp-story-nav--prev { left: 14px; }
+        .dp-story-nav--next { right: 14px; }
+        .dp-story-thumbs {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            background: #0d1212;
+            overflow-x: auto;
+        }
+        .dp-story-thumb {
+            width: 58px;
+            height: 42px;
+            padding: 0;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 2px;
+            overflow: hidden;
+            background: #171d1d;
+            opacity: 0.5;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: opacity 160ms ease, border-color 160ms ease;
+        }
+        .dp-story-thumb.is-active {
+            opacity: 1;
+            border-color: #b99e78;
+        }
+        .dp-story-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .dp-story-aside {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 20px;
+            padding: clamp(22px, 3vw, 34px);
+            border-left: 1px solid rgba(255, 255, 255, 0.12);
+            overflow-y: auto;
+            max-height: 92vh;
+        }
+        .dp-story-shell--no-photos .dp-story-aside { border-left: 0; }
+        .dp-story-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .dp-story-counter {
+            font-size: 0.78rem;
+            letter-spacing: 0.12em;
+            color: rgba(244, 243, 239, 0.65);
+            font-variant-numeric: tabular-nums;
+        }
+        .dp-story-close {
+            width: 38px;
+            height: 38px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 2px;
+            background: transparent;
+            color: #ffffff;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
             transition: background 160ms ease;
         }
-        .dp-rev-lightbox-close:hover,
-        .dp-rev-lightbox-prev:hover,
-        .dp-rev-lightbox-next:hover {
-            background: rgba(255, 255, 255, 0.2);
+        .dp-story-close:hover { background: rgba(255, 255, 255, 0.14); }
+        .dp-story-body {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
         }
-        .dp-rev-lightbox-close { top: 20px; right: 20px; }
-        .dp-rev-lightbox-prev { left: 18px; top: 50%; transform: translateY(-50%); }
-        .dp-rev-lightbox-next { right: 18px; top: 50%; transform: translateY(-50%); }
+        .dp-story-stars {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            color: #b99e78;
+        }
+        .dp-story-stars svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+            stroke: currentColor;
+        }
+        .dp-story-stars svg.is-empty { fill: none; opacity: 0.3; }
+        .dp-story-meta {
+            font-size: 0.8rem;
+            color: rgba(244, 243, 239, 0.68);
+        }
+        .dp-story-quote {
+            margin: 0;
+            font-family: var(--font-serif, "Cormorant Garamond", Georgia, serif);
+            font-size: clamp(1.28rem, 1.9vw, 1.68rem);
+            line-height: 1.45;
+            font-weight: 400;
+            color: #ffffff;
+            overflow-wrap: anywhere;
+        }
+        .dp-story-author {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+        .dp-story-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 2px;
+            background: #113939;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+        .dp-story-name {
+            display: block;
+            font-size: 0.94rem;
+            font-weight: 600;
+            color: #ffffff;
+        }
+        .dp-story-tag {
+            display: block;
+            font-size: 0.78rem;
+            color: rgba(244, 243, 239, 0.65);
+        }
+        .dp-story-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .dp-story-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 15px;
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            border-radius: 2px;
+            background: transparent;
+            color: #ffffff;
+            font-size: 0.78rem;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 160ms ease, border-color 160ms ease;
+        }
+        .dp-story-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+        .dp-story-btn--primary {
+            background: #113939;
+            border-color: #1f5c5c;
+        }
+        .dp-story-btn--primary:hover { background: #1d5252; }
 
         @media (prefers-reduced-motion: reduce) {
             .dp-rev-track,
             .dp-rev-photo-tile img,
             .dp-rev-photo-btn img,
-            .dp-rev-dot {
+            .dp-rev-dot,
+            .dp-story-modal {
                 transition: none !important;
             }
-            .dp-rev-progress {
-                display: none !important;
-            }
+            .dp-rev-progress { display: none !important; }
         }
-        @media (max-width: 820px) {
+        @media (max-width: 860px) {
             .dp-rev-slide {
                 grid-template-columns: 1fr;
                 gap: 20px;
             }
-            .dp-rev-gallery[data-count="3"] .dp-rev-photo-tile:first-child {
-                min-height: 180px;
+            .dp-rev-gallery[data-count="3"] .dp-rev-photo-tile:first-child { min-height: 180px; }
+            .dp-story-shell {
+                grid-template-columns: 1fr;
+                max-height: 94vh;
+                overflow-y: auto;
             }
-            .dp-rev-photos-strip[data-count="4"] {
-                grid-template-columns: repeat(2, 1fr);
+            .dp-story-stage { min-height: 240px; }
+            .dp-story-img-wrap { max-height: 52vh; padding: 12px; }
+            .dp-story-img { max-height: 48vh; }
+            .dp-story-aside {
+                border-left: 0;
+                border-top: 1px solid rgba(255, 255, 255, 0.12);
+                max-height: none;
             }
-            .dp-rev-lightbox-prev { left: 8px; }
-            .dp-rev-lightbox-next { right: 8px; }
+            .dp-story-nav { width: 38px; height: 38px; }
         }
     `;
     document.head.appendChild(style);
-}
-
-// Accessible lightbox
-let lightboxState = { photos: [], index: 0, caption: '' };
-let lightboxEl = null;
-
-function ensureLightbox(copy) {
-    if (lightboxEl) return lightboxEl;
-    const el = document.createElement('div');
-    el.className = 'dp-rev-lightbox';
-    el.setAttribute('role', 'dialog');
-    el.setAttribute('aria-modal', 'true');
-    el.setAttribute('aria-label', copy.photoAlt);
-    el.innerHTML = `
-        <button type="button" class="dp-rev-lightbox-close" aria-label="${escapeReviewText(copy.close)}">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-        <button type="button" class="dp-rev-lightbox-prev" aria-label="${escapeReviewText(copy.photoPrev)}">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-        </button>
-        <div class="dp-rev-lightbox-inner">
-            <img class="dp-rev-lightbox-img" alt="${escapeReviewText(copy.photoAlt)}">
-            <div class="dp-rev-lightbox-caption"></div>
-        </div>
-        <button type="button" class="dp-rev-lightbox-next" aria-label="${escapeReviewText(copy.photoNext)}">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-        </button>
-    `;
-    document.body.appendChild(el);
-
-    const close = () => {
-        el.classList.remove('is-open');
-        document.body.style.overflow = '';
-    };
-    const step = (delta) => {
-        if (lightboxState.photos.length <= 1) return;
-        lightboxState.index = (lightboxState.index + delta + lightboxState.photos.length) % lightboxState.photos.length;
-        renderLightboxContent();
-    };
-
-    el.querySelector('.dp-rev-lightbox-close').addEventListener('click', close);
-    el.querySelector('.dp-rev-lightbox-prev').addEventListener('click', () => step(-1));
-    el.querySelector('.dp-rev-lightbox-next').addEventListener('click', () => step(1));
-    el.addEventListener('click', (e) => { if (e.target === el) close(); });
-    document.addEventListener('keydown', (e) => {
-        if (!el.classList.contains('is-open')) return;
-        if (e.key === 'Escape') close();
-        if (e.key === 'ArrowLeft') step(-1);
-        if (e.key === 'ArrowRight') step(1);
-    });
-
-    lightboxEl = el;
-    return el;
-}
-
-function renderLightboxContent() {
-    if (!lightboxEl) return;
-    const img = lightboxEl.querySelector('.dp-rev-lightbox-img');
-    const cap = lightboxEl.querySelector('.dp-rev-lightbox-caption');
-    const prevBtn = lightboxEl.querySelector('.dp-rev-lightbox-prev');
-    const nextBtn = lightboxEl.querySelector('.dp-rev-lightbox-next');
-    img.src = lightboxState.photos[lightboxState.index] || '';
-    const multi = lightboxState.photos.length > 1;
-    prevBtn.style.display = multi ? 'inline-flex' : 'none';
-    nextBtn.style.display = multi ? 'inline-flex' : 'none';
-    const counter = multi ? ` (${lightboxState.index + 1} / ${lightboxState.photos.length})` : '';
-    cap.textContent = `${lightboxState.caption}${counter}`;
-}
-
-function openLightbox(photos, index, caption, copy) {
-    if (!photos.length) return;
-    lightboxState = { photos, index: Math.max(0, Math.min(index, photos.length - 1)), caption: caption || '' };
-    const el = ensureLightbox(copy);
-    renderLightboxContent();
-    el.classList.add('is-open');
-    document.body.style.overflow = 'hidden';
 }
 
 function starsSvgMarkup(count) {
@@ -810,6 +977,183 @@ function starsSvgMarkup(count) {
         const cls = i < filledCount ? '' : 'is-empty';
         return `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`;
     }).join('');
+}
+
+// Fullscreen DP.PORTFOLIO Review Story & Photo Gallery Viewer
+let storyModalEl = null;
+let storyState = { review: null, photos: [], index: 0, copy: LOCALE_COPY.lt };
+
+function ensureStoryModal() {
+    if (storyModalEl) return storyModalEl;
+    const el = document.createElement('div');
+    el.className = 'dp-story-modal';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    document.body.appendChild(el);
+
+    el.addEventListener('click', (e) => {
+        if (e.target === el) closeStoryModal();
+    });
+    document.addEventListener('keydown', (e) => {
+        if (!el.classList.contains('is-open')) return;
+        if (e.key === 'Escape') closeStoryModal();
+        if (e.key === 'ArrowLeft' && storyState.photos.length > 1) stepStoryPhoto(-1);
+        if (e.key === 'ArrowRight' && storyState.photos.length > 1) stepStoryPhoto(1);
+    });
+
+    storyModalEl = el;
+    return el;
+}
+
+function closeStoryModal() {
+    if (!storyModalEl) return;
+    storyModalEl.classList.remove('is-open');
+    document.body.style.overflow = '';
+    try {
+        const url = new URL(window.location.href);
+        if (url.searchParams.has('review')) {
+            url.searchParams.delete('review');
+            window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+        }
+    } catch {
+        // Ignore history errors
+    }
+}
+
+function stepStoryPhoto(delta) {
+    if (storyState.photos.length <= 1) return;
+    storyState.index = (storyState.index + delta + storyState.photos.length) % storyState.photos.length;
+    updateStoryActivePhoto();
+}
+
+function updateStoryActivePhoto() {
+    if (!storyModalEl) return;
+    const img = storyModalEl.querySelector('.dp-story-img');
+    const counter = storyModalEl.querySelector('.dp-story-counter');
+    if (img) img.src = storyState.photos[storyState.index] || '';
+    if (counter && storyState.photos.length > 0) {
+        counter.textContent = `${String(storyState.index + 1).padStart(2, '0')} / ${String(storyState.photos.length).padStart(2, '0')}`;
+    }
+    storyModalEl.querySelectorAll('.dp-story-thumb').forEach((btn, idx) => {
+        btn.classList.toggle('is-active', idx === storyState.index);
+        btn.setAttribute('aria-selected', idx === storyState.index ? 'true' : 'false');
+    });
+}
+
+function openStoryModal(rev, startIndex, copy) {
+    if (!rev) return;
+    const photos = getPhotos(rev);
+    storyState = {
+        review: rev,
+        photos,
+        index: photos.length ? Math.max(0, Math.min(startIndex || 0, photos.length - 1)) : 0,
+        copy
+    };
+
+    const el = ensureStoryModal();
+    const name = String(rev.clientName || '').trim() || 'DP';
+    const initial = name.charAt(0).toUpperCase();
+    const typeLabel = rev.type === 'tfp' ? copy.tfp : copy.service;
+    const rawTag = String(rev.sessionTag || '').trim();
+    const cleanTag = isRedundantTag(rawTag, rev.type) ? '' : rawTag;
+    const niceDate = formatShortDate(rev.date, copy.intlLocale);
+    const meta = [typeLabel, niceDate].filter(Boolean).join(' · ');
+    const stars = Math.max(1, Math.min(5, parseInt(rev.rating, 10) || 5));
+    const safeLink = safeReviewLink(rev.reviewLink);
+    const comment = String(rev.comment || rev.reviewText || '').trim();
+    const shareUrl = rev.id ? buildShareUrl(rev.id) : '';
+
+    const stageHtml = photos.length ? `
+        <div class="dp-story-stage">
+            <div class="dp-story-img-wrap">
+                <img class="dp-story-img" src="${escapeReviewText(photos[storyState.index])}" alt="${escapeReviewText(copy.photoAlt)} — ${escapeReviewText(name)}" referrerpolicy="no-referrer">
+                ${photos.length > 1 ? `
+                    <button type="button" class="dp-story-nav dp-story-nav--prev" aria-label="${escapeReviewText(copy.photoPrev)}">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                    </button>
+                    <button type="button" class="dp-story-nav dp-story-nav--next" aria-label="${escapeReviewText(copy.photoNext)}">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    </button>
+                ` : ''}
+            </div>
+            ${photos.length > 1 ? `
+                <div class="dp-story-thumbs" role="tablist" aria-label="${escapeReviewText(copy.viewGallery)}">
+                    ${photos.map((url, idx) => `
+                        <button type="button" class="dp-story-thumb ${idx === storyState.index ? 'is-active' : ''}" data-thumb-idx="${idx}" role="tab" aria-selected="${idx === storyState.index}" aria-label="${idx + 1}">
+                            <img src="${escapeReviewText(url)}" alt="${escapeReviewText(copy.photoAlt)} ${idx + 1}" loading="lazy" referrerpolicy="no-referrer">
+                        </button>
+                    `).join('')}
+                </div>
+            ` : ''}
+        </div>
+    ` : '';
+
+    el.innerHTML = `
+        <div class="dp-story-shell ${photos.length ? '' : 'dp-story-shell--no-photos'}">
+            ${stageHtml}
+            <aside class="dp-story-aside">
+                <div class="dp-story-top">
+                    <span class="dp-story-counter">${photos.length ? `${String(storyState.index + 1).padStart(2, '0')} / ${String(photos.length).padStart(2, '0')}` : escapeReviewText(copy.sectionTitle)}</span>
+                    <button type="button" class="dp-story-close" aria-label="${escapeReviewText(copy.close)}">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                </div>
+                <div class="dp-story-body">
+                    <div class="dp-story-stars" aria-label="${escapeReviewText(copy.starsLabel(stars))}">${starsSvgMarkup(stars)}</div>
+                    <span class="dp-story-meta">${escapeReviewText(meta)}</span>
+                    <blockquote class="dp-story-quote">„${escapeReviewText(comment)}“</blockquote>
+                    <div class="dp-story-author">
+                        <div class="dp-story-avatar" aria-hidden="true">${escapeReviewText(initial)}</div>
+                        <div>
+                            <span class="dp-story-name">${escapeReviewText(name)}</span>
+                            ${cleanTag ? `<span class="dp-story-tag">${escapeReviewText(cleanTag)}</span>` : ''}
+                        </div>
+                    </div>
+                </div>
+                <div class="dp-story-actions">
+                    ${shareUrl ? `<button type="button" class="dp-story-btn dp-story-btn--primary" data-copy-share>${escapeReviewText(copy.copyLink)}</button>` : ''}
+                    ${safeLink ? `<a href="${escapeReviewText(safeLink)}" target="_blank" rel="noopener noreferrer" class="dp-story-btn">${escapeReviewText(copy.profileLink)} &rarr;</a>` : ''}
+                </div>
+            </aside>
+        </div>
+    `;
+
+    el.querySelector('.dp-story-close')?.addEventListener('click', closeStoryModal);
+    el.querySelector('.dp-story-nav--prev')?.addEventListener('click', () => stepStoryPhoto(-1));
+    el.querySelector('.dp-story-nav--next')?.addEventListener('click', () => stepStoryPhoto(1));
+    el.querySelectorAll('[data-thumb-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            storyState.index = parseInt(btn.getAttribute('data-thumb-idx'), 10) || 0;
+            updateStoryActivePhoto();
+        });
+    });
+
+    const copyBtn = el.querySelector('[data-copy-share]');
+    if (copyBtn && shareUrl) {
+        copyBtn.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(shareUrl);
+                copyBtn.textContent = copy.copied;
+                setTimeout(() => { copyBtn.textContent = copy.copyLink; }, 2200);
+            } catch {
+                copyBtn.textContent = shareUrl;
+            }
+        });
+    }
+
+    // Touch swipe inside photo stage
+    const imgWrap = el.querySelector('.dp-story-img-wrap');
+    if (imgWrap && photos.length > 1) {
+        let sx = 0;
+        imgWrap.addEventListener('touchstart', (e) => { sx = e.touches[0]?.clientX || 0; }, { passive: true });
+        imgWrap.addEventListener('touchend', (e) => {
+            const dx = (e.changedTouches[0]?.clientX || 0) - sx;
+            if (Math.abs(dx) > 45) stepStoryPhoto(dx < 0 ? 1 : -1);
+        }, { passive: true });
+    }
+
+    el.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
 }
 
 function initShowcase() {
@@ -833,14 +1177,13 @@ function initShowcase() {
     let autoplayTimer = null;
     let isPaused = false;
     let isExpandedOpen = false;
-    let expandedSet = new Set();
+    let deepLinkHandled = false;
+    const expandedSet = new Set();
 
     function getFeaturedPool() {
         const approved = reviews.filter(r => r && r.visible === true);
         if (!approved.length) return [];
         const pinned = approved.filter(r => r.featured === true);
-        // Logical personalization: use curated pinned reviews if admin selected any;
-        // otherwise surface up to 6 best published reviews so the top carousel works seamlessly.
         const base = pinned.length > 0 ? pinned : approved;
         return sortCurated(base).slice(0, 8);
     }
@@ -878,8 +1221,7 @@ function initShowcase() {
             clearInterval(autoplayTimer);
             autoplayTimer = null;
         }
-        const fill = featuredEl?.querySelector('.dp-rev-progress-fill');
-        if (fill) fill.classList.add('is-paused');
+        featuredEl?.querySelector('.dp-rev-progress-fill')?.classList.add('is-paused');
     }
 
     function restartProgressBar() {
@@ -887,7 +1229,6 @@ function initShowcase() {
         if (!fill) return;
         fill.classList.remove('is-running', 'is-paused');
         if (reducedMotion || currentSlides.length <= 1) return;
-        // Restart animation cleanly
         void fill.offsetWidth;
         fill.classList.add('is-running');
         if (isPaused || isExpandedOpen) fill.classList.add('is-paused');
@@ -907,9 +1248,7 @@ function initShowcase() {
         if (!featuredEl || currentSlides.length === 0) return;
         activeSlide = (nextIndex + currentSlides.length) % currentSlides.length;
         const track = featuredEl.querySelector('.dp-rev-track');
-        if (track) {
-            track.style.transform = `translate3d(-${activeSlide * 100}%, 0, 0)`;
-        }
+        if (track) track.style.transform = `translate3d(-${activeSlide * 100}%, 0, 0)`;
         featuredEl.querySelectorAll('.dp-rev-dot').forEach((dot, idx) => {
             dot.classList.toggle('is-active', idx === activeSlide);
             dot.setAttribute('aria-selected', idx === activeSlide ? 'true' : 'false');
@@ -944,7 +1283,6 @@ function initShowcase() {
         }
         if (activeSlide >= currentSlides.length) activeSlide = 0;
 
-        // Average rating summary (only when >= 2 reviews)
         const rated = pool.map(r => parseInt(r.rating, 10)).filter(n => n >= 1 && n <= 5);
         const avg = rated.length ? (rated.reduce((s, n) => s + n, 0) / rated.length).toFixed(1).replace('.', lang === 'lt' || lang === 'pl' || lang === 'ru' ? ',' : '.') : '';
         const summaryHtml = pool.length >= 2 && avg ? `
@@ -1011,7 +1349,7 @@ function initShowcase() {
                             <span>${escapeReviewText(metaLine)}</span>
                         </div>
                         <div class="dp-rev-quote-wrap">
-                            <blockquote class="dp-rev-quote" data-full="${escapeReviewText(fullComment)}">„${escapeReviewText(displayComment)}“</blockquote>
+                            <blockquote class="dp-rev-quote">„${escapeReviewText(displayComment)}“</blockquote>
                             ${isLong ? `<button type="button" class="dp-rev-expand" data-expand-key="${escapeReviewText(key)}">${escapeReviewText(expanded ? copy.readLess : copy.readMore)}</button>` : ''}
                         </div>
                         <div class="dp-rev-slide-foot">
@@ -1023,6 +1361,7 @@ function initShowcase() {
                                 </div>
                             </div>
                             <div class="dp-rev-links">
+                                ${photos.length ? `<button type="button" class="dp-rev-link" data-open-story="${sIdx}">${escapeReviewText(copy.viewGallery)} (${photos.length}) &rarr;</button>` : ''}
                                 ${safeLink ? `<a href="${escapeReviewText(safeLink)}" target="_blank" rel="noopener noreferrer" class="dp-rev-link">${escapeReviewText(copy.profileLink)} &rarr;</a>` : ''}
                             </div>
                         </div>
@@ -1064,7 +1403,6 @@ function initShowcase() {
             ${footerNavHtml}
         `;
 
-        // Bind tab filters
         featuredEl.querySelectorAll('[data-rev-tab]').forEach(tab => {
             tab.addEventListener('click', () => {
                 activeFilter = tab.getAttribute('data-rev-tab') || 'all';
@@ -1074,7 +1412,6 @@ function initShowcase() {
             });
         });
 
-        // Bind arrows & dots
         featuredEl.querySelector('[data-feat-prev]')?.addEventListener('click', () => {
             isExpandedOpen = false;
             goToSlide(activeSlide - 1);
@@ -1093,34 +1430,32 @@ function initShowcase() {
             });
         });
 
-        // Bind expand/collapse long quotes
         featuredEl.querySelectorAll('[data-expand-key]').forEach(btn => {
             btn.addEventListener('click', () => {
                 const key = btn.getAttribute('data-expand-key');
-                if (expandedSet.has(key)) {
-                    expandedSet.delete(key);
-                } else {
-                    expandedSet.add(key);
-                }
+                if (expandedSet.has(key)) expandedSet.delete(key);
+                else expandedSet.add(key);
                 isExpandedOpen = expandedSet.size > 0;
                 renderFeaturedTop();
             });
         });
 
-        // Bind photo lightbox clicks
         featuredEl.querySelectorAll('.dp-rev-photo-tile').forEach(btn => {
             btn.addEventListener('click', () => {
                 const sIdx = parseInt(btn.getAttribute('data-slide-idx'), 10) || 0;
                 const pIdx = parseInt(btn.getAttribute('data-photo-idx'), 10) || 0;
                 const rev = currentSlides[sIdx];
-                if (!rev) return;
-                const photos = getPhotos(rev);
-                const label = [rev.clientName || '', formatShortDate(rev.date, copy.intlLocale)].filter(Boolean).join(' · ');
-                openLightbox(photos, pIdx, label, copy);
+                if (rev) openStoryModal(rev, pIdx, copy);
+            });
+        });
+        featuredEl.querySelectorAll('[data-open-story]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const sIdx = parseInt(btn.getAttribute('data-open-story'), 10) || 0;
+                const rev = currentSlides[sIdx];
+                if (rev) openStoryModal(rev, 0, copy);
             });
         });
 
-        // Bind hover/focus pause
         featuredEl.onmouseenter = () => { isPaused = true; featuredEl?.querySelector('.dp-rev-progress-fill')?.classList.add('is-paused'); };
         featuredEl.onmouseleave = () => { isPaused = false; if (!isExpandedOpen) startAutoplay(); };
         featuredEl.onfocusin = () => { isPaused = true; featuredEl?.querySelector('.dp-rev-progress-fill')?.classList.add('is-paused'); };
@@ -1131,7 +1466,6 @@ function initShowcase() {
             }
         };
 
-        // Bind touch / pointer swipe on viewport
         if (multi) {
             const viewport = featuredEl.querySelector('.dp-rev-viewport');
             const track = featuredEl.querySelector('.dp-rev-track');
@@ -1170,7 +1504,6 @@ function initShowcase() {
             viewport.addEventListener('pointerleave', endDrag);
         }
 
-        // Keyboard arrow navigation when focused inside carousel
         featuredEl.onkeydown = (e) => {
             if (!multi) return;
             if (e.key === 'ArrowLeft') { e.preventDefault(); goToSlide(activeSlide - 1); startAutoplay(); }
@@ -1194,7 +1527,6 @@ function initShowcase() {
             }));
 
         cards.forEach(card => {
-            // 1. Declutter redundant session note (e.g. "TFP projektas" repeated under "TFP projektas" badge)
             const noteEl = card.querySelector('.review-session-note');
             if (noteEl) {
                 const badgeText = normalizeMatchText(card.querySelector('.review-badge')?.textContent || '');
@@ -1204,8 +1536,7 @@ function initShowcase() {
                 noteEl.classList.toggle('is-redundant', redundant);
             }
 
-            // 2. Attach uploaded photo gallery thumbnails with lightbox
-            const existingStrip = card.querySelector('.dp-rev-photos-strip');
+            const existingWrap = card.querySelector('.dp-rev-card-media');
             const nameEl = card.querySelector('.review-author-name');
             const textEl = card.querySelector('.review-text');
             if (!nameEl || !textEl) return;
@@ -1219,39 +1550,71 @@ function initShowcase() {
             );
 
             if (!match) {
-                if (existingStrip) existingStrip.remove();
+                if (existingWrap) existingWrap.remove();
                 return;
             }
 
             const sig = match.photos.join('|');
-            if (existingStrip && existingStrip.dataset.photoSig === sig) return;
-            if (existingStrip) existingStrip.remove();
+            if (existingWrap && existingWrap.dataset.photoSig === sig) return;
+            if (existingWrap) existingWrap.remove();
 
-            const strip = document.createElement('div');
-            strip.className = 'dp-rev-photos-strip';
-            strip.dataset.count = String(match.photos.length);
-            strip.dataset.photoSig = sig;
-            strip.innerHTML = match.photos.map((url, idx) => `
-                <button type="button" class="dp-rev-photo-btn" data-idx="${idx}" aria-label="${escapeReviewText(copy.openPhoto)} ${idx + 1}">
-                    <img src="${escapeReviewText(url)}" alt="${escapeReviewText(copy.photoAlt)} — ${escapeReviewText(match.rev.clientName || '')}" loading="lazy" referrerpolicy="no-referrer">
-                </button>
-            `).join('');
+            const wrap = document.createElement('div');
+            wrap.className = 'dp-rev-card-media';
+            wrap.dataset.photoSig = sig;
+            wrap.innerHTML = `
+                <div class="dp-rev-photos-strip" data-count="${match.photos.length}">
+                    ${match.photos.map((url, idx) => `
+                        <button type="button" class="dp-rev-photo-btn" data-idx="${idx}" aria-label="${escapeReviewText(copy.openPhoto)} ${idx + 1}">
+                            <img src="${escapeReviewText(url)}" alt="${escapeReviewText(copy.photoAlt)} — ${escapeReviewText(match.rev.clientName || '')}" loading="lazy" referrerpolicy="no-referrer">
+                        </button>
+                    `).join('')}
+                </div>
+                <div class="dp-rev-card-media-bar">
+                    <span>${match.photos.length} ${match.photos.length === 1 ? 'foto' : 'foto'}</span>
+                    <button type="button" class="dp-rev-card-media-open">${escapeReviewText(copy.viewGallery)} &rarr;</button>
+                </div>
+            `;
 
-            strip.querySelectorAll('.dp-rev-photo-btn').forEach(btn => {
+            wrap.querySelectorAll('.dp-rev-photo-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const idx = parseInt(btn.getAttribute('data-idx'), 10) || 0;
-                    const label = [match.rev.clientName || '', formatShortDate(match.rev.date, copy.intlLocale)].filter(Boolean).join(' · ');
-                    openLightbox(match.photos, idx, label, copy);
+                    openStoryModal(match.rev, idx, copy);
                 });
+            });
+            wrap.querySelector('.dp-rev-card-media-open')?.addEventListener('click', () => {
+                openStoryModal(match.rev, 0, copy);
             });
 
             const authorBlock = card.querySelector('.review-author-block');
             if (authorBlock && authorBlock.parentNode === card) {
-                card.insertBefore(strip, authorBlock);
+                card.insertBefore(wrap, authorBlock);
             } else {
-                card.appendChild(strip);
+                card.appendChild(wrap);
             }
         });
+    }
+
+    async function maybeOpenSharedReviewLink() {
+        if (deepLinkHandled) return;
+        const params = new URLSearchParams(window.location.search);
+        const requestedId = (params.get('review') || '').trim();
+        if (!isValidReviewIdParam(requestedId)) return;
+
+        const match = reviews.find(r => r && r.id === requestedId && r.visible === true);
+        if (match) {
+            deepLinkHandled = true;
+            openStoryModal(match, 0, copy);
+            return;
+        }
+        try {
+            const snap = await getDoc(doc(db, 'reviews', requestedId));
+            if (snap.exists() && snap.data()?.visible === true) {
+                deepLinkHandled = true;
+                openStoryModal({ id: snap.id, ...snap.data() }, 0, copy);
+            }
+        } catch {
+            // Silently ignore if review is hidden or missing
+        }
     }
 
     const observeRoots = [
@@ -1290,6 +1653,7 @@ function initShowcase() {
             reviews = list.filter(r => r && r.visible === true);
             renderFeaturedTop();
             scheduleEnhance();
+            maybeOpenSharedReviewLink();
         }
     }).catch(() => {});
 
@@ -1302,6 +1666,7 @@ function initShowcase() {
             reviews = loaded;
             renderFeaturedTop();
             scheduleEnhance();
+            maybeOpenSharedReviewLink();
         }, (err) => {
             console.warn('Reviews showcase listener fallback:', err);
         });
