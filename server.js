@@ -227,6 +227,25 @@ async function verifyRedeemedReviewToken(token, expectedReviewId) {
     }
 }
 
+function sanitizeReviewPhotos(input) {
+    if (!Array.isArray(input)) return [];
+    const clean = [];
+    for (const item of input) {
+        if (clean.length >= 4) break;
+        const val = String(item || '').trim();
+        if (!val || val.length > 1500) continue;
+        try {
+            const parsed = new URL(val);
+            if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+                clean.push(parsed.href);
+            }
+        } catch {
+            // Skip invalid URLs
+        }
+    }
+    return clean;
+}
+
 app.post('/api/reviews', async (req, res) => {
     const body = req.body || {};
     const adminUser = await hasReviewPermission(req, 'Atsiliepimai');
@@ -262,6 +281,8 @@ app.post('/api/reviews', async (req, res) => {
         comment: body.comment || '',
         status: adminUser ? (body.status || 'published') : 'pending',
         visible: adminUser ? (body.visible !== false) : false,
+        featured: adminUser ? Boolean(body.featured) : false,
+        photos: adminUser ? sanitizeReviewPhotos(body.photos) : [],
         token: token || '',
         createdAt: new Date().toISOString()
     };
@@ -276,10 +297,23 @@ app.patch('/api/reviews/:id', async (req, res) => {
     const { id } = req.params;
     const index = reviews.findIndex(r => r.id === id);
     if (index !== -1) {
-        if (['service','tfp'].includes(req.body.type)) reviews[index].type=req.body.type;
+        if (['service','tfp'].includes(req.body.type)) reviews[index].type = req.body.type;
         if (typeof req.body.visible === 'boolean') {
             reviews[index].visible = req.body.visible;
+            if (req.body.visible) {
+                reviews[index].status = 'published';
+            }
         }
+        if (typeof req.body.featured === 'boolean') {
+            reviews[index].featured = req.body.featured;
+        }
+        if (typeof req.body.featuredOrder === 'number' && Number.isFinite(req.body.featuredOrder)) {
+            reviews[index].featuredOrder = Math.max(0, Math.min(1000, Math.floor(req.body.featuredOrder)));
+        }
+        if (Array.isArray(req.body.photos)) {
+            reviews[index].photos = sanitizeReviewPhotos(req.body.photos);
+        }
+        reviews[index].updatedAt = new Date().toISOString();
         if (!writeJsonFile(REVIEWS_FILE, reviews)) return res.status(500).json({ success: false, error: 'Could not save review' });
         res.json({ success: true, review: reviews[index] });
     } else {

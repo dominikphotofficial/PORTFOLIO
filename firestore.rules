@@ -147,11 +147,16 @@ service cloud.firestore {
         && (!('createdAt' in data) || data.createdAt is timestamp);
     }
 
+    function isValidReviewPhotoUrl(val) {
+      return val is string && val.size() > 8 && val.size() <= 1500 && val.matches('^https?://.*');
+    }
+
     function isValidReview(data) {
       return data.keys().hasAll(['clientName', 'comment', 'visible'])
         && data.keys().hasOnly([
           'clientName', 'type', 'sessionTag', 'rating', 'date',
-          'reviewLink', 'comment', 'status', 'visible', 'orderId', 'token', 'createdAt'
+          'reviewLink', 'comment', 'status', 'visible', 'featured',
+          'featuredOrder', 'photos', 'orderId', 'token', 'createdAt', 'updatedAt'
         ])
         && data.clientName is string && data.clientName.size() > 0 && data.clientName.size() <= 100
         && data.comment is string && data.comment.size() > 0 && data.comment.size() <= 2000
@@ -162,9 +167,20 @@ service cloud.firestore {
         && (!('date' in data) || (data.date is string && data.date.size() <= 30))
         && (!('reviewLink' in data) || (data.reviewLink is string && data.reviewLink.size() <= 500))
         && (!('status' in data) || (data.status is string && data.status in ['pending', 'published', 'hidden']))
+        && (!('featured' in data) || data.featured is bool)
+        && (!('featuredOrder' in data) || (data.featuredOrder is number && data.featuredOrder >= 0 && data.featuredOrder <= 1000))
+        && (!('photos' in data) || (
+          data.photos is list
+          && data.photos.size() <= 4
+          && (data.photos.size() == 0 || isValidReviewPhotoUrl(data.photos[0]))
+          && (data.photos.size() <= 1 || isValidReviewPhotoUrl(data.photos[1]))
+          && (data.photos.size() <= 2 || isValidReviewPhotoUrl(data.photos[2]))
+          && (data.photos.size() <= 3 || isValidReviewPhotoUrl(data.photos[3]))
+        ))
         && (!('orderId' in data) || (data.orderId is string && data.orderId.size() <= 128))
         && (!('token' in data) || (data.token is string && data.token.size() <= 120))
-        && (!('createdAt' in data) || data.createdAt is timestamp);
+        && (!('createdAt' in data) || data.createdAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
     }
 
     function isSafeOptionalUrl(val) {
@@ -462,6 +478,7 @@ service cloud.firestore {
           hasPermission('Atsiliepimai') ||
           (
             incoming().visible == false
+            && !incoming().keys().hasAny(['featured', 'featuredOrder', 'photos', 'updatedAt'])
             && (!('status' in incoming()) || incoming().status == 'pending')
             && ('token' in incoming())
             && isValidId(incoming().token)

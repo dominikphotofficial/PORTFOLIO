@@ -1586,17 +1586,38 @@
                     <textarea id="new-rev-text" class="admin-select" style="height: 100px; line-height: 1.6;" placeholder="Ką parašė klientas..."></textarea>
                 </div>
 
-                <div class="adm-row-between">
-                    <label class="adm-check-label" style="margin: 0 !important;">
-                        <input type="checkbox" id="new-rev-visible" style="width: 18px; height: 18px;">
-                        <span>Rodyti svetainėje</span>
-                    </label>
+                <div style="margin-bottom: 18px; padding: 14px; border: 1px dashed var(--border-color, #cbd5e1); border-radius: 4px; background: rgba(17,57,57,0.025);">
+                    <div class="adm-row-between" style="flex-wrap: wrap; gap: 10px;">
+                        <div>
+                            <label class="field-label" for="new-rev-photos-input" style="margin: 0 0 2px;">Atsiliepimo nuotraukos (iki 4 vnt.)</label>
+                            <span class="adm-text-muted" style="font-size: 0.78rem;">JPG, PNG, WebP, GIF arba HEIC iki 15 MB. Jos matysis atsiliepimo kortelėje ir ekrano pradžioje.</span>
+                        </div>
+                        <label for="new-rev-photos-input" class="admin-btn-outline" style="cursor: pointer; margin: 0; white-space: nowrap;">+ Pasirinkti nuotraukas</label>
+                        <input type="file" id="new-rev-photos-input" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif" multiple style="display: none;">
+                    </div>
+                    <div id="new-rev-photos-preview" style="display: none; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; margin-top: 12px;"></div>
+                </div>
+
+                <div class="adm-row-between" style="flex-wrap: wrap; gap: 14px;">
+                    <div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: center;">
+                        <label class="adm-check-label" style="margin: 0 !important;">
+                            <input type="checkbox" id="new-rev-visible" checked style="width: 18px; height: 18px;">
+                            <span>Rodyti svetainėje</span>
+                        </label>
+                        <label class="adm-check-label" style="margin: 0 !important;">
+                            <input type="checkbox" id="new-rev-featured" style="width: 18px; height: 18px;">
+                            <span>Rodyti ekrano pradžioje</span>
+                        </label>
+                    </div>
                     <button type="button" id="save-review-btn" class="admin-btn">Išsaugoti Atsiliepimą</button>
                 </div>
             </div>
 
-            <div class="adm-row-between" style="margin: 18px 0 12px;">
-                <h3 class="adm-section-title" style="margin: 0;">Svetainėje Rodomi Atsiliepimai</h3>
+            <div class="adm-row-between" style="margin: 18px 0 8px; flex-wrap: wrap; gap: 8px;">
+                <div>
+                    <h3 class="adm-section-title" style="margin: 0;">Svetainėje Rodomi ir Laukiantys Atsiliepimai</h3>
+                    <p class="adm-text-muted" style="font-size: 0.78rem; margin: 4px 0 0;">Patvirtinti atsiliepimai automatiškai matomi pagrindiniame puslapyje (#reviews) ir pagal tipą — Paslaugose arba TFP skiltyje. Pažymėti „Rodyti pradžioje“ atsiranda ekrano pradžioje.</p>
+                </div>
             </div>
 
             <div id="reviews-list">Kraunama...</div>
@@ -2647,7 +2668,7 @@
         })();
 
         import { db, auth, authPersistenceReady, storage, googleProvider, firebaseConfig, getAuthActionSettings } from '/firebase-config.js';
-        import { getReviewsVisibility, setReviewsVisibility, subscribeReviewsVisibility, fetchReviewsList, createNewReview, toggleReviewItem, deleteReviewItem } from '/reviews-manager.js';
+        import { getReviewsVisibility, setReviewsVisibility, subscribeReviewsVisibility, fetchReviewsList, createNewReview, toggleReviewItem, toggleReviewFeatured, updateReviewPhotos, allocateReviewId, uploadReviewPhotos, deleteReviewPhotoFromStorage, sanitizeReviewPhotosList, deleteReviewItem } from '/reviews-manager.js';
         import { escapeReviewText as escapeReview, safeReviewLink } from '/review-render-utils.js';
         import { collection, query, orderBy, onSnapshot, doc, getDoc, getDocFromServer, getDocs, where, updateDoc, deleteDoc, addDoc, setDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
         import { signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signOut, onAuthStateChanged, sendPasswordResetEmail, GoogleAuthProvider, updatePassword, updateEmail, verifyBeforeUpdateEmail, reauthenticateWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-auth.js";
@@ -6398,7 +6419,69 @@
             });
         }
 
-        // Reviews Management for Admin
+        // Reviews Management for Admin (with photo uploads & homepage featured showcase)
+        let pendingNewReviewFiles = [];
+
+        function renderNewReviewPhotosPreview() {
+            const box = document.getElementById('new-rev-photos-preview');
+            if (!box) return;
+            box.innerHTML = '';
+            if (!pendingNewReviewFiles.length) {
+                box.style.display = 'none';
+                return;
+            }
+            box.style.display = 'grid';
+            pendingNewReviewFiles.forEach((file, idx) => {
+                const tile = document.createElement('div');
+                tile.style.cssText = 'position:relative; aspect-ratio:4/3; border:1px solid #d5dbe0; border-radius:2px; overflow:hidden; background:#f3f4f6;';
+                const url = URL.createObjectURL(file);
+                const img = document.createElement('img');
+                img.src = url;
+                img.alt = file.name;
+                img.style.cssText = 'width:100%; height:100%; object-fit:cover; display:block;';
+                img.onload = () => URL.revokeObjectURL(url);
+                const rm = document.createElement('button');
+                rm.type = 'button';
+                rm.textContent = '×';
+                rm.setAttribute('aria-label', 'Pašalinti nuotrauką');
+                rm.style.cssText = 'position:absolute; top:4px; right:4px; width:22px; height:22px; border:0; border-radius:2px; background:rgba(15,23,42,0.82); color:#fff; font-size:15px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center;';
+                rm.addEventListener('click', () => {
+                    pendingNewReviewFiles.splice(idx, 1);
+                    renderNewReviewPhotosPreview();
+                });
+                tile.appendChild(img);
+                tile.appendChild(rm);
+                box.appendChild(tile);
+            });
+        }
+
+        const newRevPhotosInput = document.getElementById('new-rev-photos-input');
+        if (newRevPhotosInput) {
+            newRevPhotosInput.addEventListener('change', () => {
+                const selected = Array.from(newRevPhotosInput.files || []);
+                if (!selected.length) return;
+                const remaining = Math.max(0, 4 - pendingNewReviewFiles.length);
+                if (remaining === 0) {
+                    showToast('Vienam atsiliepimui galima pridėti iki 4 nuotraukų.', 'error');
+                    newRevPhotosInput.value = '';
+                    return;
+                }
+                const allowed = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/heic', 'image/heif']);
+                for (const f of selected.slice(0, remaining)) {
+                    if (!allowed.has(f.type) || !f.size || f.size >= 15 * 1024 * 1024) {
+                        showToast(`Failas „${f.name}“ netinkamo formato arba per didelis (max 15 MB).`, 'error');
+                        continue;
+                    }
+                    pendingNewReviewFiles.push(f);
+                }
+                if (selected.length > remaining) {
+                    showToast('Pridėtos tik pirmos 4 nuotraukos.', 'info');
+                }
+                newRevPhotosInput.value = '';
+                renderNewReviewPhotosPreview();
+            });
+        }
+
         function renderReviewsListInAdmin(reviewsArray) {
             const list = document.getElementById('reviews-list');
             if (!list) return;
@@ -6407,7 +6490,7 @@
             if (statEl) statEl.innerText = reviewsArray.length;
 
             if (reviewsArray.length === 0) {
-                list.innerHTML = '<div class="request-card adm-empty">Atsiliepimų kol kas nėra. Naują atsiliepimą galite pridėti aukščiau esančioje formoje.</div>';
+                list.innerHTML = '<div class="request-card adm-empty">Atsiliepimų kol kas nėra. Naują atsiliepimą galite pridėti aukščiau esančioje formoje arba sukurti kliento atsiliepimo nuorodą.</div>';
                 return;
             }
 
@@ -6418,6 +6501,8 @@
                 const badgeClass = isTfp ? 'review-badge-tfp' : 'review-badge-service';
                 const badgeText = isTfp ? 'TFP Projektas' : 'Mokama Paslauga';
                 const isVisible = data.visible !== false;
+                const isFeatured = Boolean(data.featured);
+                const photos = sanitizeReviewPhotosList(data.photos);
                 const starsCount = Math.max(1, Math.min(5, parseInt(data.rating, 10) || 5));
                 const starsHtml = window.admStarsSvg(starsCount);
 
@@ -6428,14 +6513,15 @@
                 }
 
                 card.innerHTML = `
-                    <div class="req-header">
-                        <div class="req-client-title adm-row-gap">
+                    <div class="req-header" style="flex-wrap: wrap; gap: 8px;">
+                        <div class="req-client-title adm-row-gap" style="flex-wrap: wrap;">
                             <strong>${escapeReview(data.clientName || 'Be vardo')}</strong>
                             <span class="review-badge ${badgeClass}">${badgeText}</span>
+                            ${isFeatured ? '<span class="status-badge" style="background:#113939; color:#fff; border-color:#113939; letter-spacing:0.02em;">&#9733; Ekrano pradžioje</span>' : ''}
                             ${starsHtml}
                         </div>
                         <span class="status-badge ${isVisible ? 'badge-ok' : 'badge-err'}">
-                            ${isVisible ? `${window.admIcon('check', 'adm-icon-sm')} Rodomas svetainėje` : `${window.admIcon('x', 'adm-icon-sm')} Paslėptas`}
+                            ${isVisible ? `${window.admIcon('check', 'adm-icon-sm')} Rodomas svetainėje` : `${window.admIcon('x', 'adm-icon-sm')} Laukia patvirtinimo (Paslėptas)`}
                         </span>
                     </div>
                     <div class="req-body" style="grid-template-columns: 1fr;">
@@ -6445,25 +6531,111 @@
                             <p class="adm-quote">
                                 „${escapeReview(data.comment || data.reviewText || '')}“
                             </p>
+                            <div class="rev-photos-admin-wrap" style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-color, #e5e7eb);">
+                                <div class="adm-row-between" style="flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
+                                    <span style="font-size: 0.82rem; font-weight: 600;">Nuotraukos atsiliepime (${photos.length} / 4)</span>
+                                    <button type="button" class="admin-btn-outline review-add-photos" ${photos.length >= 4 ? 'disabled' : ''} style="padding: 5px 10px; font-size: 0.78rem;">+ Pridėti nuotraukų</button>
+                                </div>
+                                <div class="rev-photos-admin-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px;"></div>
+                            </div>
                         </div>
                     </div>
-                    <div class="req-actions">
+                    <div class="req-actions" style="flex-wrap: wrap; gap: 8px;">
                         <label>Tipas <select class="review-kind"><option value="" disabled>Pasirinkite</option><option value="service">Mokama paslauga</option><option value="tfp">TFP projektas</option></select></label>
-                        <button class="admin-btn-outline review-toggle">
-                            ${isVisible ? 'Paslėpti svetainėje' : 'Rodyti svetainėje'}
+                        <button type="button" class="admin-btn-outline review-toggle">
+                            ${isVisible ? 'Paslėpti svetainėje' : 'Patvirtinti ir rodyti'}
                         </button>
-                        <button class="admin-btn-delete review-delete">Ištrinti</button>
+                        <button type="button" class="${isFeatured ? 'admin-btn' : 'admin-btn-outline'} review-featured-toggle" style="${isFeatured ? 'background:#113939; border-color:#113939; color:#fff;' : ''}">
+                            ${isFeatured ? '★ Nuimti iš pradžios' : '☆ Rodyti pradžioje'}
+                        </button>
+                        <button type="button" class="admin-btn-delete review-delete">Ištrinti</button>
                     </div>
                 `;
+
+                const photoGrid = card.querySelector('.rev-photos-admin-grid');
+                if (photos.length === 0) {
+                    const emptyNote = document.createElement('span');
+                    emptyNote.className = 'adm-text-muted';
+                    emptyNote.style.cssText = 'font-size: 0.78rem; grid-column: 1 / -1;';
+                    emptyNote.textContent = 'Nuotraukų dar nepridėta.';
+                    photoGrid.appendChild(emptyNote);
+                } else {
+                    photos.forEach((url, idx) => {
+                        const tile = document.createElement('div');
+                        tile.style.cssText = 'position:relative; aspect-ratio:4/3; border:1px solid #d5dbe0; border-radius:2px; overflow:hidden; background:#f3f4f6;';
+                        const img = document.createElement('img');
+                        img.src = url;
+                        img.alt = `${data.clientName || 'Atsiliepimas'} nuotrauka ${idx + 1}`;
+                        img.style.cssText = 'width:100%; height:100%; object-fit:cover; display:block;';
+                        img.loading = 'lazy';
+                        const rmBtn = document.createElement('button');
+                        rmBtn.type = 'button';
+                        rmBtn.textContent = '×';
+                        rmBtn.setAttribute('aria-label', 'Pašalinti nuotrauką');
+                        rmBtn.style.cssText = 'position:absolute; top:3px; right:3px; width:21px; height:21px; border:0; border-radius:2px; background:rgba(15,23,42,0.82); color:#fff; font-size:14px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center;';
+                        rmBtn.addEventListener('click', async () => {
+                            if (!requireVerifiedAdminAuth('atsiliepimo nuotraukos šalinimą')) return;
+                            rmBtn.disabled = true;
+                            try {
+                                const remaining = photos.filter((_, i) => i !== idx);
+                                await updateReviewPhotos(data.id, remaining);
+                                await deleteReviewPhotoFromStorage(url);
+                                showToast('Nuotrauka pašalinta iš atsiliepimo.', 'success');
+                            } catch (err) {
+                                showToast('Nepavyko pašalinti nuotraukos: ' + (err.message || err), 'error');
+                                rmBtn.disabled = false;
+                            }
+                        });
+                        tile.appendChild(img);
+                        tile.appendChild(rmBtn);
+                        photoGrid.appendChild(tile);
+                    });
+                }
+
+                const addPhotosBtn = card.querySelector('.review-add-photos');
+                addPhotosBtn.addEventListener('click', () => {
+                    if (!requireVerifiedAdminAuth('atsiliepimo nuotraukų įkėlimą')) return;
+                    const maxAdd = 4 - photos.length;
+                    if (maxAdd <= 0) {
+                        showToast('Maksimalus nuotraukų skaičius — 4.', 'info');
+                        return;
+                    }
+                    const picker = document.createElement('input');
+                    picker.type = 'file';
+                    picker.accept = 'image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif';
+                    picker.multiple = true;
+                    picker.onchange = async () => {
+                        const selected = Array.from(picker.files || []).slice(0, maxAdd);
+                        if (!selected.length) return;
+                        addPhotosBtn.disabled = true;
+                        const origLabel = addPhotosBtn.textContent;
+                        try {
+                            const uploadedUrls = await uploadReviewPhotos(data.id, selected, (cur, total) => {
+                                addPhotosBtn.textContent = `Įkeliama ${cur}/${total}...`;
+                            });
+                            await updateReviewPhotos(data.id, [...photos, ...uploadedUrls]);
+                            showToast(`Įkelta ${uploadedUrls.length} nuotrauk. Atsiliepimas atnaujintas!`, 'success');
+                        } catch (err) {
+                            console.error(err);
+                            showToast(err.message || 'Nepavyko įkelti nuotraukų.', 'error');
+                        } finally {
+                            addPhotosBtn.textContent = origLabel;
+                            addPhotosBtn.disabled = photos.length >= 4;
+                        }
+                    };
+                    picker.click();
+                });
+
                 const kind = card.querySelector('.review-kind');
                 kind.value = data.type || '';
                 kind.onchange = async () => {
                     kind.disabled = true;
                     try { await setReviewType(data.id, kind.value); showToast('Tipas išsaugotas.'); }
-                    catch(e) {kind.value=data.type||'';showToast(e.message,'error');}
-                    finally {kind.disabled=false;}
+                    catch(e) { kind.value = data.type || ''; showToast(e.message, 'error'); }
+                    finally { kind.disabled = false; }
                 };
                 card.querySelector('.review-toggle').addEventListener('click', () => window.toggleReviewVisibility(data.id, isVisible));
+                card.querySelector('.review-featured-toggle').addEventListener('click', () => window.toggleReviewFeaturedStatus(data.id, isFeatured, isVisible));
                 card.querySelector('.review-delete').addEventListener('click', () => window.handleDeleteReview(data.id));
                 list.appendChild(card);
             });
@@ -6501,15 +6673,40 @@
 
         window.toggleReviewVisibility = async (id, currentVisible) => {
             if (!requireVerifiedAdminAuth('atsiliepimo matomumo keitimą')) return;
-            await toggleReviewItem(id, !currentVisible);
-            loadReviews();
+            try {
+                await toggleReviewItem(id, !currentVisible);
+                showToast(!currentVisible ? 'Atsiliepimas patvirtintas ir matomas svetainėje.' : 'Atsiliepimas paslėptas.', 'success');
+                loadReviews();
+            } catch (err) {
+                showToast('Klaida keičiant matomumą: ' + (err.message || err), 'error');
+            }
+        };
+
+        window.toggleReviewFeaturedStatus = async (id, currentFeatured, isVisible) => {
+            if (!requireVerifiedAdminAuth('atsiliepimo rodymo ekrano pradžioje keitimą')) return;
+            try {
+                await toggleReviewFeatured(id, !currentFeatured);
+                if (!currentFeatured && !isVisible) {
+                    showToast('Pažymėta ekrano pradžiai! Nepamirškite paspausti „Patvirtinti ir rodyti“.', 'info');
+                } else {
+                    showToast(!currentFeatured ? 'Atsiliepimas dabar rodomas ekrano pradžioje!' : 'Atsiliepimas nuimtas iš ekrano pradžios.', 'success');
+                }
+                loadReviews();
+            } catch (err) {
+                showToast('Klaida keičiant statusą: ' + (err.message || err), 'error');
+            }
         };
 
         window.handleDeleteReview = async (id) => {
             if (!requireVerifiedAdminAuth('atsiliepimo ištrynimą')) return;
             if (confirm("Ar tikrai norite visam laikui ištrinti šį atsiliepimą?")) {
-                await deleteReviewItem(id);
-                loadReviews();
+                try {
+                    await deleteReviewItem(id);
+                    showToast('Atsiliepimas ištrintas.', 'success');
+                    loadReviews();
+                } catch (err) {
+                    showToast('Klaida trinant atsiliepimą: ' + (err.message || err), 'error');
+                }
             }
         };
 
@@ -6524,9 +6721,10 @@
                 const link = document.getElementById('new-rev-link').value.trim();
                 const text = document.getElementById('new-rev-text').value.trim();
                 const visible = document.getElementById('new-rev-visible').checked;
+                const featured = Boolean(document.getElementById('new-rev-featured')?.checked);
 
                 if (!name || !text) {
-                    alert("Prašome įvesti kliento vardą ir atsiliepimo tekstą.");
+                    showToast("Prašome įvesti kliento vardą ir atsiliepimo tekstą.", 'error');
                     return;
                 }
 
@@ -6534,6 +6732,14 @@
                 saveRevBtn.innerText = 'Saugoma...';
 
                 try {
+                    const reviewId = allocateReviewId();
+                    let uploadedPhotos = [];
+                    if (pendingNewReviewFiles.length > 0) {
+                        uploadedPhotos = await uploadReviewPhotos(reviewId, pendingNewReviewFiles, (cur, total) => {
+                            saveRevBtn.innerText = `Įkeliama nuotrauka ${cur}/${total}...`;
+                        });
+                    }
+                    saveRevBtn.innerText = 'Išsaugoma...';
                     await createNewReview({
                         clientName: name,
                         type: type,
@@ -6541,17 +6747,23 @@
                         rating: rating,
                         reviewLink: link,
                         comment: text,
-                        visible: visible
-                    });
-                    alert("Atsiliepimas sėkmingai pridėtas! Jis jau matomas svetainėje.");
+                        visible: visible,
+                        featured: featured,
+                        photos: uploadedPhotos,
+                        date: new Date().toISOString().slice(0, 10)
+                    }, reviewId);
+                    showToast(visible ? "Atsiliepimas išsaugotas ir matomas svetainėje!" : "Atsiliepimas išsaugotas kaip paslėptas.", 'success');
                     document.getElementById('new-rev-name').value = '';
                     document.getElementById('new-rev-tag').value = '';
                     document.getElementById('new-rev-link').value = '';
                     document.getElementById('new-rev-text').value = '';
+                    if (document.getElementById('new-rev-featured')) document.getElementById('new-rev-featured').checked = false;
+                    pendingNewReviewFiles = [];
+                    renderNewReviewPhotosPreview();
                     loadReviews();
                 } catch (err) {
                     console.error(err);
-                    alert("Klaida išsaugant atsiliepimą: " + (err.message || err));
+                    showToast("Klaida išsaugant atsiliepimą: " + (err.message || err), 'error');
                 } finally {
                     saveRevBtn.disabled = false;
                     saveRevBtn.innerText = 'Išsaugoti Atsiliepimą';

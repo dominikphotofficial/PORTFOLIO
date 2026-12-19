@@ -1,8 +1,110 @@
 // Reviews & Visibility Manager
 // Bridges real-time Firestore with local JSON files & Server APIs for rock-solid reliability
 
-import { db, auth } from '/firebase-config.js';
+import { db, auth, storage } from '/firebase-config.js';
 import { collection, onSnapshot, doc, updateDoc, deleteDoc, deleteField, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
+import { ref, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-storage.js";
+
+const ALLOWED_PHOTO_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/heic', 'image/heif']);
+const MAX_REVIEW_PHOTOS = 4;
+const MAX_PHOTO_BYTES = 15 * 1024 * 1024;
+
+export function sanitizeReviewPhotosList(input) {
+    if (!Array.isArray(input)) return [];
+    const clean = [];
+    for (const item of input) {
+        if (clean.length >= MAX_REVIEW_PHOTOS) break;
+        const val = String(item || '').trim();
+        if (!val || val.length > 1500) continue;
+        try {
+            const url = new URL(val);
+            if (url.protocol === 'https:' || url.protocol === 'http:') {
+                clean.push(url.href);
+            }
+        } catch {
+            // Skip invalid URLs
+        }
+    }
+    return clean;
+}
+
+export function allocateReviewId() {
+    return doc(collection(db, "reviews")).id;
+}
+
+async function compressImageForReview(file) {
+    // Keep original for formats canvas may not decode reliably (gif/heic/heif)
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        return { blob: file, ext: (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg', contentType: file.type };
+    }
+    try {
+        const bitmap = await createImageBitmap(file);
+        const maxDim = 1400;
+        const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+        const width = Math.max(1, Math.round(bitmap.width * scale));
+        const height = Math.max(1, Math.round(bitmap.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(bitmap, 0, 0, width, height);
+        bitmap.close?.();
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', 0.82));
+        if (blob && blob.size > 0 && blob.size < file.size) {
+            return { blob, ext: 'webp', contentType: 'image/webp' };
+        }
+    } catch {
+        // Fallback to original file
+    }
+    const extMap = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+    return { blob: file, ext: extMap[file.type] || 'jpg', contentType: file.type };
+}
+
+export async function uploadReviewPhotos(reviewId, files, onProgress) {
+    await requireAdminAuth();
+    const cleanId = String(reviewId || '').replace(/[^a-zA-Z0-9_-]/g, '');
+    if (!cleanId) throw new Error('Netinkamas atsiliepimo ID.');
+    const list = Array.from(files || []).slice(0, MAX_REVIEW_PHOTOS);
+    if (!list.length) return [];
+
+    for (const f of list) {
+        if (!ALLOWED_PHOTO_TYPES.has(f.type) || !f.size || f.size >= MAX_PHOTO_BYTES) {
+            throw new Error(`Netinkamas failas „${f.name}“. Leidžiami JPG, PNG, WebP, GIF, HEIC formatai iki 15 MB.`);
+        }
+    }
+
+    const urls = [];
+    const uploadedRefs = [];
+    try {
+        for (let i = 0; i < list.length; i++) {
+            const file = list[i];
+            if (typeof onProgress === 'function') onProgress(i + 1, list.length);
+            const prepared = await compressImageForReview(file);
+            const fileName = `${Date.now()}_${i}_${crypto.randomUUID().slice(0, 8)}.${prepared.ext}`;
+            const storageRef = ref(storage, `review_photos/${cleanId}/${fileName}`);
+            await uploadBytes(storageRef, prepared.blob, { contentType: prepared.contentType });
+            uploadedRefs.push(storageRef);
+            urls.push(await getDownloadURL(storageRef));
+        }
+        return urls;
+    } catch (err) {
+        await Promise.allSettled(uploadedRefs.map(r => deleteObject(r)));
+        if (err && (err.code === 'storage/unauthorized' || err.code === 'storage/permission-denied')) {
+            throw new Error('Firebase Storage neleido įkelti nuotraukos. Įsitikinkite, kad įdiegtos atnaujintos storage.rules taisyklės (/review_photos/{reviewId}/{fileName}).');
+        }
+        throw err;
+    }
+}
+
+export async function deleteReviewPhotoFromStorage(photoUrl) {
+    try {
+        if (typeof photoUrl !== 'string' || !photoUrl.includes('review_photos')) return;
+        const storageRef = ref(storage, photoUrl);
+        await deleteObject(storageRef);
+    } catch (err) {
+        console.warn('Could not delete old review photo from storage:', err);
+    }
+}
 
 async function requireAdminAuth() {
     const user = auth?.currentUser;
@@ -115,15 +217,23 @@ export async function fetchReviewsList(includePrivate = false) {
     return [];
 }
 
-export async function createNewReview(reviewData) {
+export async function createNewReview(reviewData, explicitId) {
     const headers = await getAdminAuthHeaders();
-    const docRef = doc(collection(db, "reviews"));
+    const docRef = explicitId ? doc(db, "reviews", explicitId) : doc(collection(db, "reviews"));
+    const cleanPhotos = sanitizeReviewPhotosList(reviewData.photos);
+    const payload = {
+        ...reviewData,
+        visible: reviewData.visible !== false,
+        featured: Boolean(reviewData.featured),
+        status: reviewData.visible !== false ? 'published' : 'hidden',
+        photos: cleanPhotos
+    };
     let fileResult = null;
     try {
         const res = await fetch('/api/reviews', {
             method: 'POST',
             headers,
-            body: JSON.stringify({ ...reviewData, id: docRef.id })
+            body: JSON.stringify({ ...payload, id: docRef.id })
         });
         if (res.ok) {
             const data = await res.json();
@@ -137,9 +247,9 @@ export async function createNewReview(reviewData) {
     let savedToDb = false;
     try {
         await setDoc(docRef, {
-            ...reviewData,
-            visible: reviewData.visible !== false,
-            createdAt: serverTimestamp()
+            ...payload,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
         });
         savedToDb = true;
     } catch (dbErr) {
@@ -151,14 +261,14 @@ export async function createNewReview(reviewData) {
         throw dbError;
     }
 
-    return fileResult || (savedToDb ? { id: docRef.id, ...reviewData } : null);
+    return fileResult || (savedToDb ? { id: docRef.id, ...payload } : null);
 }
 
 export async function toggleReviewItem(id, nextVisible) {
     const headers = await getAdminAuthHeaders();
     let apiOk = false;
     try {
-        const res = await fetch(`/api/reviews/${id}`, {
+        const res = await fetch(`/api/reviews/${encodeURIComponent(id)}`, {
             method: 'PATCH',
             headers,
             body: JSON.stringify({ visible: Boolean(nextVisible) })
@@ -170,7 +280,12 @@ export async function toggleReviewItem(id, nextVisible) {
 
     let dbError = null;
     try {
-        await updateDoc(doc(db, "reviews", id), { visible: Boolean(nextVisible), ...(nextVisible ? {token:deleteField(),orderId:deleteField()} : {}) });
+        await updateDoc(doc(db, "reviews", id), {
+            visible: Boolean(nextVisible),
+            status: nextVisible ? 'published' : 'hidden',
+            updatedAt: serverTimestamp(),
+            ...(nextVisible ? { token: deleteField(), orderId: deleteField() } : {})
+        });
     } catch (dbErr) {
         dbError = dbErr;
         console.error("Firestore toggle error:", dbErr);
@@ -181,11 +296,73 @@ export async function toggleReviewItem(id, nextVisible) {
     }
 }
 
+export async function toggleReviewFeatured(id, nextFeatured) {
+    const headers = await getAdminAuthHeaders();
+    let apiOk = false;
+    try {
+        const res = await fetch(`/api/reviews/${encodeURIComponent(id)}`, {
+            method: 'PATCH',
+            headers,
+            body: JSON.stringify({ featured: Boolean(nextFeatured) })
+        });
+        if (res.ok) apiOk = true;
+    } catch (e) {
+        console.warn("API featured toggle error:", e);
+    }
+
+    let dbError = null;
+    try {
+        await updateDoc(doc(db, "reviews", id), {
+            featured: Boolean(nextFeatured),
+            updatedAt: serverTimestamp()
+        });
+    } catch (dbErr) {
+        dbError = dbErr;
+        console.error("Firestore featured toggle error:", dbErr);
+    }
+
+    if (dbError && !apiOk) {
+        throw dbError;
+    }
+}
+
+export async function updateReviewPhotos(id, photos) {
+    const cleanPhotos = sanitizeReviewPhotosList(photos);
+    const headers = await getAdminAuthHeaders();
+    let apiOk = false;
+    try {
+        const res = await fetch(`/api/reviews/${encodeURIComponent(id)}`, {
+            method: 'PATCH',
+            headers,
+            body: JSON.stringify({ photos: cleanPhotos })
+        });
+        if (res.ok) apiOk = true;
+    } catch (e) {
+        console.warn("API photos update error:", e);
+    }
+
+    let dbError = null;
+    try {
+        await updateDoc(doc(db, "reviews", id), {
+            photos: cleanPhotos,
+            updatedAt: serverTimestamp()
+        });
+    } catch (dbErr) {
+        dbError = dbErr;
+        console.error("Firestore photos update error:", dbErr);
+    }
+
+    if (dbError && !apiOk) {
+        throw dbError;
+    }
+    return cleanPhotos;
+}
+
 export async function deleteReviewItem(id) {
     const headers = await getAdminAuthHeaders();
     let apiOk = false;
     try {
-        const res = await fetch(`/api/reviews/${id}`, { method: 'DELETE', headers });
+        const res = await fetch(`/api/reviews/${encodeURIComponent(id)}`, { method: 'DELETE', headers });
         if (res.ok) apiOk = true;
     } catch (e) {
         console.warn("API delete error:", e);
@@ -209,6 +386,6 @@ export async function setReviewType(id,type) {
     const headers=await getAdminAuthHeaders();
     const response=await fetch('/api/reviews/'+encodeURIComponent(id),{method:'PATCH',headers,body:JSON.stringify({type})});
     if(!response.ok && response.status!==404)throw Error('Nepavyko išsaugoti tipo.');
-    try {await updateDoc(doc(db,'reviews',id),{type});}
+    try {await updateDoc(doc(db,'reviews',id),{type, updatedAt: serverTimestamp()});}
     catch(e){if(!response.ok || e.code!=='not-found')throw e;}
 }

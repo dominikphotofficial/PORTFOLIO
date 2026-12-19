@@ -90,9 +90,13 @@
         "comment": { "type": "string", "maxLength": 2000 },
         "status": { "type": "string", "enum": ["pending", "published", "hidden"] },
         "visible": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "featuredOrder": { "type": "number" },
+        "photos": { "type": "array" },
         "orderId": { "type": "string", "maxLength": 128 },
         "token": { "type": "string", "maxLength": 120 },
-        "createdAt": { "type": "string", "format": "date-time" }
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["clientName", "comment"]
     },
