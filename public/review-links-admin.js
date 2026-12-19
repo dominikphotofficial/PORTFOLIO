@@ -76,6 +76,37 @@ function buildReviewUrl(token, lang) {
   return `${SITE_ORIGIN}${prefix}/review/?token=${encodeURIComponent(token)}`;
 }
 
+function cleanPhoneForWa(raw) {
+  const digits = String(raw || '').replace(/[^\d]/g, '');
+  if (!digits) return '';
+  if (digits.startsWith('8') && digits.length === 9) return `370${digits.slice(1)}`;
+  return digits;
+}
+
+function buildShareUrls(item, messageText) {
+  const url = buildReviewUrl(item.token || item.id, item.language);
+  const waPhone = cleanPhoneForWa(item.phone);
+  const encodedMsg = encodeURIComponent(messageText);
+  const encodedUrl = encodeURIComponent(url);
+  const subjectMap = {
+    en: 'Your feedback for DP.PORTFOLIO',
+    pl: 'Twoja opinia o DP.PORTFOLIO',
+    ru: 'Ваш отзыв о DP.PORTFOLIO',
+    kr: 'DP.PORTFOLIO 촬영 후기 요청',
+    lt: 'Atsiliepimas apie DP.PORTFOLIO fotosesiją'
+  };
+  const subject = subjectMap[item.language] || subjectMap.lt;
+  const email = String(item.email || '').trim();
+
+  return {
+    url,
+    whatsapp: waPhone ? `https://wa.me/${waPhone}?text=${encodedMsg}` : `https://wa.me/?text=${encodedMsg}`,
+    telegram: `https://t.me/share/url?url=${encodedUrl}&text=${encodedMsg}`,
+    sms: `${waPhone ? `sms:+${waPhone}` : 'sms:'}?body=${encodedMsg}`,
+    mailto: `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodedMsg}`
+  };
+}
+
 function buildShareMessage(item) {
   const url = buildReviewUrl(item.token || item.id, item.language);
   const name = item.clientName || '';
@@ -230,8 +261,20 @@ function injectStyles() {
     .rl-generated-url {
       display: block; padding: 9px 11px; background: #fff; border: 1px solid #c6d6d2;
       border-radius: 2px; font-family: monospace; font-size: 0.82rem; color: #0a2525;
-      word-break: break-all; margin-bottom: 10px;
+      word-break: break-all; margin-bottom: 10px; user-select: all;
     }
+    .rl-row-url {
+      display: block; margin-top: 6px; padding: 5px 7px; background: #f6f8f7;
+      border: 1px solid #dce3e1; border-radius: 2px; font-family: monospace;
+      font-size: 0.72rem; color: #113939; word-break: break-all; max-width: 310px; user-select: all;
+    }
+    .rl-row-url:hover { border-color: #113939; background: #eef4f2; }
+    .rl-url-input {
+      width: 100%; padding: 10px 12px; border: 1px solid #b5cac4; border-radius: 2px;
+      background: #f6f8f7; color: #0a2525; font-family: monospace; font-size: 0.83rem;
+      box-sizing: border-box;
+    }
+    .rl-share-channels { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .rl-actions { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
     .rl-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
     .rl-filters { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -413,7 +456,15 @@ function renderTokensTable() {
         el('div', { style: 'font-size:0.75rem;color:#5b6663;', text: item.sessionTag || '—' }),
         item.personalNote
           ? el('div', { style: 'font-size:0.72rem;color:#72807c;margin-top:2px;', text: `"${item.personalNote.slice(0, 60)}${item.personalNote.length > 60 ? '…' : ''}"` })
-          : null
+          : null,
+        el('a', {
+          class: 'rl-row-url',
+          href: url,
+          target: '_blank',
+          rel: 'noopener noreferrer',
+          title: 'Atidaryti nuorodą naujame skirtuke',
+          text: url
+        })
       ]),
       el('td', {}, [
         el('div', { style: 'display:flex;flex-wrap:wrap;gap:4px;' }, [
@@ -435,8 +486,8 @@ function renderTokensTable() {
       ]),
       el('td', {}, [
         el('div', { class: 'rl-actions' }, [
-          el('button', { type: 'button', class: 'rl-btn rl-btn-sm', text: 'Kopijuoti', onClick: () => copyText(url, 'Nuoroda nukopijuota!') }),
-          el('button', { type: 'button', class: 'rl-btn rl-btn-ghost rl-btn-sm', text: 'Žinutė', onClick: () => copyText(buildShareMessage(item), 'Paruošta žinutė nukopijuota!') }),
+          el('button', { type: 'button', class: 'rl-btn rl-btn-sm', text: 'Siųsti / Dalintis', onClick: () => openShareModal(item) }),
+          el('button', { type: 'button', class: 'rl-btn rl-btn-ghost rl-btn-sm', text: 'Kopijuoti', onClick: () => copyText(url, 'Nuoroda nukopijuota!') }),
           el('a', { class: 'rl-btn rl-btn-ghost rl-btn-sm', href: url, target: '_blank', rel: 'noopener noreferrer', text: 'Atidaryti' }),
           el('button', { type: 'button', class: 'rl-btn rl-btn-ghost rl-btn-sm', text: 'Nuorodos', onClick: () => openEditModal(item) }),
           el('button', {
@@ -740,14 +791,19 @@ function mountUI() {
         const url = buildReviewUrl(token, language);
         const shareMsg = buildShareMessage(payload);
 
+        const shareUrls = buildShareUrls(payload, shareMsg);
+
         generatedBox.textContent = '';
         generatedBox.appendChild(el('div', { class: 'rl-generated' }, [
           el('div', { style: 'font-size:0.74rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:#113939;margin-bottom:6px;', text: `Paruošta nuoroda klientui: ${clientName}` }),
           el('span', { class: 'rl-generated-url', text: url }),
           el('div', { class: 'rl-actions' }, [
             el('button', { type: 'button', class: 'rl-btn rl-btn-sm', text: 'Kopijuoti nuorodą', onClick: () => copyText(url, 'Nuoroda nukopijuota!') }),
-            el('button', { type: 'button', class: 'rl-btn rl-btn-ghost rl-btn-sm', text: 'Kopijuoti žinutę (DM / SMS)', onClick: () => copyText(shareMsg, 'Paruošta žinutė nukopijuota!') }),
-            el('a', { class: 'rl-btn rl-btn-ghost rl-btn-sm', href: url, target: '_blank', rel: 'noopener noreferrer', text: 'Atidaryti puslapį' })
+            el('button', { type: 'button', class: 'rl-btn rl-btn-ghost rl-btn-sm', text: 'Kopijuoti žinutę (IG / DM)', onClick: () => copyText(shareMsg, 'Paruošta žinutė nukopijuota!') }),
+            el('a', { class: 'rl-btn rl-btn-ghost rl-btn-sm', href: shareUrls.whatsapp, target: '_blank', rel: 'noopener noreferrer', text: 'WhatsApp' }),
+            el('a', { class: 'rl-btn rl-btn-ghost rl-btn-sm', href: shareUrls.telegram, target: '_blank', rel: 'noopener noreferrer', text: 'Telegram' }),
+            el('a', { class: 'rl-btn rl-btn-ghost rl-btn-sm', href: shareUrls.sms, text: 'SMS' }),
+            el('a', { class: 'rl-btn rl-btn-ghost rl-btn-sm', href: url, target: '_blank', rel: 'noopener noreferrer', text: 'Atidaryti' })
           ])
         ]));
 
@@ -863,6 +919,100 @@ function mountUI() {
   host.appendChild(creatorCard);
   host.appendChild(listCard);
 }
+
+function openShareModal(item, options = {}) {
+  injectStyles();
+  const old = document.getElementById('rl-share-modal');
+  if (old) old.remove();
+
+  const url = buildReviewUrl(item.token || item.id, item.language);
+  const urlInput = el('input', {
+    type: 'text',
+    class: 'rl-url-input',
+    readonly: 'readonly',
+    value: url,
+    onClick: () => urlInput.select()
+  });
+
+  const msgTextarea = el('textarea', {
+    rows: '5',
+    style: 'width:100%;padding:10px 12px;border:1px solid #cfd8d6;border-radius:2px;font-size:0.86rem;line-height:1.5;box-sizing:border-box;font-family:inherit;'
+  });
+  msgTextarea.value = buildShareMessage(item);
+
+  const waLink = el('a', { class: 'rl-btn rl-btn-ghost rl-btn-sm', target: '_blank', rel: 'noopener noreferrer', text: 'WhatsApp' });
+  const tgLink = el('a', { class: 'rl-btn rl-btn-ghost rl-btn-sm', target: '_blank', rel: 'noopener noreferrer', text: 'Telegram' });
+  const smsLink = el('a', { class: 'rl-btn rl-btn-ghost rl-btn-sm', text: 'SMS' });
+  const mailLink = el('a', { class: 'rl-btn rl-btn-ghost rl-btn-sm', text: 'El. pašto programa' });
+
+  const syncLinks = () => {
+    const urls = buildShareUrls(item, msgTextarea.value);
+    waLink.href = urls.whatsapp;
+    tgLink.href = urls.telegram;
+    smsLink.href = urls.sms;
+    mailLink.href = urls.mailto;
+  };
+  syncLinks();
+  msgTextarea.addEventListener('input', syncLinks);
+
+  const close = () => modal.remove();
+
+  const channelButtons = [
+    el('button', { type: 'button', class: 'rl-btn rl-btn-sm', text: 'Kopijuoti žinutę (IG / Messenger)', onClick: () => copyText(msgTextarea.value, 'Žinutė nukopijuota!') }),
+    waLink,
+    tgLink,
+    smsLink,
+    mailLink
+  ];
+
+  if (typeof options.onOpenEmailModal === 'function') {
+    channelButtons.push(
+      el('button', {
+        type: 'button',
+        class: 'rl-btn rl-btn-ghost rl-btn-sm',
+        text: 'Siųsti sistemos el. laišku',
+        onClick: () => {
+          close();
+          options.onOpenEmailModal();
+        }
+      })
+    );
+  }
+
+  const modal = el('div', {
+    id: 'rl-share-modal',
+    class: 'rl-modal-bg',
+    onClick: (e) => { if (e.target.id === 'rl-share-modal') close(); }
+  }, [
+    el('div', { class: 'rl-modal', style: 'max-width:620px;' }, [
+      el('div', { class: 'rl-modal-head' }, [
+        el('div', {}, [
+          el('h3', { style: 'margin:0;color:#113939;', text: `Atsiliepimo nuoroda: ${item.clientName || 'Klientas'}` }),
+          el('div', { style: 'font-size:0.78rem;color:#5b6663;', text: item.sessionTag || '' })
+        ]),
+        el('button', { type: 'button', class: 'rl-btn rl-btn-ghost rl-btn-sm', text: 'Uždaryti', onClick: close })
+      ]),
+      el('div', { class: 'rl-field', style: 'margin-bottom:14px;' }, [
+        el('label', { text: 'Tiesioginė nuoroda klientui' }),
+        urlInput,
+        el('div', { class: 'rl-actions', style: 'margin-top:8px;' }, [
+          el('button', { type: 'button', class: 'rl-btn rl-btn-sm', text: 'Kopijuoti nuorodą', onClick: () => copyText(url, 'Nuoroda nukopijuota!') }),
+          el('a', { class: 'rl-btn rl-btn-ghost rl-btn-sm', href: url, target: '_blank', rel: 'noopener noreferrer', text: 'Atidaryti puslapį' })
+        ])
+      ]),
+      el('div', { class: 'rl-field' }, [
+        el('label', { text: 'Paruošta žinutė (galite pakoreguoti prieš siunčiant)' }),
+        msgTextarea,
+        el('div', { class: 'rl-share-channels' }, channelButtons)
+      ])
+    ])
+  ]);
+
+  document.body.appendChild(modal);
+}
+
+window.showReviewShareModal = openShareModal;
+window.refreshReviewLinksAdmin = () => fetchTokens();
 
 window.initReviewLinksAdmin = async () => {
   injectStyles();

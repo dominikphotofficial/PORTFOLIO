@@ -5670,11 +5670,7 @@
             }
 
             const clientEmail = (item.email || '').trim();
-            if (!clientEmail) {
-                showToast('Šis įrašas neturi nurodyto kliento el. pašto adreso.', 'error');
-                return;
-            }
-
+            const clientPhone = (item.phone || '').trim();
             const clientName = isTfp ? (item.name || 'Modelis') : (item.clientName || 'Klientas');
             const sessionTag = isTfp ? (item.idea ? item.idea.slice(0, 60) : 'TFP projektas') : (item.serviceName || 'Individuali fotosesija');
             const rawDate = String(isTfp ? (item.date_time || '') : (item.preferredDate || '')).trim();
@@ -5682,17 +5678,21 @@
             const sessionDate = isoMatch ? isoMatch[0] : new Date().toISOString().split('T')[0];
 
             const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-';
-            const randBytes = new Uint8Array(24);
+            const randBytes = new Uint8Array(28);
             crypto.getRandomValues(randBytes);
             const token = Array.from(randBytes, b => alphabet[b % alphabet.length]).join('');
 
             const safeClientName = (String(clientName || 'Klientas').trim() || 'Klientas').slice(0, 100);
             const safeSessionTag = String(sessionTag || '').trim().slice(0, 150);
-            const safeLanguage = String(item.language || 'lt').trim().slice(0, 10) || 'lt';
+            const safeLanguage = ['lt', 'en', 'pl', 'ru', 'kr'].includes(String(item.language || '').trim().toLowerCase())
+                ? String(item.language).trim().toLowerCase()
+                : 'lt';
+            const rawGalleryUrl = String(item.galleryUrl || '').trim();
+            const safeGalleryUrl = /^https?:\/\//i.test(rawGalleryUrl) ? rawGalleryUrl.slice(0, 500) : '';
 
             try {
-                await setDoc(doc(db, 'review_tokens', token), {
-                    token: token,
+                const tokenPayload = {
+                    token,
                     type: isTfp ? 'tfp' : 'service',
                     orderId: String(orderId).slice(0, 128),
                     orderCollection: collectionName,
@@ -5700,84 +5700,113 @@
                     sessionTag: safeSessionTag,
                     sessionDate: String(sessionDate).slice(0, 50),
                     language: safeLanguage,
+                    galleryUrl: safeGalleryUrl,
                     used: false,
                     reviewId: '',
-                    createdAt: serverTimestamp()
-                });
+                    createdAt: serverTimestamp(),
+                    updatedAt: serverTimestamp()
+                };
+
+                await setDoc(doc(db, 'review_tokens', token), tokenPayload);
 
                 const reviewLangPrefix = ['en', 'pl', 'ru', 'kr'].includes(safeLanguage) ? `/${safeLanguage}` : '';
                 const reviewUrl = `https://dominikphotofficial.lt${reviewLangPrefix}/review/?token=${encodeURIComponent(token)}`;
-                const emailBuilt = buildReviewInvitationEmail({
-                    clientName,
-                    sessionTitle: sessionTag,
-                    type: isTfp ? 'tfp' : 'service',
-                    galleryUrl: item.galleryUrl || '',
-                    reviewUrl,
-                    token,
-                    lang: safeLanguage
-                });
 
-                const reviewBoxCopy = safeLanguage === 'en' ? {
-                    title: 'Personal Review Link',
-                    btn: 'Leave a Review &rarr;',
-                    greeting: `Hello, ${clientName}!`,
-                    text: `Thank you for shooting with DP.PORTFOLIO (${sessionTag}).\n\nYour feedback helps future clients and collaborators. Click the button below to leave a short review — your session details are pre-filled:`
-                } : safeLanguage === 'ru' ? {
-                    title: 'Персональная ссылка для отзыва',
-                    btn: 'Оставить отзыв &rarr;',
-                    greeting: `Здравствуйте, ${clientName}!`,
-                    text: `Спасибо за съемку с DP.PORTFOLIO (${sessionTag}).\n\nВаш отзыв помогает другим клиентам и моделям. Нажмите на кнопку ниже — данные вашей съемки уже заполнены:`
-                } : {
-                    title: 'Asmeninė atsiliepimo nuoroda',
-                    btn: 'Palikti atsiliepimą &rarr;',
-                    greeting: `Sveiki, ${clientName}!`,
-                    text: `Dėkojame, kad pasirinkote DP.PORTFOLIO (${sessionTag}).\n\nJūsų nuomonė labai padeda kitiems klientams ir modeliams. Spustelėję mygtuką žemiau, galėsite lengvai palikti atsiliepimą — sesijos informacija bus užpildyta automatiškai:`
+                const launchEmailModal = () => {
+                    if (!clientEmail) {
+                        showToast('Šis įrašas neturi nurodyto kliento el. pašto adreso.', 'error');
+                        return;
+                    }
+                    const emailBuilt = buildReviewInvitationEmail({
+                        clientName,
+                        sessionTitle: sessionTag,
+                        type: isTfp ? 'tfp' : 'service',
+                        galleryUrl: safeGalleryUrl,
+                        reviewUrl,
+                        token,
+                        lang: safeLanguage
+                    });
+
+                    const reviewBoxCopy = safeLanguage === 'en' ? {
+                        title: 'Personal Review Link',
+                        btn: 'Leave a Review &rarr;',
+                        greeting: `Hello, ${clientName}!`,
+                        text: `Thank you for shooting with DP.PORTFOLIO (${sessionTag}).\n\nYour feedback helps future clients and collaborators. Click the button below to leave a short review — your session details are pre-filled:`
+                    } : safeLanguage === 'ru' ? {
+                        title: 'Персональная ссылка для отзыва',
+                        btn: 'Оставить отзыв &rarr;',
+                        greeting: `Здравствуйте, ${clientName}!`,
+                        text: `Спасибо за съемку с DP.PORTFOLIO (${sessionTag}).\n\nВаш отзыв помогает другим клиентам и моделям. Нажмите на кнопку ниже — данные вашей съемки уже заполнены:`
+                    } : {
+                        title: 'Asmeninė atsiliepimo nuoroda',
+                        btn: 'Palikti atsiliepimą &rarr;',
+                        greeting: `Sveiki, ${clientName}!`,
+                        text: `Dėkojame, kad pasirinkote DP.PORTFOLIO (${sessionTag}).\n\nJūsų nuomonė labai padeda kitiems klientams ir modeliams. Spustelėję mygtuką žemiau, galėsite lengvai palikti atsiliepimą — sesijos informacija bus užpildyta automatiškai:`
+                    };
+
+                    const boxHtml = `
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 22px 0; background-color: #FAFAF8; border: 1px solid #E5E8E7; border-left: 3px solid #113939; border-radius: 2px;">
+                            <tr>
+                                <td style="padding: 22px; text-align: center;">
+                                    <div style="font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #113939; font-weight: 700; margin-bottom: 12px;">
+                                        ${reviewBoxCopy.title}
+                                    </div>
+                                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin: 0 auto;">
+                                        <tr>
+                                            <td align="center" style="background-color: #113939; border-radius: 2px;">
+                                                <a href="${escapeEmailHtml(reviewUrl)}" target="_blank" style="display: inline-block; padding: 13px 28px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #FFFFFF; text-decoration: none;">
+                                                    ${reviewBoxCopy.btn}
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+                    `;
+
+                    openEmailModal({
+                        collection: collectionName,
+                        id: orderId,
+                        email: clientEmail,
+                        name: clientName,
+                        lang: safeLanguage,
+                        newStatus: item.status || 'Completed',
+                        newDate: sessionDate,
+                        newLoc: item.location || 'Kaunas',
+                        subject: emailBuilt.subject,
+                        greeting: reviewBoxCopy.greeting,
+                        text: reviewBoxCopy.text,
+                        boxHtml,
+                        galleryUrl: safeGalleryUrl,
+                        skipOrderUpdate: true
+                    });
                 };
 
-                const boxHtml = `
-                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 22px 0; background-color: #FAFAF8; border: 1px solid #E5E8E7; border-left: 3px solid #113939; border-radius: 2px;">
-                        <tr>
-                            <td style="padding: 22px; text-align: center;">
-                                <div style="font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #113939; font-weight: 700; margin-bottom: 12px;">
-                                    ${reviewBoxCopy.title}
-                                </div>
-                                <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin: 0 auto;">
-                                    <tr>
-                                        <td align="center" style="background-color: #113939; border-radius: 2px;">
-                                            <a href="${escapeEmailHtml(reviewUrl)}" target="_blank" style="display: inline-block; padding: 13px 28px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #FFFFFF; text-decoration: none;">
-                                                ${reviewBoxCopy.btn}
-                                            </a>
-                                        </td>
-                                    </tr>
-                                </table>
-                            </td>
-                        </tr>
-                    </table>
-                `;
+                if (typeof window.refreshReviewLinksAdmin === 'function') {
+                    window.refreshReviewLinksAdmin();
+                }
 
-                openEmailModal({
-                    collection: collectionName,
-                    id: orderId,
-                    email: clientEmail,
-                    name: clientName,
-                    lang: safeLanguage,
-                    newStatus: item.status || (isTfp ? 'Completed' : 'Completed'),
-                    newDate: sessionDate,
-                    newLoc: item.location || 'Kaunas',
-                    subject: emailBuilt.subject,
-                    greeting: reviewBoxCopy.greeting,
-                    text: reviewBoxCopy.text,
-                    boxHtml,
-                    galleryUrl: item.galleryUrl || '',
-                    skipOrderUpdate: true
-                });
+                if (typeof window.showReviewShareModal === 'function') {
+                    window.showReviewShareModal(
+                        {
+                            ...tokenPayload,
+                            id: token,
+                            email: clientEmail,
+                            phone: clientPhone
+                        },
+                        { onOpenEmailModal: clientEmail ? launchEmailModal : null }
+                    );
+                } else {
+                    launchEmailModal();
+                }
 
                 logAdminAction('review_token_created', `Sugeneruotas atsiliepimo kvietimo raktas klientui ${clientName}`, {
                     orderId,
                     collection: collectionName,
                     token
                 });
-                showToast('Paruošta unikali atsiliepimo nuoroda el. laiškui!');
+                showToast('Sukurta atsiliepimo nuoroda – gali kopijuoti arba siųsti!');
             } catch (err) {
                 console.error('Review token creation error:', err);
                 showToast('Nepavyko sugeneruoti atsiliepimo nuorodos: ' + (err.message || err), 'error');
