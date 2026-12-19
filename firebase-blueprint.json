@@ -98,7 +98,7 @@
     },
     "ReviewToken": {
       "title": "Review Invitation Token",
-      "description": "One-time invitation token linking an emailed review request to an order or TFP session without storing PII",
+      "description": "One-time invitation token linking a review request to an order, TFP session, or manual client invite with optional custom links (no PII)",
       "type": "object",
       "properties": {
         "token": { "type": "string", "maxLength": 128 },
@@ -109,10 +109,16 @@
         "orderId": { "type": "string", "maxLength": 128 },
         "orderCollection": { "type": "string", "enum": ["service_requests", "tfp_requests", "manual"] },
         "language": { "type": "string", "maxLength": 10 },
+        "galleryUrl": { "type": "string", "maxLength": 500 },
+        "reviewLink": { "type": "string", "maxLength": 500 },
+        "externalLinks": { "type": "array" },
+        "personalNote": { "type": "string", "maxLength": 600 },
+        "expiresAt": { "type": "string", "format": "date-time" },
         "used": { "type": "boolean" },
         "reviewId": { "type": "string", "maxLength": 128 },
         "createdAt": { "type": "string", "format": "date-time" },
-        "usedAt": { "type": "string", "format": "date-time" }
+        "usedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["token", "clientName", "type", "used"]
     },

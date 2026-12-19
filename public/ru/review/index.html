@@ -311,6 +311,7 @@
 
         import { db } from '/firebase-config.js';
         import { escapeReviewText } from '/review-render-utils.js';
+        import { isReviewTokenExpired, getExpiredBannerHtml, applyReviewTokenExtras } from '/review-token-extras.js';
         import { collection, doc, getDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
 
         const dateInput = document.getElementById('rev-date');
@@ -367,6 +368,10 @@
                     return;
                 }
                 const data = tokenSnap.data();
+                if (isReviewTokenExpired(data)) {
+                    lockReviewForm(getExpiredBannerHtml('ru'), true);
+                    return;
+                }
                 if (data.used === true) {
                     lockReviewForm(
                         '<strong>Отзыв уже отправлен</strong><br>Спасибо! Отзыв по этому приглашению уже успешно сохранён.',
@@ -392,6 +397,7 @@
                 const sessionDesc = data.sessionTag ? ` · ${escapeReviewText(data.sessionTag)}` : '';
                 const typeLabel = data.type === 'tfp' ? 'TFP проект' : 'Платная услуга';
                 showTokenBanner(`<strong>Персональное приглашение подтверждено</strong> · ${typeLabel}${sessionDesc ? sessionDesc : ''}. Поля заполнены автоматически.`);
+                applyReviewTokenExtras(data, 'ru');
                 if (lockedActions) lockedActions.style.display = 'none';
                 if (form) form.style.display = 'block';
             } catch (err) {

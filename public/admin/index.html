@@ -1544,6 +1544,8 @@
                 </div>
             </div>
 
+            <div id="review-links-manager"></div>
+
             <div class="request-card">
                 <h3 class="adm-section-title" style="margin-bottom: 16px;">Pridėti naują atsiliepimą</h3>
 
@@ -3506,7 +3508,7 @@
                 if (canSeeTfp) loadTFPRequests();
                 if (canSeeServices) { loadServiceRequests(); if (typeof window.initClientFormsAdmin === 'function') window.initClientFormsAdmin(); }
                 if (canSeeContacts) loadContactMessages();
-                if (canSeeReviews) loadReviews();
+                if (canSeeReviews) { loadReviews(); if (typeof window.initReviewLinksAdmin === 'function') window.initReviewLinksAdmin(); }
                 if (canSeeEmailDiag) loadMailDiagnostics();
                 if (canSeeVmi) loadVmiSummary();
                 if (isOwnerAccount(user.email)) {
@@ -4498,6 +4500,7 @@
             if (menuBtn) menuBtn.classList.remove('is-open');
 
             if (tab === 'vmi') loadVmiSummary();
+            if (tab === 'reviews' && typeof window.initReviewLinksAdmin === 'function') window.initReviewLinksAdmin();
             if (tab === 'client-links' && typeof window.initClientFormsAdmin === 'function') window.initClientFormsAdmin();
             if (tab === 'team') { loadTeamMembers(); loadAuditLogs(); }
             if (tab === 'sheets') initGoogleSheetsTab();
@@ -9342,5 +9345,6 @@ Visi apskaitos žurnalo įrašai pagrįsti banko pavedimais bei išrašytomis s�
     </script>
     <script src="/script.js"></script>
 <script type="module" src="/client-gallery-admin.js"></script>
-<script type="module" src="/client-forms-admin.js"></script></body>
+<script type="module" src="/client-forms-admin.js"></script>
+<script type="module" src="/review-links-admin.js"></script></body>
 </html>

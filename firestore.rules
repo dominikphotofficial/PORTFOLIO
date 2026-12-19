@@ -167,12 +167,25 @@ service cloud.firestore {
         && (!('createdAt' in data) || data.createdAt is timestamp);
     }
 
+    function isSafeOptionalUrl(val) {
+      return val is string && (val.size() == 0 || (val.size() <= 500 && val.matches('^https?://.*')));
+    }
+
+    function isValidExternalLink(item) {
+      return item is map
+        && item.keys().hasAll(['label', 'url'])
+        && item.keys().hasOnly(['label', 'url'])
+        && item.label is string && item.label.size() > 0 && item.label.size() <= 80
+        && item.url is string && item.url.size() > 8 && item.url.size() <= 500 && item.url.matches('^https?://.*');
+    }
+
     function isValidReviewToken(data) {
       return data.keys().hasAll(['token', 'clientName', 'type', 'used'])
         && data.keys().hasOnly([
           'token', 'clientName', 'type', 'sessionTag', 'sessionDate',
-          'orderId', 'orderCollection', 'language', 'used', 'reviewId',
-          'createdAt', 'usedAt'
+          'orderId', 'orderCollection', 'language', 'galleryUrl', 'reviewLink',
+          'externalLinks', 'personalNote', 'expiresAt', 'used', 'reviewId',
+          'createdAt', 'usedAt', 'updatedAt'
         ])
         && data.token is string && data.token.size() >= 8 && data.token.size() <= 128
         && data.clientName is string && data.clientName.size() > 0 && data.clientName.size() <= 100
@@ -183,9 +196,19 @@ service cloud.firestore {
         && (!('orderId' in data) || (data.orderId is string && data.orderId.size() <= 128))
         && (!('orderCollection' in data) || (data.orderCollection is string && data.orderCollection in ['service_requests', 'tfp_requests', 'manual']))
         && (!('language' in data) || (data.language is string && data.language.size() <= 10))
+        && (!('galleryUrl' in data) || isSafeOptionalUrl(data.galleryUrl))
+        && (!('reviewLink' in data) || isSafeOptionalUrl(data.reviewLink))
+        && (!('externalLinks' in data) || (
+          data.externalLinks is list
+          && data.externalLinks.size() <= 5
+          && (data.externalLinks.size() == 0 || isValidExternalLink(data.externalLinks[0]))
+        ))
+        && (!('personalNote' in data) || (data.personalNote is string && data.personalNote.size() <= 600))
+        && (!('expiresAt' in data) || data.expiresAt is timestamp)
         && (!('reviewId' in data) || (data.reviewId is string && data.reviewId.size() <= 128))
         && (!('createdAt' in data) || data.createdAt is timestamp)
-        && (!('usedAt' in data) || data.usedAt is timestamp);
+        && (!('usedAt' in data) || data.usedAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
     }
 
     function isValidSetting(data) {
@@ -474,11 +497,14 @@ service cloud.firestore {
         && (!('createdAt' in incoming()) || incoming().createdAt == request.time);
       allow update: if isValidId(tokenId)
         && isValidReviewToken(incoming())
+        && incoming().token == existing().token
         && (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt)
         && (
           isOwnerEmail() ||
+          hasPermission('Atsiliepimai') ||
           (
             existing().used == false
+            && (!('expiresAt' in existing()) || request.time < existing().expiresAt)
             && incoming().used == true
             && incoming().diff(existing()).affectedKeys().hasOnly(['used', 'usedAt', 'reviewId'])
             && (!('usedAt' in incoming()) || incoming().usedAt == request.time)
@@ -489,7 +515,7 @@ service cloud.firestore {
           )
         );
       allow delete: if isValidId(tokenId)
-        && (isOwnerEmail() || hasPermission('Trinimas'));
+        && (isOwnerEmail() || hasPermission('Trinimas') || hasPermission('Atsiliepimai'));
     }
 
     // 5. Viesi UI nustatymai (pvz., atsiliepimu sekcijos rodymas)
