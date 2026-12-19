@@ -20,9 +20,7 @@ const MAX_EXTERNAL_LINKS = 5;
 const QUICK_LINK_PRESETS = [
   { label: 'Google atsiliepimas', placeholder: 'https://g.page/r/...' },
   { label: 'Instagram', placeholder: 'https://instagram.com/...' },
-  { label: 'Facebook', placeholder: 'https://facebook.com/...' },
-  { label: 'Wfolio galerija', placeholder: 'https://...' },
-  { label: 'Filmas', placeholder: 'https://films.dominikphotofficial.lt/...' }
+  { label: 'Facebook', placeholder: 'https://facebook.com/...' }
 ];
 
 const LANG_OPTIONS = [
@@ -111,21 +109,20 @@ function buildShareMessage(item) {
   const url = buildReviewUrl(item.token || item.id, item.language);
   const name = item.clientName || '';
   const tag = item.sessionTag ? ` (${item.sessionTag})` : '';
-  const galleryLine = item.galleryUrl ? `\n${item.language === 'en' ? 'Your gallery' : item.language === 'pl' ? 'Twoja galeria' : item.language === 'ru' ? 'Ваша галерея' : item.language === 'kr' ? '사진 갤러리' : 'Tavo galerija'}: ${item.galleryUrl}` : '';
 
   if (item.language === 'en') {
-    return `Hi${name ? ' ' + name : ''}! Thanks for the shoot${tag}.${galleryLine}\nIf you have a minute, I'd really appreciate a short review here:\n${url}`;
+    return `Hi${name ? ' ' + name : ''}! Thanks for the shoot${tag}.\nIf you have a minute, I'd really appreciate a short review here:\n${url}`;
   }
   if (item.language === 'pl') {
-    return `Cześć${name ? ' ' + name : ''}! Dzięki za sesję${tag}.${galleryLine}\nJeśli znajdziesz chwilę, będę wdzięczny za krótką opinię tutaj:\n${url}`;
+    return `Cześć${name ? ' ' + name : ''}! Dzięki za sesję${tag}.\nJeśli znajdziesz chwilę, będę wdzięczny za krótką opinię tutaj:\n${url}`;
   }
   if (item.language === 'ru') {
-    return `Привет${name ? ', ' + name : ''}! Спасибо за съёмку${tag}.${galleryLine}\nЕсли будет минутка, буду рад короткому отзыву по ссылке:\n${url}`;
+    return `Привет${name ? ', ' + name : ''}! Спасибо за съёмку${tag}.\nЕсли будет минутка, буду рад короткому отзыву по ссылке:\n${url}`;
   }
   if (item.language === 'kr') {
-    return `안녕하세요${name ? ' ' + name + '님' : ''}! 촬영${tag} 함께해 주셔서 감사합니다.${galleryLine}\n잠시 시간이 되시면 아래 링크에 짧은 후기를 남겨 주세요:\n${url}`;
+    return `안녕하세요${name ? ' ' + name + '님' : ''}! 촬영${tag} 함께해 주셔서 감사합니다.\n잠시 시간이 되시면 아래 링크에 짧은 후기를 남겨 주세요:\n${url}`;
   }
-  return `Labas${name ? ', ' + name : ''}! Ačiū už fotosesiją${tag}.${galleryLine}\nJei rasi minutę, labai padėtų trumpas tavo atsiliepimas čia:\n${url}`;
+  return `Labas${name ? ', ' + name : ''}! Ačiū už fotosesiją${tag}.\nJei rasi minutę, labai padėtų trumpas tavo atsiliepimas čia:\n${url}`;
 }
 
 function fmtDate(val) {
@@ -430,9 +427,6 @@ function renderTokensTable() {
     const url = buildReviewUrl(item.token || item.id, item.language);
 
     const chips = [];
-    if (item.galleryUrl && isValidHttpUrl(item.galleryUrl)) {
-      chips.push(el('a', { class: 'rl-chip', href: item.galleryUrl, target: '_blank', rel: 'noopener noreferrer', text: 'Galerija' }));
-    }
     if (item.reviewLink && isValidHttpUrl(item.reviewLink)) {
       chips.push(el('a', { class: 'rl-chip', href: item.reviewLink, target: '_blank', rel: 'noopener noreferrer', text: 'Profilis / Link' }));
     }
@@ -537,9 +531,8 @@ function openEditModal(item) {
     : [];
 
   const sessionTagEl = el('input', { type: 'text', maxlength: '150', value: item.sessionTag || '' });
-  const galleryEl = el('input', { type: 'url', maxlength: '500', placeholder: 'https://...', value: item.galleryUrl || '' });
   const reviewLinkEl = el('input', { type: 'url', maxlength: '500', placeholder: 'https://instagram.com/...', value: item.reviewLink || '' });
-  const noteEl = el('textarea', { rows: '3', maxlength: '600', placeholder: 'Trumpa žinutė klientui...' });
+  const noteEl = el('textarea', { rows: '3', maxlength: '600', placeholder: 'Trumpa žinutė klientui atsiliepimo puslapyje...' });
   noteEl.value = item.personalNote || '';
 
   const expirySel = el('select', {}, [
@@ -574,12 +567,7 @@ function openEditModal(item) {
     text: 'Išsaugoti pakeitimus',
     onClick: async () => {
       errEl.textContent = '';
-      const galleryUrl = normalizeUrl(galleryEl.value);
       const reviewLink = normalizeUrl(reviewLinkEl.value);
-      if (!isValidHttpUrl(galleryUrl)) {
-        errEl.textContent = 'Neteisinga galerijos nuoroda (turi prasidėti https://).';
-        return;
-      }
       if (!isValidHttpUrl(reviewLink)) {
         errEl.textContent = 'Neteisinga profilio / atsiliepimo nuoroda (turi prasidėti https://).';
         return;
@@ -594,7 +582,6 @@ function openEditModal(item) {
       try {
         const update = {
           sessionTag: sessionTagEl.value.trim().slice(0, 150),
-          galleryUrl,
           reviewLink,
           externalLinks: links,
           personalNote: noteEl.value.trim().slice(0, 600),
@@ -610,7 +597,7 @@ function openEditModal(item) {
 
         await updateDoc(doc(db, 'review_tokens', item.id), update);
         await fetchTokens();
-        notify('Nuorodos atnaujintos.', 'success');
+        notify('Atsiliepimo nuoroda atnaujinta.', 'success');
         close();
       } catch (err) {
         console.error(err);
@@ -629,16 +616,18 @@ function openEditModal(item) {
     el('div', { class: 'rl-modal' }, [
       el('div', { class: 'rl-modal-head' }, [
         el('div', {}, [
-          el('h3', { style: 'margin:0;color:#113939;', text: `Nuorodos: ${item.clientName}` }),
+          el('h3', { style: 'margin:0;color:#113939;', text: `Redaguoti atsiliepimo nuorodą: ${item.clientName}` }),
           el('div', { style: 'font-size:0.75rem;color:#6c7774;font-family:monospace;', text: buildReviewUrl(item.token || item.id, item.language) })
         ]),
         el('button', { type: 'button', class: 'rl-btn rl-btn-ghost rl-btn-sm', text: 'Uždaryti', onClick: close })
       ]),
       el('div', { class: 'rl-grid-2' }, [
         el('div', { class: 'rl-field' }, [el('label', { text: 'Fotosesijos tema / aprašas' }), sessionTagEl]),
-        el('div', { class: 'rl-field' }, [el('label', { text: 'Galiojimas' }), expirySel]),
-        el('div', { class: 'rl-field' }, [el('label', { text: 'Galerijos nuoroda (pvz., Wfolio)' }), galleryEl]),
-        el('div', { class: 'rl-field' }, [el('label', { text: 'Profilio / atsiliepimo nuoroda (įrašoma formoje)' }), reviewLinkEl])
+        el('div', { class: 'rl-field' }, [el('label', { text: 'Galiojimas' }), expirySel])
+      ]),
+      el('div', { class: 'rl-field', style: 'margin-bottom:14px;' }, [
+        el('label', { text: 'Kliento profilio / originalaus atsiliepimo nuoroda (įrašoma į formą)' }),
+        reviewLinkEl
       ]),
       el('div', { class: 'rl-field', style: 'margin-bottom:14px;' }, [
         el('label', { text: 'Asmeninė žinutė klientui' }),
@@ -646,7 +635,7 @@ function openEditModal(item) {
       ]),
       el('div', { class: 'rl-links-box' }, [
         el('div', { class: 'rl-links-head' }, [
-          el('span', { class: 'rl-links-title', text: 'Papildomos nuorodos (iki 5)' }),
+          el('span', { class: 'rl-links-title', text: 'Papildomos nuorodos (pvz., Google atsiliepimai, IG, FB)' }),
           el('button', { type: 'button', class: 'rl-btn rl-btn-ghost rl-btn-sm', text: '+ Pridėti eilutę', onClick: () => addPresetRow('') })
         ]),
         el('div', { class: 'rl-presets' }, QUICK_LINK_PRESETS.map((p) =>
@@ -702,9 +691,8 @@ function mountUI() {
     el('option', { value: '30', text: '30 dienų' }),
     el('option', { value: '90', text: '90 dienų' })
   ]);
-  const galleryEl = el('input', { type: 'url', maxlength: '500', placeholder: 'https://... (Wfolio ar kita galerija)' });
-  const reviewLinkEl = el('input', { type: 'url', maxlength: '500', placeholder: 'https://instagram.com/... arba Google nuoroda' });
-  const noteEl = el('textarea', { rows: '2', maxlength: '600', placeholder: 'Trumpa asmeninė žinutė, kurią matys klientas (pvz., Ačiū už puikią fotosesiją!)' });
+  const reviewLinkEl = el('input', { type: 'url', maxlength: '500', placeholder: 'https://instagram.com/... (nebūtina)' });
+  const noteEl = el('textarea', { rows: '2', maxlength: '600', placeholder: 'Trumpa asmeninė žinutė klientui atsiliepimo puslapio viršuje (nebūtina)' });
 
   const linksRowsWrap = el('div');
   const formErr = el('div', { class: 'rl-err' });
@@ -726,7 +714,7 @@ function mountUI() {
   const createBtn = el('button', {
     type: 'button',
     class: 'rl-btn',
-    text: 'Sukurti kliento nuorodą',
+    text: 'Sukurti atsiliepimo nuorodą',
     onClick: async () => {
       formErr.textContent = '';
       const clientName = nameEl.value.trim();
@@ -736,12 +724,7 @@ function mountUI() {
         return;
       }
 
-      const galleryUrl = normalizeUrl(galleryEl.value);
       const reviewLink = normalizeUrl(reviewLinkEl.value);
-      if (!isValidHttpUrl(galleryUrl)) {
-        formErr.textContent = 'Galerijos nuoroda turi prasidėti https:// arba http://';
-        return;
-      }
       if (!isValidHttpUrl(reviewLink)) {
         formErr.textContent = 'Profilio / atsiliepimo nuoroda turi prasidėti https:// arba http://';
         return;
@@ -772,7 +755,6 @@ function mountUI() {
           sessionDate,
           orderCollection: 'manual',
           language,
-          galleryUrl,
           reviewLink,
           externalLinks: links,
           personalNote,
@@ -790,12 +772,11 @@ function mountUI() {
 
         const url = buildReviewUrl(token, language);
         const shareMsg = buildShareMessage(payload);
-
         const shareUrls = buildShareUrls(payload, shareMsg);
 
         generatedBox.textContent = '';
         generatedBox.appendChild(el('div', { class: 'rl-generated' }, [
-          el('div', { style: 'font-size:0.74rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:#113939;margin-bottom:6px;', text: `Paruošta nuoroda klientui: ${clientName}` }),
+          el('div', { style: 'font-size:0.74rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:#113939;margin-bottom:6px;', text: `Paruošta atsiliepimo nuoroda klientui: ${clientName}` }),
           el('span', { class: 'rl-generated-url', text: url }),
           el('div', { class: 'rl-actions' }, [
             el('button', { type: 'button', class: 'rl-btn rl-btn-sm', text: 'Kopijuoti nuorodą', onClick: () => copyText(url, 'Nuoroda nukopijuota!') }),
@@ -809,7 +790,6 @@ function mountUI() {
 
         nameEl.value = '';
         tagEl.value = '';
-        galleryEl.value = '';
         reviewLinkEl.value = '';
         noteEl.value = '';
         draftLinks = [];
@@ -821,7 +801,7 @@ function mountUI() {
         formErr.textContent = 'Nepavyko sukurti nuorodos. Patikrinkite ryšį ir teises.';
       } finally {
         createBtn.disabled = false;
-        createBtn.textContent = 'Sukurti kliento nuorodą';
+        createBtn.textContent = 'Sukurti atsiliepimo nuorodą';
       }
     }
   });
@@ -834,29 +814,29 @@ function mountUI() {
   ]);
 
   const creatorCard = el('div', { class: 'rl-panel' }, [
-    el('h3', { text: 'Sukurti asmeninę atsiliepimo nuorodą klientui' }),
-    el('p', { class: 'rl-sub', text: 'Vienkartinė nuoroda su pasirinkta kalba, galerijos ar socialinių tinklų nuorodomis ir asmenine žinute. Klientui tereikės parašyti įvertinimą.' }),
+    el('h3', { text: 'Sukurti atsiliepimo nuorodą klientui' }),
+    el('p', { class: 'rl-sub', text: 'Sugeneruojama vienkartinė atsiliepimo nuoroda, kurią iškart matysi ir galėsi išsiųsti per Instagram DM, WhatsApp, Telegram, SMS ar el. paštą.' }),
     el('div', { class: 'rl-grid' }, [
       el('div', { class: 'rl-field' }, [el('label', { text: 'Kliento / modelio vardas *' }), nameEl]),
       el('div', { class: 'rl-field' }, [el('label', { text: 'Fotosesijos tipas' }), typeEl]),
-      el('div', { class: 'rl-field' }, [el('label', { text: 'Puslapio kalba' }), langEl]),
+      el('div', { class: 'rl-field' }, [el('label', { text: 'Kalba' }), langEl]),
       el('div', { class: 'rl-field' }, [el('label', { text: 'Galiojimas' }), expiryEl])
     ]),
     el('div', { class: 'rl-grid-2' }, [
       el('div', { class: 'rl-field' }, [el('label', { text: 'Fotosesijos tema / aprašas' }), tagEl]),
       el('div', { class: 'rl-field' }, [el('label', { text: 'Fotosesijos data' }), dateEl])
     ]),
-    el('div', { class: 'rl-grid-2' }, [
-      el('div', { class: 'rl-field' }, [el('label', { text: 'Galerijos nuoroda (pvz., Wfolio)' }), galleryEl]),
-      el('div', { class: 'rl-field' }, [el('label', { text: 'Kliento profilio / atsiliepimo nuoroda (įrašoma į formą)' }), reviewLinkEl])
+    el('div', { class: 'rl-field', style: 'margin-bottom:14px;' }, [
+      el('label', { text: 'Kliento profilio / originalaus atsiliepimo nuoroda (įrašoma į formą)' }),
+      reviewLinkEl
     ]),
     el('div', { class: 'rl-field', style: 'margin-bottom:14px;' }, [
-      el('label', { text: 'Asmeninė žinutė klientui (rodoma puslapio viršuje)' }),
+      el('label', { text: 'Asmeninė žinutė klientui (rodoma atsiliepimo puslapio viršuje)' }),
       noteEl
     ]),
     el('div', { class: 'rl-links-box' }, [
       el('div', { class: 'rl-links-head' }, [
-        el('span', { class: 'rl-links-title', text: 'Papildomos nuorodos klientui (Google, Instagram, Facebook ir kt.)' }),
+        el('span', { class: 'rl-links-title', text: 'Papildomos atsiliepimų / profilių nuorodos (nebūtina)' }),
         el('button', { type: 'button', class: 'rl-btn rl-btn-ghost rl-btn-sm', text: '+ Pridėti nuorodą', onClick: () => addDraftLink() })
       ]),
       el('div', { class: 'rl-presets' }, QUICK_LINK_PRESETS.map((p) =>

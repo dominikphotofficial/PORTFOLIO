@@ -4982,7 +4982,7 @@
                             Paruošti laišką
                         </button>
                         <button type="button" class="admin-btn-outline" onclick="requestClientReview('tfp_requests', '${data.id}')">
-                            Prašyti atsiliepimo
+                            Atsiliepimo nuoroda
                         </button>
                         <button type="button" class="admin-btn-delete" onclick="deleteDocRecord('tfp_requests', '${data.id}')">
                             Ištrinti
@@ -5281,7 +5281,7 @@
                             Paruošti laišką
                         </button>
                         <button type="button" class="admin-btn-outline" onclick="requestClientReview('service_requests', '${data.id}')">
-                            Prašyti atsiliepimo
+                            Atsiliepimo nuoroda
                         </button>
                         <button type="button" class="admin-btn-delete" onclick="deleteDocRecord('service_requests', '${data.id}')">
                             Ištrinti
@@ -5700,7 +5700,6 @@
                     sessionTag: safeSessionTag,
                     sessionDate: String(sessionDate).slice(0, 50),
                     language: safeLanguage,
-                    galleryUrl: safeGalleryUrl,
                     used: false,
                     reviewId: '',
                     createdAt: serverTimestamp(),
