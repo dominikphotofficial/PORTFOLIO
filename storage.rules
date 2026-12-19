@@ -72,7 +72,17 @@ service firebase.storage {
       allow create: if isAdmin() && isImageUnder15MB();
     }
 
-    // 4. Bendras katalogas ir numatytos taisyklės
+    // 4. Dinaminiu klientu / modeliu anketu nuotraukos pagal tokena
+    match /client_form_uploads/{token}/{fileName} {
+      allow read: if isAdmin();
+      allow create: if token.matches('^[a-zA-Z0-9_-]{24,64}$')
+        && fileName.size() > 0 && fileName.size() <= 180
+        && isImageUnder15MB();
+      allow update: if isAdmin() && isImageUnder15MB();
+      allow delete: if isAdmin();
+    }
+
+    // 5. Bendras katalogas ir numatytos taisyklės
     match /{allPaths=**} {
       allow read, write: if false;
     }

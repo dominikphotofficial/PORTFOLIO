@@ -343,6 +343,32 @@ function sendLocalized404(req, res) {
     return res.status(404).send('Puslapis nerastas (404)');
 }
 
+// Dynamic client/model form link route: /form/:token
+app.get(['/form', '/form/', '/form/:token'], (req, res) => {
+    const token = req.params.token;
+    if (token && !/^[a-zA-Z0-9_-]{8,128}$/.test(token)) {
+        return sendLocalized404(req, res);
+    }
+    const formFile = path.join(PUBLIC_DIR, 'form', 'index.html');
+    if (fs.existsSync(formFile)) {
+        res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+        res.setHeader('Cache-Control', 'no-store');
+        return res.status(200).sendFile(formFile);
+    }
+    return sendLocalized404(req, res);
+});
+
+// Send noindex HTTP header on private/utility routes
+app.use((req, res, next) => {
+    if (
+        /^\/(?:admin|client-gallery|form)(?:\/|$)/i.test(req.path) ||
+        /^\/(?:(?:en|pl|ru|kr)\/)?review(?:\/|$)/i.test(req.path)
+    ) {
+        res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    }
+    next();
+});
+
 // Allowlist public routes & static files inside ./public
 app.use((req, res, next) => {
     let asset;
@@ -352,6 +378,7 @@ app.use((req, res, next) => {
         asset === '/' ||
         /^\/assets\/[a-z0-9-]+\.(?:jpg|jpeg|png|webp)$/i.test(asset) ||
         /^\/[a-z0-9-]+\/?$/i.test(asset) ||
+        /^\/form\/[a-z0-9_-]{8,128}\/?$/i.test(asset) ||
         /^\/albums\/[a-z0-9-]+\/?$/i.test(asset) ||
         /^\/(?:en|pl|ru|kr)\/?$/i.test(asset) ||
         /^\/(?:en|pl|ru|kr)\/[a-z0-9-]+\/?$/i.test(asset) ||

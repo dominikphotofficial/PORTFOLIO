@@ -283,6 +283,87 @@ service cloud.firestore {
         && (!('details' in data) || data.details is map);
     }
 
+    function isValidFormToken(token) {
+      return token is string && token.size() >= 24 && token.size() <= 64 && token.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidClientFormLink(data) {
+      return data.keys().hasAll(['token', 'language', 'defaultFormat', 'status', 'expiresAt', 'createdAt'])
+        && data.keys().hasOnly([
+          'token', 'label', 'language', 'defaultFormat', 'status',
+          'expiresAt', 'submissionId', 'submittedByRole', 'submittedAt',
+          'updatedAt', 'createdAt'
+        ])
+        && isValidFormToken(data.token)
+        && data.language is string && data.language in ['lt', 'en', 'pl', 'ru', 'kr']
+        && data.defaultFormat is string && data.defaultFormat in ['choice', 'service', 'tfp']
+        && data.status is string && data.status in ['pending', 'completed', 'archived']
+        && data.expiresAt is timestamp
+        && data.createdAt is timestamp
+        && (!('label' in data) || (data.label is string && data.label.size() <= 120))
+        && (!('submissionId' in data) || isValidId(data.submissionId))
+        && (!('submittedByRole' in data) || (data.submittedByRole is string && data.submittedByRole in ['client', 'admin']))
+        && (!('submittedAt' in data) || data.submittedAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidAttachmentMeta(item) {
+      return item is map
+        && item.keys().hasAll(['name', 'path', 'url', 'contentType', 'size'])
+        && item.keys().hasOnly(['name', 'path', 'url', 'contentType', 'size'])
+        && item.name is string && item.name.size() > 0 && item.name.size() <= 200
+        && item.path is string && item.path.size() > 0 && item.path.size() <= 300
+        && item.url is string && item.url.size() > 8 && item.url.size() <= 1500
+        && item.contentType is string && item.contentType.matches('image/(jpeg|png|webp|gif|heic|heif)')
+        && item.size is number && item.size > 0 && item.size < 15 * 1024 * 1024;
+    }
+
+    function isValidClientFormSubmission(data) {
+      return data.keys().hasAll(['token', 'format', 'fullName', 'email', 'submittedByRole', 'status', 'termsAgreed', 'createdAt'])
+        && data.keys().hasOnly([
+          'token', 'format', 'fullName', 'email', 'phone', 'socialProfile', 'language',
+          'preferredDate', 'preferredTime', 'location', 'projectIdea', 'extraNotes',
+          'packageName', 'budgetOrPrice', 'depositTerms', 'paymentMethod', 'receiptNeeded',
+          'clientAddress', 'tfpExpectations', 'frameCount', 'publicationConsent',
+          'modelReleaseAgreed', 'termsAgreed', 'attachments', 'submittedByRole',
+          'submittedByEmail', 'status', 'adminNotes', 'createdAt', 'updatedAt'
+        ])
+        && isValidFormToken(data.token)
+        && data.format is string && data.format in ['service', 'tfp']
+        && data.fullName is string && data.fullName.size() > 0 && data.fullName.size() <= 120
+        && data.email is string && data.email.size() > 3 && data.email.size() <= 120
+        && data.submittedByRole is string && data.submittedByRole in ['client', 'admin']
+        && data.status is string && data.status in ['pending', 'completed', 'archived']
+        && data.termsAgreed is bool
+        && data.createdAt is timestamp
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 40))
+        && (!('socialProfile' in data) || (data.socialProfile is string && data.socialProfile.size() <= 200))
+        && (!('language' in data) || (data.language is string && data.language in ['lt', 'en', 'pl', 'ru', 'kr']))
+        && (!('preferredDate' in data) || (data.preferredDate is string && data.preferredDate.size() <= 60))
+        && (!('preferredTime' in data) || (data.preferredTime is string && data.preferredTime.size() <= 60))
+        && (!('location' in data) || (data.location is string && data.location.size() <= 180))
+        && (!('projectIdea' in data) || (data.projectIdea is string && data.projectIdea.size() <= 2000))
+        && (!('extraNotes' in data) || (data.extraNotes is string && data.extraNotes.size() <= 2000))
+        && (!('packageName' in data) || (data.packageName is string && data.packageName.size() <= 120))
+        && (!('budgetOrPrice' in data) || (data.budgetOrPrice is string && data.budgetOrPrice.size() <= 80))
+        && (!('depositTerms' in data) || (data.depositTerms is string && data.depositTerms.size() <= 120))
+        && (!('paymentMethod' in data) || (data.paymentMethod is string && data.paymentMethod.size() <= 80))
+        && (!('receiptNeeded' in data) || data.receiptNeeded is bool)
+        && (!('clientAddress' in data) || (data.clientAddress is string && data.clientAddress.size() <= 200))
+        && (!('tfpExpectations' in data) || (data.tfpExpectations is string && data.tfpExpectations.size() <= 1000))
+        && (!('frameCount' in data) || (data.frameCount is string && data.frameCount.size() <= 80))
+        && (!('publicationConsent' in data) || data.publicationConsent is bool)
+        && (!('modelReleaseAgreed' in data) || data.modelReleaseAgreed is bool)
+        && (!('attachments' in data) || (
+          data.attachments is list &&
+          data.attachments.size() <= 10 &&
+          (data.attachments.size() == 0 || isValidAttachmentMeta(data.attachments[0]))
+        ))
+        && (!('submittedByEmail' in data) || (data.submittedByEmail is string && data.submittedByEmail.size() <= 120))
+        && (!('adminNotes' in data) || (data.adminNotes is string && data.adminNotes.size() <= 3000))
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
     // Numatytas draudimas visiems neaprasytiems keliams
     match /{document=**} {
       allow read, write: if false;
@@ -548,6 +629,72 @@ service cloud.firestore {
       allow get: if isValidId(logId) && isTeamMember();
       allow list: if isOwnerEmail();
       allow update, delete: if false;
+    }
+
+    // 12. Dinamines klientu / modeliu anketos nuorodos (be PII)
+    match /client_form_links/{tokenId} {
+      allow get: if isValidFormToken(tokenId);
+      allow list: if isOwnerEmail() || hasPermission('Užsakymai');
+      allow create: if isValidFormToken(tokenId)
+        && (isOwnerEmail() || hasPermission('Užsakymai'))
+        && isValidClientFormLink(incoming())
+        && incoming().token == tokenId
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().expiresAt > request.time;
+      allow update: if isValidFormToken(tokenId)
+        && isValidClientFormLink(incoming())
+        && incoming().token == existing().token
+        && incoming().createdAt == existing().createdAt
+        && (
+          isOwnerEmail() ||
+          hasPermission('Užsakymai') ||
+          (
+            existing().status == 'pending'
+            && request.time < existing().expiresAt
+            && incoming().status == 'completed'
+            && incoming().submittedByRole == 'client'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'submissionId', 'submittedAt', 'submittedByRole', 'updatedAt'])
+            && incoming().submittedAt == request.time
+            && incoming().updatedAt == request.time
+            && ('submissionId' in incoming())
+            && isValidId(incoming().submissionId)
+            && existsAfter(/databases/$(database)/documents/client_form_submissions/$(incoming().submissionId))
+            && getAfter(/databases/$(database)/documents/client_form_submissions/$(incoming().submissionId)).data.token == tokenId
+          )
+        );
+      allow delete: if isValidFormToken(tokenId)
+        && (isOwnerEmail() || hasPermission('Trinimas') || hasPermission('Užsakymai'));
+    }
+
+    // 13. Pateiktos klientu / modeliu anketos su nuotrauku metaduomenimis
+    match /client_form_submissions/{submissionId} {
+      allow get: if isValidId(submissionId) && (isOwnerEmail() || hasPermission('Užsakymai'));
+      allow list: if isOwnerEmail() || hasPermission('Užsakymai');
+      allow create: if isValidId(submissionId)
+        && isValidClientFormSubmission(incoming())
+        && incoming().createdAt == request.time
+        && (
+          (isOwnerEmail() || hasPermission('Užsakymai')) ||
+          (
+            incoming().submittedByRole == 'client'
+            && incoming().status == 'completed'
+            && incoming().termsAgreed == true
+            && !incoming().keys().hasAny(['adminNotes', 'submittedByEmail'])
+            && exists(/databases/$(database)/documents/client_form_links/$(incoming().token))
+            && get(/databases/$(database)/documents/client_form_links/$(incoming().token)).data.status == 'pending'
+            && request.time < get(/databases/$(database)/documents/client_form_links/$(incoming().token)).data.expiresAt
+            && getAfter(/databases/$(database)/documents/client_form_links/$(incoming().token)).data.status == 'completed'
+            && getAfter(/databases/$(database)/documents/client_form_links/$(incoming().token)).data.submissionId == submissionId
+          )
+        );
+      allow update: if isValidId(submissionId)
+        && (isOwnerEmail() || hasPermission('Užsakymai'))
+        && isValidClientFormSubmission(incoming())
+        && incoming().token == existing().token
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(submissionId)
+        && (isOwnerEmail() || hasPermission('Trinimas'));
     }
   }
 }

@@ -216,6 +216,63 @@
         "timestamp": { "type": "string", "format": "date-time" }
       },
       "required": ["actionType", "description"]
+    },
+    "ClientFormLink": {
+      "title": "Client Form Link",
+      "description": "Unique token-gated invitation link for client/model booking form (no PII stored)",
+      "type": "object",
+      "properties": {
+        "token": { "type": "string", "maxLength": 64 },
+        "label": { "type": "string", "maxLength": 120 },
+        "language": { "type": "string", "enum": ["lt", "en", "pl", "ru", "kr"] },
+        "defaultFormat": { "type": "string", "enum": ["choice", "service", "tfp"] },
+        "status": { "type": "string", "enum": ["pending", "completed", "archived"] },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "submissionId": { "type": "string", "maxLength": 128 },
+        "submittedByRole": { "type": "string", "enum": ["client", "admin"] },
+        "submittedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["token", "language", "defaultFormat", "status", "expiresAt", "createdAt"]
+    },
+    "ClientFormSubmission": {
+      "title": "Client Form Submission",
+      "description": "Submitted dynamic client/model Service or TFP form with Storage photo attachment metadata",
+      "type": "object",
+      "properties": {
+        "token": { "type": "string", "maxLength": 64 },
+        "format": { "type": "string", "enum": ["service", "tfp"] },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "socialProfile": { "type": "string", "maxLength": 200 },
+        "language": { "type": "string", "enum": ["lt", "en", "pl", "ru", "kr"] },
+        "preferredDate": { "type": "string", "maxLength": 60 },
+        "preferredTime": { "type": "string", "maxLength": 60 },
+        "location": { "type": "string", "maxLength": 180 },
+        "projectIdea": { "type": "string", "maxLength": 2000 },
+        "extraNotes": { "type": "string", "maxLength": 2000 },
+        "packageName": { "type": "string", "maxLength": 120 },
+        "budgetOrPrice": { "type": "string", "maxLength": 80 },
+        "depositTerms": { "type": "string", "maxLength": 120 },
+        "paymentMethod": { "type": "string", "maxLength": 80 },
+        "receiptNeeded": { "type": "boolean" },
+        "clientAddress": { "type": "string", "maxLength": 200 },
+        "tfpExpectations": { "type": "string", "maxLength": 1000 },
+        "frameCount": { "type": "string", "maxLength": 80 },
+        "publicationConsent": { "type": "boolean" },
+        "modelReleaseAgreed": { "type": "boolean" },
+        "termsAgreed": { "type": "boolean" },
+        "attachments": { "type": "array" },
+        "submittedByRole": { "type": "string", "enum": ["client", "admin"] },
+        "submittedByEmail": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["pending", "completed", "archived"] },
+        "adminNotes": { "type": "string", "maxLength": 3000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["token", "format", "fullName", "email", "submittedByRole", "status", "termsAgreed", "createdAt"]
     }
   },
   "firestore": {
@@ -266,6 +323,14 @@
     "/audit_logs/{logId}": {
       "schema": "AuditLog",
       "description": "Chronological audit trail of user actions and administrative changes"
+    },
+    "/client_form_links/{tokenId}": {
+      "schema": "ClientFormLink",
+      "description": "Unique expiring links generated in admin panel for dynamic client/model forms"
+    },
+    "/client_form_submissions/{submissionId}": {
+      "schema": "ClientFormSubmission",
+      "description": "Submitted dynamic client/model Service and TFP forms with photo metadata"
     }
   }
 }

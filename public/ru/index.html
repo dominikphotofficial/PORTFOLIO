@@ -89,164 +89,189 @@
     <link rel="manifest" href="/site.webmanifest">
 
     <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
     {
-    "@context": "https://schema.org",
-    "@graph": [
+      "@type": "WebSite",
+      "@id": "https://dominikphotofficial.lt/#website",
+      "name": "DP.PORTFOLIO",
+      "alternateName": "Dominikphotofficial",
+      "url": "https://dominikphotofficial.lt/ru/",
+      "inLanguage": "ru",
+      "description": "Фотограф в Каунасе и Швянчёнеляй: персональные, автомобильные и событийные фотосессии от 15 €, бесплатная TFP заявка и горизонтальное видео.",
+      "publisher": {
+        "@id": "https://dominikphotofficial.lt/#organization"
+      },
+      "author": {
+        "@id": "https://dominikphotofficial.lt/ru/biography/#dominik"
+      }
+    },
+    {
+      "@type": [
+        "ProfessionalService",
+        "LocalBusiness"
+      ],
+      "@id": "https://dominikphotofficial.lt/#organization",
+      "name": "DP.PORTFOLIO",
+      "url": "https://dominikphotofficial.lt/ru/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://iili.io/fjNLbs4.png"
+      },
+      "image": "https://dominikphotofficial.lt/assets/paslaugos-02.jpg",
+      "telephone": "+37062337615",
+      "email": "info@dominikphotofficial.lt",
+      "priceRange": "15 € - 60 €",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Kaunas",
+        "addressCountry": "LT"
+      },
+      "areaServed": [
         {
-            "@type": "WebSite",
-            "@id": "https://dominikphotofficial.lt/#website",
-            "name": "DP.PORTFOLIO",
-            "alternateName": "Dominikphotofficial",
-            "url": "https://dominikphotofficial.lt/ru/",
-            "inLanguage": "ru",
-            "description": "Фотограф в Каунасе и Швянчёнеляй: персональные, автомобильные и событийные фотосессии от 15 €, бесплатная TFP заявка и горизонтальное видео.",
-            "publisher": {
-                "@id": "https://dominikphotofficial.lt/#organization"
-            },
-            "author": {
-                "@id": "https://dominikphotofficial.lt/ru/biography/#dominik"
-            }
+          "@type": "City",
+          "name": "Каунас"
         },
         {
-            "@type": [
-                "ProfessionalService",
-                "LocalBusiness"
-            ],
-            "@id": "https://dominikphotofficial.lt/#organization",
-            "name": "DP.PORTFOLIO",
-            "url": "https://dominikphotofficial.lt/ru/",
-            "logo": {
-                "@type": "ImageObject",
-                "url": "https://iili.io/fjNLbs4.png"
-            },
-            "image": "https://dominikphotofficial.lt/assets/paslaugos-02.jpg",
-            "telephone": "+37062337615",
-            "email": "info@dominikphotofficial.lt",
-            "priceRange": "15 € - 60 €",
-            "address": {
-                "@type": "PostalAddress",
-                "addressLocality": "Kaunas",
-                "addressCountry": "LT"
-            },
-            "areaServed": [
-                {
-                    "@type": "City",
-                    "name": "Каунас"
-                },
-                {
-                    "@type": "City",
-                    "name": "Швянчёнеляй"
-                },
-                {
-                    "@type": "Country",
-                    "name": "Литва"
-                }
-            ],
-            "founder": {
-                "@id": "https://dominikphotofficial.lt/ru/biography/#dominik"
-            },
-            "sameAs": [
-                "https://www.instagram.com/dominikphotofficial/",
-                "https://www.youtube.com/@dominikphotofficial"
-            ],
-            "knowsLanguage": [
-                "lt",
-                "en",
-                "pl",
-                "ru"
-            ],
-            "hasOfferCatalog": {
-                "@type": "OfferCatalog",
-                "name": "Пакеты фотосессий и видеоуслуг",
-                "itemListElement": [
-                    {
-                        "@type": "Offer",
-                        "name": "Мини-фотосессия",
-                        "price": "15.00",
-                        "priceCurrency": "EUR",
-                        "url": "https://dominikphotofficial.lt/ru/services/"
-                    },
-                    {
-                        "@type": "Offer",
-                        "name": "Стандартная фотосессия",
-                        "price": "30.00",
-                        "priceCurrency": "EUR",
-                        "url": "https://dominikphotofficial.lt/ru/services/"
-                    },
-                    {
-                        "@type": "Offer",
-                        "name": "Макси (100+ фото)",
-                        "price": "45.00",
-                        "priceCurrency": "EUR",
-                        "url": "https://dominikphotofficial.lt/ru/services/"
-                    },
-                    {
-                        "@type": "Offer",
-                        "name": "Видеосъёмка",
-                        "price": "60.00",
-                        "priceCurrency": "EUR",
-                        "url": "https://dominikphotofficial.lt/ru/services/"
-                    },
-                    {
-                        "@type": "Offer",
-                        "name": "TFP фотосессия",
-                        "price": "0.00",
-                        "priceCurrency": "EUR",
-                        "url": "https://dominikphotofficial.lt/ru/tfp-booking/"
-                    }
-                ]
-            },
-            "contactPoint": {
-                "@type": "ContactPoint",
-                "contactType": "customer service",
-                "telephone": "+37062337615",
-                "email": "info@dominikphotofficial.lt",
-                "availableLanguage": [
-                    "lt",
-                    "en",
-                    "pl",
-                    "ru"
-                ],
-                "url": "https://dominikphotofficial.lt/ru/contacts/"
-            }
+          "@type": "City",
+          "name": "Швянчёнеляй"
         },
         {
-            "@type": "Person",
-            "@id": "https://dominikphotofficial.lt/ru/biography/#dominik",
-            "name": "Доминик Шушкевич",
-            "jobTitle": "Фотограф и видеограф",
-            "image": "https://dominikphotofficial.lt/assets/dominik-portretas.jpg",
-            "url": "https://dominikphotofficial.lt/ru/biography/",
-            "award": "1-е место в младшей категории – 6-й Международный школьный кинофестиваль «Ąžuolynas» (FEST 2026)",
-            "worksFor": {
-                "@id": "https://dominikphotofficial.lt/#organization"
-            },
-            "sameAs": [
-                "https://www.instagram.com/dominikphotofficial/",
-                "https://www.youtube.com/@dominikphotofficial"
-            ]
-        },
-        {
-            "@type": "CollectionPage",
-            "@id": "https://dominikphotofficial.lt/ru/#webpage",
-            "url": "https://dominikphotofficial.lt/ru/",
-            "name": "Фотограф в Каунасе | DP.PORTFOLIO – Фотосессии и Видео",
-            "description": "Фотограф в Каунасе и Швянчёнеляй: персональные, автомобильные и событийные фотосессии от 15 €, бесплатная TFP заявка и горизонтальное видео.",
-            "inLanguage": "ru",
-            "isPartOf": {
-                "@id": "https://dominikphotofficial.lt/#website"
-            },
-            "about": {
-                "@id": "https://dominikphotofficial.lt/#organization"
-            },
-            "primaryImageOfPage": {
-                "@type": "ImageObject",
-                "url": "https://dominikphotofficial.lt/assets/paslaugos-02.jpg"
-            }
+          "@type": "Country",
+          "name": "Литва"
         }
-    ]
+      ],
+      "founder": {
+        "@id": "https://dominikphotofficial.lt/ru/biography/#dominik"
+      },
+      "sameAs": [
+        "https://www.instagram.com/dominikphotofficial/",
+        "https://www.youtube.com/@dominikphotofficial"
+      ],
+      "knowsLanguage": [
+        "lt",
+        "en",
+        "pl",
+        "ru"
+      ],
+      "hasOfferCatalog": {
+        "@type": "OfferCatalog",
+        "name": "Пакеты фотосессий и видеоуслуг",
+        "itemListElement": [
+          {
+            "@type": "Offer",
+            "name": "Мини-фотосессия",
+            "price": "15.00",
+            "priceCurrency": "EUR",
+            "url": "https://dominikphotofficial.lt/ru/services/"
+          },
+          {
+            "@type": "Offer",
+            "name": "Стандартная фотосессия",
+            "price": "30.00",
+            "priceCurrency": "EUR",
+            "url": "https://dominikphotofficial.lt/ru/services/"
+          },
+          {
+            "@type": "Offer",
+            "name": "Макси (100+ фото)",
+            "price": "45.00",
+            "priceCurrency": "EUR",
+            "url": "https://dominikphotofficial.lt/ru/services/"
+          },
+          {
+            "@type": "Offer",
+            "name": "Видеосъёмка",
+            "price": "60.00",
+            "priceCurrency": "EUR",
+            "url": "https://dominikphotofficial.lt/ru/services/"
+          },
+          {
+            "@type": "Offer",
+            "name": "TFP фотосессия",
+            "price": "0.00",
+            "priceCurrency": "EUR",
+            "url": "https://dominikphotofficial.lt/ru/tfp-booking/"
+          }
+        ]
+      },
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer service",
+        "telephone": "+37062337615",
+        "email": "info@dominikphotofficial.lt",
+        "availableLanguage": [
+          "lt",
+          "en",
+          "pl",
+          "ru"
+        ],
+        "url": "https://dominikphotofficial.lt/ru/contacts/"
+      },
+      "parentOrganization": {
+        "@type": "Organization",
+        "name": "DP Corporation"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://dominikphotofficial.lt/ru/biography/#dominik",
+      "name": "Доминик Шушкевич",
+      "jobTitle": "Фотограф и видеограф",
+      "image": "https://dominikphotofficial.lt/assets/dominik-portretas.jpg",
+      "url": "https://dominikphotofficial.lt/ru/biography/",
+      "award": "1-е место в младшей категории – 6-й Международный школьный кинофестиваль «Ąžuolynas» (FEST 2026)",
+      "worksFor": {
+        "@id": "https://dominikphotofficial.lt/#organization"
+      },
+      "sameAs": [
+        "https://www.instagram.com/dominikphotofficial/",
+        "https://www.youtube.com/@dominikphotofficial"
+      ]
+    },
+    {
+      "@type": "CollectionPage",
+      "@id": "https://dominikphotofficial.lt/ru/#webpage",
+      "url": "https://dominikphotofficial.lt/ru/",
+      "name": "Фотограф в Каунасе | DP.PORTFOLIO – Фотосессии и Видео",
+      "description": "Фотограф в Каунасе и Швянчёнеляй: персональные, автомобильные и событийные фотосессии от 15 €, бесплатная TFP заявка и горизонтальное видео.",
+      "inLanguage": "ru",
+      "isPartOf": {
+        "@id": "https://dominikphotofficial.lt/#website"
+      },
+      "about": {
+        "@id": "https://dominikphotofficial.lt/#organization"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://dominikphotofficial.lt/assets/paslaugos-02.jpg"
+      }
+    },
+    {
+      "@type": [
+        "Person",
+        "Photographer"
+      ],
+      "@id": "https://dominikphotofficial.lt/biography/#dominik",
+      "name": "Dominik Šuškevič",
+      "url": "https://dominikphotofficial.lt/biography/",
+      "jobTitle": "Photographer & Filmmaker",
+      "worksFor": {
+        "@id": "https://dominikphotofficial.lt/#organization"
+      },
+      "affiliation": {
+        "@type": "Organization",
+        "name": "DP Corporation"
+      },
+      "sameAs": [
+        "https://www.instagram.com/dominikphotofficial.lt/",
+        "https://films.dominikphotofficial.lt/"
+      ]
+    }
+  ]
 }
-    </script>
+</script>
 </head>
 <body class="has-hero hero-light">
     <!-- Google Tag Manager (noscript) -->

@@ -96,9 +96,32 @@ export default {
             return Response.redirect(`${url.origin}${langPart}#work-showcase`, 302);
         }
 
+        // 7b. Dynamic client/model form route: /form/<token> -> /form/index.html (200, noindex)
+        const isFormRoute = /^\/form(?:\/[a-zA-Z0-9_-]{8,128})?\/?$/.test(pathname);
+        if (isFormRoute) {
+            const formRes = await env.ASSETS.fetch(new Request(new URL('/form/', request.url), {
+                method: 'GET',
+                headers: request.headers
+            }));
+            if (formRes.ok) {
+                const headers = new Headers(formRes.headers);
+                headers.set('content-type', 'text/html; charset=utf-8');
+                headers.set('X-Robots-Tag', 'noindex, nofollow');
+                headers.set('Cache-Control', 'no-store');
+                return new Response(formRes.body, { status: 200, headers });
+            }
+        }
+
         // 8. Delegate to Cloudflare Static Assets (handles /<page>/ -> /<page>/index.html cleanly)
         const assetRes = await env.ASSETS.fetch(request);
         if (assetRes.status !== 404) {
+            const isPrivateUtility = /^\/(?:admin|client-gallery|form)(?:\/|$)/i.test(pathname)
+                || /^\/(?:(?:en|pl|ru|kr)\/)?review(?:\/|$)/i.test(pathname);
+            if (isPrivateUtility) {
+                const headers = new Headers(assetRes.headers);
+                headers.set('X-Robots-Tag', 'noindex, nofollow');
+                return new Response(assetRes.body, { status: assetRes.status, headers });
+            }
             return assetRes;
         }
 
@@ -111,13 +134,19 @@ export default {
         if (notFoundRes.ok) {
             return new Response(notFoundRes.body, {
                 status: 404,
-                headers: { 'content-type': 'text/html; charset=utf-8' }
+                headers: {
+                    'content-type': 'text/html; charset=utf-8',
+                    'X-Robots-Tag': 'noindex, nofollow'
+                }
             });
         }
 
         return new Response('Puslapis nerastas (404)', {
             status: 404,
-            headers: { 'content-type': 'text/plain; charset=utf-8' }
+            headers: {
+                'content-type': 'text/plain; charset=utf-8',
+                'X-Robots-Tag': 'noindex, nofollow'
+            }
         });
     }
 };

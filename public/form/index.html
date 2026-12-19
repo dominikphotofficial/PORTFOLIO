@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Kliento ir modelio anketa | DP.PORTFOLIO</title>
+  <meta name="description" content="Individuali užsakymo arba TFP fotosesijos anketa – DP.PORTFOLIO." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Jost:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f8f7;
+      --surface: #ffffff;
+      --ink: #141918;
+      --muted: #5b6663;
+      --accent: #113939;
+      --accent-hover: #0a2525;
+      --accent-soft: #e8f0ee;
+      --border: #d9e0de;
+      --border-strong: #b9c5c2;
+      --danger: #a62b2b;
+      --danger-soft: #fbf0f0;
+      --ok: #1b6543;
+      --ok-soft: #edf7f2;
+      --warn: #8a5b14;
+      --warn-soft: #fdf6e9;
+      --radius: 2px;
+      --font-display: 'Jost', sans-serif;
+      --font-label: 'Space Grotesk', sans-serif;
+      --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .lang-switcher {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .lang-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-label);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 8px;
+      border-radius: var(--radius);
+      cursor: pointer;
+    }
+
+    .lang-btn:hover {
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .lang-btn.active {
+      color: #ffffff;
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .page {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 36px 20px 64px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+    }
+
+    @media (max-width: 640px) {
+      .page { padding: 20px 14px 48px; }
+      .card { padding: 20px; }
+    }
+
+    .eyebrow {
+      font-family: var(--font-label);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0 0 10px;
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(26px, 4vw, 34px);
+      font-weight: 500;
+      line-height: 1.18;
+      margin: 0 0 10px;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin: 0 0 24px;
+      font-size: 14.5px;
+    }
+
+    .link-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 20px;
+      padding: 12px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 24px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .link-meta strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .admin-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      margin-bottom: 24px;
+      background: var(--accent-soft);
+      border: 1px solid #bfd2cd;
+      border-radius: var(--radius);
+      font-size: 13px;
+    }
+
+    .admin-bar-title {
+      font-family: var(--font-label);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .role-toggle {
+      display: inline-flex;
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .role-btn {
+      border: 0;
+      background: transparent;
+      color: var(--accent);
+      font-family: var(--font-body);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+
+    .role-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .format-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    @media (max-width: 520px) {
+      .format-switch { grid-template-columns: 1fr; }
+    }
+
+    .format-option {
+      text-align: left;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 16px 18px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .format-option:hover {
+      border-color: var(--border-strong);
+    }
+
+    .format-option.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .format-title {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 500;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .format-desc {
+      display: block;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .section {
+      border-top: 1px solid var(--border);
+      padding-top: 24px;
+      margin-top: 24px;
+    }
+
+    .section-title {
+      font-family: var(--font-label);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink);
+      margin: 0 0 16px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .req {
+      color: var(--danger);
+      margin-left: 2px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="date"],
+    input[type="time"],
+    select,
+    textarea {
+      width: 100%;
+      font-family: var(--font-body);
+      font-size: 14px;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      transition: border-color 0.15s ease;
+    }
+
+    textarea {
+      min-height: 96px;
+      resize: vertical;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin-top: 3px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .dropzone {
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--bg);
+      padding: 24px 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .dropzone-title {
+      font-weight: 500;
+      font-size: 14px;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+
+    .dropzone-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .preview-item {
+      position: relative;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    .preview-item img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+    }
+
+    .preview-meta {
+      padding: 5px 7px;
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+    }
+
+    .preview-remove {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 22px;
+      height: 22px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .preview-remove:hover {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .alert {
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      font-size: 13.5px;
+      margin-top: 16px;
+      border: 1px solid transparent;
+    }
+
+    .alert-error {
+      background: var(--danger-soft);
+      border-color: #ebc2c2;
+      color: var(--danger);
+    }
+
+    .alert-ok {
+      background: var(--ok-soft);
+      border-color: #b7dec9;
+      color: var(--ok);
+    }
+
+    .alert-warn {
+      background: var(--warn-soft);
+      border-color: #e9d3a6;
+      color: var(--warn);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      font-family: var(--font-label);
+      font-size: 12.5px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 12px 26px;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      font-family: var(--font-label);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 10px 18px;
+      cursor: pointer;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--accent);
+    }
+
+    .state-card {
+      text-align: center;
+      padding: 44px 24px;
+    }
+
+    .state-card h2 {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 500;
+      margin: 0 0 10px;
+    }
+
+    .state-card p {
+      color: var(--muted);
+      max-width: 480px;
+      margin: 0 auto 22px;
+    }
+
+    .progress-bar {
+      height: 4px;
+      background: var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-top: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+
+    .footer {
+      max-width: 860px;
+      margin: 28px auto 0;
+      padding: 0 20px 36px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">DP.PORTFOLIO</a>
+      <div class="lang-switcher" id="langSwitcher" aria-label="Language">
+        <button type="button" class="lang-btn" data-lang="lt">LT</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+        <button type="button" class="lang-btn" data-lang="pl">PL</button>
+        <button type="button" class="lang-btn" data-lang="ru">RU</button>
+        <button type="button" class="lang-btn" data-lang="kr">KR</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <div id="loadingCard" class="card state-card">
+      <p class="eyebrow">DP.PORTFOLIO</p>
+      <h2 id="loadingTitle">Tikrinama nuoroda…</h2>
+      <p id="loadingSub">Prašome palaukti, kol įkelsime anketos nustatymus.</p>
+    </div>
+
+    <div id="errorCard" class="card state-card hidden">
+      <p class="eyebrow">DP.PORTFOLIO</p>
+      <h2 id="errorTitle">Nuoroda negalioja</h2>
+      <p id="errorDesc">Ši anketos nuoroda neegzistuoja arba jos galiojimo laikas baigėsi.</p>
+      <a class="btn-ghost" href="/" id="errorBackBtn">Grįžti į pagrindinį</a>
+    </div>
+
+    <div id="successCard" class="card state-card hidden">
+      <p class="eyebrow" id="successEyebrow">Užpildyta</p>
+      <h2 id="successTitle">Anketa sėkmingai išsiųsta</h2>
+      <p id="successDesc">Ačiū! Gavau tavo atsakymus ir prisegtas nuotraukas. Susisieksiu el. paštu dėl tolimesnių detalių.</p>
+      <a class="btn-ghost" href="/" id="successBackBtn">Grįžti į DP.PORTFOLIO</a>
+    </div>
+
+    <div id="formCard" class="card hidden">
+      <p class="eyebrow" id="formEyebrow">Individuali anketa</p>
+      <h1 id="formTitle">Fotosesijos arba filmavimo anketa</h1>
+      <p class="subtitle" id="formSubtitle">Pasirink formatą, užpildyk pagrindinę informaciją ir, jei turi, prisek pavyzdines nuotraukas.</p>
+
+      <div class="link-meta" id="linkMeta"></div>
+
+      <div id="adminBar" class="admin-bar hidden">
+        <div>
+          <div class="admin-bar-title" id="adminBarTitle">Administratoriaus režimas</div>
+          <div id="adminBarEmail" style="font-size:12px;color:#3d524e;"></div>
+        </div>
+        <div class="role-toggle" role="group" aria-label="Submitter role">
+          <button type="button" class="role-btn" id="roleClientBtn">Klientas / modelis</button>
+          <button type="button" class="role-btn active" id="roleAdminBtn">Administratorius</button>
+        </div>
+      </div>
+
+      <form id="clientForm" novalidate>
+        <div class="format-switch" id="formatSwitch">
+          <button type="button" class="format-option active" data-format="service" id="fmtServiceBtn">
+            <span class="format-title" id="fmtServiceTitle">Paslauga</span>
+            <span class="format-desc" id="fmtServiceDesc">Mokama fotosesija arba ilgesnio formato filmavimas</span>
+          </button>
+          <button type="button" class="format-option" data-format="tfp" id="fmtTfpBtn">
+            <span class="format-title" id="fmtTfpTitle">TFP</span>
+            <span class="format-desc" id="fmtTfpDesc">Kūrybiniai mainai be mokesčio (abipusė nauda portfolio)</span>
+          </button>
+        </div>
+
+        <section class="section" style="border-top:0;padding-top:0;margin-top:0;">
+          <h2 class="section-title" id="secContact">Kontaktiniai duomenys</h2>
+          <div class="grid-2">
+            <div class="field">
+              <label for="fullName"><span id="lblFullName">Vardas, pavardė</span><span class="req">*</span></label>
+              <input id="fullName" type="text" maxlength="120" required />
+            </div>
+            <div class="field">
+              <label for="email"><span id="lblEmail">El. paštas</span><span class="req">*</span></label>
+              <input id="email" type="email" maxlength="120" required />
+            </div>
+            <div class="field">
+              <label for="phone" id="lblPhone">Telefonas</label>
+              <input id="phone" type="tel" maxlength="40" />
+            </div>
+            <div class="field">
+              <label for="socialProfile" id="lblSocial">Instagram / socialinis tinklas</label>
+              <input id="socialProfile" type="text" maxlength="200" placeholder="@vardas" />
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <h2 class="section-title" id="secProject">Idėja ir planavimas</h2>
+          <div class="grid-2">
+            <div class="field">
+              <label for="preferredDate" id="lblDate">Pageidaujama data</label>
+              <input id="preferredDate" type="date" />
+            </div>
+            <div class="field">
+              <label for="preferredTime" id="lblTime">Pageidaujamas laikas</label>
+              <input id="preferredTime" type="time" />
+            </div>
+          </div>
+          <div class="field" style="margin-top:16px;">
+            <label for="location" id="lblLocation">Vieta / miestas</label>
+            <input id="location" type="text" maxlength="180" />
+          </div>
+          <div class="field">
+            <label for="projectIdea" id="lblIdea">Projekto idėja ir nuotaika</label>
+            <textarea id="projectIdea" maxlength="2000"></textarea>
+          </div>
+        </section>
+
+        <section class="section" id="serviceFields">
+          <h2 class="section-title" id="secService">Komercinės sąlygos (Paslauga)</h2>
+          <div class="grid-2">
+            <div class="field">
+              <label for="packageName" id="lblPackage">Pasirinktas paketas</label>
+              <select id="packageName">
+                <option value="Mini (15 €)">Mini (15 €)</option>
+                <option value="Standartinė (30 €)">Standartinė (30 €)</option>
+                <option value="Maksi (45 €)">Maksi (45 €)</option>
+                <option value="Video (60 €)">Video – horizontalus formatas (60 €)</option>
+                <option value="Individualus">Individualus pasiūlymas</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="budgetOrPrice" id="lblBudget">Sutarta kaina / biudžetas</label>
+              <input id="budgetOrPrice" type="text" maxlength="80" placeholder="pvz., 30 €" />
+            </div>
+            <div class="field">
+              <label for="depositTerms" id="lblDeposit">Avanso sąlygos</label>
+              <input id="depositTerms" type="text" maxlength="120" value="50 % avansas prieš fotosesiją" />
+            </div>
+            <div class="field">
+              <label for="paymentMethod" id="lblPayment">Mokėjimo būdas</label>
+              <select id="paymentMethod">
+                <option value="Banko pavedimas">Banko pavedimas</option>
+                <option value="Grynais">Grynais</option>
+                <option value="PayPal">PayPal</option>
+                <option value="Sutarsime">Sutarsime atskirai</option>
+              </select>
+            </div>
+          </div>
+          <div class="field" style="margin-top:16px;">
+            <label for="clientAddress" id="lblAddress">Adresas / rekvizitai (jei reikia sąskaitos ar kvito)</label>
+            <input id="clientAddress" type="text" maxlength="200" />
+          </div>
+          <label class="check-row" style="margin-top:12px;">
+            <input id="receiptNeeded" type="checkbox" />
+            <span id="lblReceipt">Reikalingas sąskaitos faktūros arba veiklos kvitas</span>
+          </label>
+        </section>
+
+        <section class="section hidden" id="tfpFields">
+          <h2 class="section-title" id="secTfp">TFP mainų sąlygos</h2>
+          <div class="grid-2">
+            <div class="field">
+              <label for="frameCount" id="lblFrames">Orientacinis kadrų skaičius</label>
+              <input id="frameCount" type="text" maxlength="80" placeholder="pvz., 10–15 retušuotų kadrų" />
+            </div>
+          </div>
+          <div class="field" style="margin-top:16px;">
+            <label for="tfpExpectations" id="lblExpectations">Tavo lūkesčiai ir pasiruošimas (apranga, makiažas, rekvizitas)</label>
+            <textarea id="tfpExpectations" maxlength="1000"></textarea>
+          </div>
+          <label class="check-row" style="margin-top:12px;">
+            <input id="publicationConsent" type="checkbox" />
+            <span id="lblPubConsent">Sutinku, kad atrinktos nuotraukos būtų viešinamos DP.PORTFOLIO ir socialiniuose tinkluose</span>
+          </label>
+          <label class="check-row">
+            <input id="modelReleaseAgreed" type="checkbox" />
+            <span id="lblModelRelease">Patvirtinu TFP mainų sąlygas (nuotraukos be mokesčio mainais už kūrybinį bendradarbiavimą ir autoriaus žymėjimą)</span>
+          </label>
+        </section>
+
+        <section class="section">
+          <h2 class="section-title" id="secPhotos">Pavyzdinės / referencinės nuotraukos</h2>
+          <input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,.heic,.heif" multiple class="hidden" />
+          <div id="dropzone" class="dropzone" role="button" tabindex="0">
+            <div class="dropzone-title" id="dropTitle">Paspausk arba tempk nuotraukas čia</div>
+            <div class="dropzone-sub" id="dropSub">Iki 10 nuotraukų • JPG, PNG, WEBP, GIF, HEIC • iki 15 MB kiekviena</div>
+          </div>
+          <div id="photoErrors" class="alert alert-error hidden"></div>
+          <div id="previewGrid" class="preview-grid"></div>
+        </section>
+
+        <section class="section">
+          <div class="field">
+            <label for="extraNotes" id="lblExtra">Papildomos pastabos</label>
+            <textarea id="extraNotes" maxlength="2000"></textarea>
+          </div>
+          <div id="adminNotesWrap" class="field hidden">
+            <label for="adminNotes" id="lblAdminNotes">Administratoriaus vidinė pastaba</label>
+            <textarea id="adminNotes" maxlength="3000"></textarea>
+          </div>
+          <label class="check-row" style="margin-top:14px;">
+            <input id="termsAgreed" type="checkbox" />
+            <span><span id="lblTerms">Susipažinau su paslaugų / TFP sąlygomis ir</span> <a href="/privacy-policy/" target="_blank" rel="noopener" id="lblPrivacyLink">privatumo politika</a><span class="req">*</span></span>
+          </label>
+        </section>
+
+        <div id="submitError" class="alert alert-error hidden"></div>
+        <div id="uploadStatus" class="hidden">
+          <div id="uploadStatusText" style="font-size:13px;color:var(--muted);margin-top:12px;"></div>
+          <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+        </div>
+
+        <div class="actions">
+          <div id="submitRoleNote" style="font-size:12.5px;color:var(--muted);"></div>
+          <button type="submit" id="submitBtn" class="btn-primary">Pateikti anketą</button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span>© DP.PORTFOLIO · DP Corporation</span>
+    <span>Dominik Šuškevič · dominikphotofficial.lt</span>
+  </footer>
+
+  <script type="module">
+    import { db, auth, storage } from '/firebase-config.js';
+    import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.11.1/firebase-auth.js';
+    import {
+      doc,
+      getDoc,
+      collection,
+      writeBatch,
+      serverTimestamp
+    } from 'https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js';
+    import {
+      ref,
+      uploadBytes,
+      getDownloadURL
+    } from 'https://www.gstatic.com/firebasejs/10.11.1/firebase-storage.js';
+
+    const OWNER_EMAILS = new Set([
+      'dominikphotofficial.lt@gmail.com',
+      'dominik.suskevic@gmail.com',
+      'info@dominikphotofficial.lt'
+    ]);
+
+    const MAX_FILES = 10;
+    const MAX_FILE_SIZE = 15 * 1024 * 1024;
+    const ALLOWED_TYPES = new Set([
+      'image/jpeg',
+      'image/png',
+      'image/webp',
+      'image/gif',
+      'image/heic',
+      'image/heif'
+    ]);
+
+    const EXT_TO_MIME = {
+      jpg: 'image/jpeg',
+      jpeg: 'image/jpeg',
+      png: 'image/png',
+      webp: 'image/webp',
+      gif: 'image/gif',
+      heic: 'image/heic',
+      heif: 'image/heif'
+    };
+
+    const I18N = {
+      lt: {
+        loadingTitle: 'Tikrinama nuoroda…',
+        loadingSub: 'Prašome palaukti, kol įkelsime anketos nustatymus.',
+        invalidTitle: 'Nuoroda negalioja',
+        invalidDesc: 'Ši anketos nuoroda neegzistuoja arba buvo panaikinta.',
+        expiredTitle: 'Nuoroda nebegalioja',
+        expiredDesc: 'Šios anketos galiojimo laikas baigėsi. Susisiek su manimi, jei reikia naujos nuorodos.',
+        completedTitle: 'Anketa jau užpildyta',
+        completedDesc: 'Šia nuoroda anketa jau buvo pateikta. Ačiū!',
+        archivedTitle: 'Nuoroda suarchyvuota',
+        archivedDesc: 'Ši anketa uždaryta ir nebepriima naujų atsakymų.',
+        backBtn: 'Grįžti į DP.PORTFOLIO',
+        successEyebrow: 'Pateikta',
+        successTitle: 'Anketa sėkmingai išsiųsta',
+        successDesc: 'Ačiū! Gavau tavo atsakymus ir prisegtas nuotraukas. Susisieksiu el. paštu dėl tolimesnių detalių.',
+        eyebrow: 'Individuali anketa',
+        title: 'Fotosesijos arba filmavimo anketa',
+        subtitle: 'Pasirink formatą, užpildyk pagrindinę informaciją ir, jei turi, prisek pavyzdines nuotraukas.',
+        metaLabel: 'Projektas',
+        metaStatus: 'Būsena',
+        metaExpires: 'Galioja iki',
+        statusPending: 'Laukiama',
+        statusCompleted: 'Užpildyta',
+        statusArchived: 'Archyvuota',
+        adminBarTitle: 'Administratoriaus režimas',
+        roleClient: 'Klientas / modelis',
+        roleAdmin: 'Administratorius',
+        fmtServiceTitle: 'Paslauga',
+        fmtServiceDesc: 'Mokama fotosesija arba ilgesnio formato filmavimas',
+        fmtTfpTitle: 'TFP',
+        fmtTfpDesc: 'Kūrybiniai mainai be mokesčio (abipusė nauda portfolio)',
+        secContact: 'Kontaktiniai duomenys',
+        lblFullName: 'Vardas, pavardė',
+        lblEmail: 'El. paštas',
+        lblPhone: 'Telefonas',
+        lblSocial: 'Instagram / socialinis tinklas',
+        secProject: 'Idėja ir planavimas',
+        lblDate: 'Pageidaujama data',
+        lblTime: 'Pageidaujamas laikas',
+        lblLocation: 'Vieta / miestas',
+        lblIdea: 'Projekto idėja ir nuotaika',
+        secService: 'Komercinės sąlygos (Paslauga)',
+        lblPackage: 'Pasirinktas paketas',
+        lblBudget: 'Sutarta kaina / biudžetas',
+        lblDeposit: 'Avanso sąlygos',
+        lblPayment: 'Mokėjimo būdas',
+        lblAddress: 'Adresas / rekvizitai (jei reikia sąskaitos ar kvito)',
+        lblReceipt: 'Reikalingas sąskaitos faktūros arba veiklos kvitas',
+        secTfp: 'TFP mainų sąlygos',
+        lblFrames: 'Orientacinis kadrų skaičius',
+        lblExpectations: 'Tavo lūkesčiai ir pasiruošimas (apranga, makiažas, rekvizitas)',
+        lblPubConsent: 'Sutinku, kad atrinktos nuotraukos būtų viešinamos DP.PORTFOLIO ir socialiniuose tinkluose',
+        lblModelRelease: 'Patvirtinu TFP mainų sąlygas (nuotraukos be mokesčio mainais už kūrybinį bendradarbiavimą ir autoriaus žymėjimą)',
+        secPhotos: 'Pavyzdinės / referencinės nuotraukos',
+        dropTitle: 'Paspausk arba tempk nuotraukas čia',
+        dropSub: 'Iki 10 nuotraukų • JPG, PNG, WEBP, GIF, HEIC • iki 15 MB kiekviena',
+        lblExtra: 'Papildomos pastabos',
+        lblAdminNotes: 'Administratoriaus vidinė pastaba',
+        lblTerms: 'Susipažinau su paslaugų / TFP sąlygomis ir',
+        lblPrivacyLink: 'privatumo politika',
+        privacyHref: '/privacy-policy/',
+        submitBtn: 'Pateikti anketą',
+        submittingBtn: 'Siunčiama…',
+        uploadingPhoto: 'Įkeliama nuotrauka',
+        savingData: 'Išsaugoma anketa…',
+        roleNoteClient: 'Pateikiama kaip: klientas / modelis',
+        roleNoteAdmin: 'Pateikiama kaip: administratorius',
+        errRequired: 'Įrašyk vardą, pavardę ir galiojantį el. pašto adresą.',
+        errTerms: 'Pažymėk sutikimą su sąlygomis ir privatumo politika.',
+        errTooMany: 'Galima prisegti daugiausiai 10 nuotraukų.',
+        errBadType: 'Nepalaikomas failo formatas. Leistos tik JPG, PNG, WEBP, GIF, HEIC nuotraukos.',
+        errTooBig: 'Failas per didelis (maksimalus dydis – 15 MB).',
+        errUpload: 'Nepavyko įkelti nuotraukos į saugyklą. Patikrink failus arba mėgink vėliau.',
+        errSave: 'Nepavyko išsaugoti anketos. Mėgink dar kartą.'
+      },
+      en: {
+        loadingTitle: 'Checking link…',
+        loadingSub: 'Please wait while we load your form settings.',
+        invalidTitle: 'Invalid link',
+        invalidDesc: 'This form link does not exist or has been removed.',
+        expiredTitle: 'Link expired',
+        expiredDesc: 'This form link has expired. Contact me if you need a new one.',
+        completedTitle: 'Already submitted',
+        completedDesc: 'This form link has already been completed. Thank you!',
+        archivedTitle: 'Link archived',
+        archivedDesc: 'This form is closed and no longer accepts responses.',
+        backBtn: 'Back to DP.PORTFOLIO',
+        successEyebrow: 'Submitted',
+        successTitle: 'Form sent successfully',
+        successDesc: 'Thanks! I received your answers and attached photos. I will reply by email with next steps.',
+        eyebrow: 'Personal form',
+        title: 'Photoshoot or Film Form',
+        subtitle: 'Choose a format, fill in the details, and attach reference photos if you have them.',
+        metaLabel: 'Project',
+        metaStatus: 'Status',
+        metaExpires: 'Valid until',
+        statusPending: 'Pending',
+        statusCompleted: 'Completed',
+        statusArchived: 'Archived',
+        adminBarTitle: 'Administrator mode',
+        roleClient: 'Client / model',
+        roleAdmin: 'Administrator',
+        fmtServiceTitle: 'Service',
+        fmtServiceDesc: 'Paid photoshoot or longer-format video',
+        fmtTfpTitle: 'TFP',
+        fmtTfpDesc: 'Unpaid creative exchange for portfolio',
+        secContact: 'Contact details',
+        lblFullName: 'Full name',
+        lblEmail: 'Email',
+        lblPhone: 'Phone',
+        lblSocial: 'Instagram / social profile',
+        secProject: 'Idea & planning',
+        lblDate: 'Preferred date',
+        lblTime: 'Preferred time',
+        lblLocation: 'Location / city',
+        lblIdea: 'Project idea & mood',
+        secService: 'Commercial terms (Service)',
+        lblPackage: 'Selected package',
+        lblBudget: 'Agreed price / budget',
+        lblDeposit: 'Deposit terms',
+        lblPayment: 'Payment method',
+        lblAddress: 'Address / billing details (if receipt needed)',
+        lblReceipt: 'I need an invoice or receipt',
+        secTfp: 'TFP exchange terms',
+        lblFrames: 'Approximate edited photos',
+        lblExpectations: 'Expectations & preparation (outfits, makeup, props)',
+        lblPubConsent: 'I consent to selected photos being published on DP.PORTFOLIO and social channels',
+        lblModelRelease: 'I confirm TFP exchange terms (unpaid collaboration with proper credit)',
+        secPhotos: 'Reference photos',
+        dropTitle: 'Click or drag photos here',
+        dropSub: 'Up to 10 images • JPG, PNG, WEBP, GIF, HEIC • max 15 MB each',
+        lblExtra: 'Additional notes',
+        lblAdminNotes: 'Internal admin note',
+        lblTerms: 'I have read the terms and',
+        lblPrivacyLink: 'privacy policy',
+        privacyHref: '/en/privacy-policy/',
+        submitBtn: 'Submit form',
+        submittingBtn: 'Sending…',
+        uploadingPhoto: 'Uploading photo',
+        savingData: 'Saving form…',
+        roleNoteClient: 'Submitted by: client / model',
+        roleNoteAdmin: 'Submitted by: administrator',
+        errRequired: 'Please enter your full name and a valid email address.',
+        errTerms: 'Please accept the terms and privacy policy.',
+        errTooMany: 'You can attach up to 10 photos.',
+        errBadType: 'Unsupported file format. Only JPG, PNG, WEBP, GIF, and HEIC images are allowed.',
+        errTooBig: 'File is too large (max 15 MB).',
+        errUpload: 'Could not upload photo to storage. Check your files or try again later.',
+        errSave: 'Could not save the form. Please try again.'
+      },
+      pl: {
+        loadingTitle: 'Sprawdzanie linku…',
+        loadingSub: 'Proszę poczekać, trwa ładowanie formularza.',
+        invalidTitle: 'Nieprawidłowy link',
+        invalidDesc: 'Ten link do formularza nie istnieje lub został usunięty.',
+        expiredTitle: 'Link wygasł',
+        expiredDesc: 'Ten link stracił ważność. Skontaktuj się ze mną, aby otrzymać nowy.',
+        completedTitle: 'Formularz już wysłany',
+        completedDesc: 'Ten formularz został już wypełniony. Dziękuję!',
+        archivedTitle: 'Link zarchiwizowany',
+        archivedDesc: 'Ten formularz jest zamknięty i nie przyjmuje odpowiedzi.',
+        backBtn: 'Wróć do DP.PORTFOLIO',
+        successEyebrow: 'Wysłano',
+        successTitle: 'Formularz wysłany pomyślnie',
+        successDesc: 'Dziękuję! Otrzymałem Twoje odpowiedzi i zdjęcia. Odezwę się mailowo w sprawie szczegółów.',
+        eyebrow: 'Indywidualny formularz',
+        title: 'Formularz sesji lub filmu',
+        subtitle: 'Wybierz format, uzupełnij dane i dodaj zdjęcia referencyjne, jeśli je masz.',
+        metaLabel: 'Projekt',
+        metaStatus: 'Status',
+        metaExpires: 'Ważny do',
+        statusPending: 'Oczekuje',
+        statusCompleted: 'Wypełniony',
+        statusArchived: 'Zarchiwizowany',
+        adminBarTitle: 'Tryb administratora',
+        roleClient: 'Klient / model',
+        roleAdmin: 'Administrator',
+        fmtServiceTitle: 'Usługa',
+        fmtServiceDesc: 'Płatna sesja zdjęciowa lub dłuższy film',
+        fmtTfpTitle: 'TFP',
+        fmtTfpDesc: 'Bezpłatna wymiana twórcza do portfolio',
+        secContact: 'Dane kontaktowe',
+        lblFullName: 'Imię i nazwisko',
+        lblEmail: 'E-mail',
+        lblPhone: 'Telefon',
+        lblSocial: 'Instagram / profil społecznościowy',
+        secProject: 'Pomysł i termin',
+        lblDate: 'Preferowana data',
+        lblTime: 'Preferowana godzina',
+        lblLocation: 'Lokalizacja / miasto',
+        lblIdea: 'Pomysł i klimat projektu',
+        secService: 'Warunki komercyjne (Usługa)',
+        lblPackage: 'Wybrany pakiet',
+        lblBudget: 'Uzgodniona cena / budżet',
+        lblDeposit: 'Warunki zadatku',
+        lblPayment: 'Metoda płatności',
+        lblAddress: 'Adres / dane do rachunku',
+        lblReceipt: 'Potrzebuję rachunku lub faktury',
+        secTfp: 'Warunki wymiany TFP',
+        lblFrames: 'Szacowana liczba zdjęć',
+        lblExpectations: 'Oczekiwania i przygotowanie (ubrania, makijaż, rekwizyty)',
+        lblPubConsent: 'Wyrażam zgodę na publikację wybranych zdjęć w DP.PORTFOLIO i mediach społecznościowych',
+        lblModelRelease: 'Akceptuję zasady TFP (współpraca bezpłatna z oznaczeniem autora)',
+        secPhotos: 'Zdjęcia referencyjne',
+        dropTitle: 'Kliknij lub przeciągnij zdjęcia tutaj',
+        dropSub: 'Maks. 10 zdjęć • JPG, PNG, WEBP, GIF, HEIC • do 15 MB każde',
+        lblExtra: 'Dodatkowe uwagi',
+        lblAdminNotes: 'Notatka wewnętrzna administratora',
+        lblTerms: 'Zapoznałem(-am) się z warunkami i',
+        lblPrivacyLink: 'polityką prywatności',
+        privacyHref: '/pl/privacy-policy/',
+        submitBtn: 'Wyślij formularz',
+        submittingBtn: 'Wysyłanie…',
+        uploadingPhoto: 'Przesyłanie zdjęcia',
+        savingData: 'Zapisywanie formularza…',
+        roleNoteClient: 'Zgłoszenie jako: klient / model',
+        roleNoteAdmin: 'Zgłoszenie jako: administrator',
+        errRequired: 'Podaj imię, nazwisko oraz prawidłowy adres e-mail.',
+        errTerms: 'Zaznacz akceptację warunków i polityki prywatności.',
+        errTooMany: 'Możesz dodać maksymalnie 10 zdjęć.',
+        errBadType: 'Nieobsługiwany format pliku. Dozwolone: JPG, PNG, WEBP, GIF, HEIC.',
+        errTooBig: 'Plik jest za duży (maks. 15 MB).',
+        errUpload: 'Nie udało się przesłać zdjęcia. Sprawdź pliki lub spróbuj później.',
+        errSave: 'Nie udało się zapisać formularza. Spróbuj ponownie.'
+      },
+      ru: {
+        loadingTitle: 'Проверка ссылки…',
+        loadingSub: 'Пожалуйста, подождите, загружаются настройки анкеты.',
+        invalidTitle: 'Недействительная ссылка',
+        invalidDesc: 'Эта ссылка не существует или была удалена.',
+        expiredTitle: 'Срок действия истёк',
+        expiredDesc: 'Срок действия этой ссылки закончился. Напишите мне, если нужна новая.',
+        completedTitle: 'Анкета уже отправлена',
+        completedDesc: 'По этой ссылке анкета уже была заполнена. Спасибо!',
+        archivedTitle: 'Ссылка в архиве',
+        archivedDesc: 'Эта анкета закрыта и больше не принимает ответы.',
+        backBtn: 'Вернуться на DP.PORTFOLIO',
+        successEyebrow: 'Отправлено',
+        successTitle: 'Анкета успешно отправлена',
+        successDesc: 'Спасибо! Я получил ваши ответы и фотографии. Свяжусь по электронной почте для деталей.',
+        eyebrow: 'Индивидуальная анкета',
+        title: 'Анкета на фотосессию или съёмку',
+        subtitle: 'Выберите формат, заполните данные и прикрепите референсы, если они есть.',
+        metaLabel: 'Проект',
+        metaStatus: 'Статус',
+        metaExpires: 'Действует до',
+        statusPending: 'Ожидается',
+        statusCompleted: 'Заполнена',
+        statusArchived: 'В архиве',
+        adminBarTitle: 'Режим администратора',
+        roleClient: 'Клиент / модель',
+        roleAdmin: 'Администратор',
+        fmtServiceTitle: 'Услуга',
+        fmtServiceDesc: 'Платная фотосессия или горизонтальное видео',
+        fmtTfpTitle: 'TFP',
+        fmtTfpDesc: 'Творческий обмен без оплаты для портфолио',
+        secContact: 'Контактные данные',
+        lblFullName: 'Имя и фамилия',
+        lblEmail: 'Эл. почта',
+        lblPhone: 'Телефон',
+        lblSocial: 'Instagram / соцсеть',
+        secProject: 'Идея и дата',
+        lblDate: 'Желаемая дата',
+        lblTime: 'Желаемое время',
+        lblLocation: 'Локация / город',
+        lblIdea: 'Идея и настроение проекта',
+        secService: 'Коммерческие условия (Услуга)',
+        lblPackage: 'Выбранный пакет',
+        lblBudget: 'Согласованная цена / бюджет',
+        lblDeposit: 'Условия предоплаты',
+        lblPayment: 'Способ оплаты',
+        lblAddress: 'Адрес / реквизиты (если нужен чек)',
+        lblReceipt: 'Нужен счёт или чек',
+        secTfp: 'Условия TFP',
+        lblFrames: 'Ориентировочное число кадров',
+        lblExpectations: 'Ожидания и подготовка (образы, макияж, реквизит)',
+        lblPubConsent: 'Согласен(на) на публикацию выбранных фото в DP.PORTFOLIO и соцсетях',
+        lblModelRelease: 'Подтверждаю условия TFP (без оплаты, с указанием автора)',
+        secPhotos: 'Референсные фотографии',
+        dropTitle: 'Нажмите или перетащите фото сюда',
+        dropSub: 'До 10 фото • JPG, PNG, WEBP, GIF, HEIC • до 15 МБ каждое',
+        lblExtra: 'Дополнительные заметки',
+        lblAdminNotes: 'Внутренняя заметка администратора',
+        lblTerms: 'Я ознакомился(лась) с условиями и',
+        lblPrivacyLink: 'политикой конфиденциальности',
+        privacyHref: '/ru/privacy-policy/',
+        submitBtn: 'Отправить анкету',
+        submittingBtn: 'Отправка…',
+        uploadingPhoto: 'Загрузка фото',
+        savingData: 'Сохранение анкеты…',
+        roleNoteClient: 'Отправка от имени: клиент / модель',
+        roleNoteAdmin: 'Отправка от имени: администратор',
+        errRequired: 'Укажите имя, фамилию и корректный email.',
+        errTerms: 'Подтвердите согласие с условиями и политикой конфиденциальности.',
+        errTooMany: 'Можно прикрепить не более 10 фотографий.',
+        errBadType: 'Неподдерживаемый формат. Разрешены JPG, PNG, WEBP, GIF, HEIC.',
+        errTooBig: 'Файл слишком большой (макс. 15 МБ).',
+        errUpload: 'Не удалось загрузить фото. Проверьте файлы или попробуйте позже.',
+        errSave: 'Не удалось сохранить анкету. Попробуйте ещё раз.'
+      },
+      kr: {
+        loadingTitle: '링크 확인 중…',
+        loadingSub: '신청서 설정을 불러오는 동안 잠시 기다려 주세요.',
+        invalidTitle: '유효하지 않은 링크',
+        invalidDesc: '존재하지 않거나 삭제된 신청서 링크입니다.',
+        expiredTitle: '만료된 링크',
+        expiredDesc: '이 링크의 유효기간이 지났습니다. 새 링크가 필요하면 연락해 주세요.',
+        completedTitle: '이미 제출됨',
+        completedDesc: '이 링크의 신청서는 이미 제출되었습니다. 감사합니다!',
+        archivedTitle: '보관된 링크',
+        archivedDesc: '이 신청서는 종료되어 더 이상 응답을 받지 않습니다.',
+        backBtn: 'DP.PORTFOLIO로 돌아가기',
+        successEyebrow: '제출 완료',
+        successTitle: '신청서가 성공적으로 전송되었습니다',
+        successDesc: '감사합니다! 작성하신 내용과 첨부 사진을 확인한 뒤 이메일로 연락드리겠습니다.',
+        eyebrow: '개별 신청서',
+        title: '사진 및 영상 촬영 신청서',
+        subtitle: '형식을 선택하고 기본 정보를 입력한 뒤 참고 사진이 있다면 첨부해 주세요.',
+        metaLabel: '프로젝트',
+        metaStatus: '상태',
+        metaExpires: '유효기간',
+        statusPending: '대기 중',
+        statusCompleted: '제출 완료',
+        statusArchived: '보관됨',
+        adminBarTitle: '관리자 모드',
+        roleClient: '고객 / 모델',
+        roleAdmin: '관리자',
+        fmtServiceTitle: '유료 서비스',
+        fmtServiceDesc: '유료 사진 촬영 또는 가로형 영상 촬영',
+        fmtTfpTitle: 'TFP',
+        fmtTfpDesc: '포트폴리오를 위한 상호 무상 협업',
+        secContact: '연락처 정보',
+        lblFullName: '이름',
+        lblEmail: '이메일',
+        lblPhone: '전화번호',
+        lblSocial: '인스타그램 / SNS',
+        secProject: '아이디어 및 일정',
+        lblDate: '희망 날짜',
+        lblTime: '희망 시간',
+        lblLocation: '장소 / 도시',
+        lblIdea: '프로젝트 아이디어 및 분위기',
+        secService: '유료 촬영 조건',
+        lblPackage: '선택 패키지',
+        lblBudget: '협의 금액 / 예산',
+        lblDeposit: '예약금 조건',
+        lblPayment: '결제 방법',
+        lblAddress: '주소 / 영수증 발행 정보',
+        lblReceipt: '영수증 또는 청구서가 필요합니다',
+        secTfp: 'TFP 협업 조건',
+        lblFrames: '예상 보정 컷 수',
+        lblExpectations: '기대 사항 및 준비(의상, 메이크업, 소품)',
+        lblPubConsent: '선별된 사진의 DP.PORTFOLIO 및 SNS 게시에 동의합니다',
+        lblModelRelease: 'TFP 협업 조건(무상 촬영 및 출처 표기)을 확인합니다',
+        secPhotos: '참고 사진 첨부',
+        dropTitle: '여기를 클릭하거나 사진을 끌어다 놓으세요',
+        dropSub: '최대 10장 • JPG, PNG, WEBP, GIF, HEIC • 파일당 최대 15MB',
+        lblExtra: '추가 메모',
+        lblAdminNotes: '관리자 내부 메모',
+        lblTerms: '이용 조건 및 다음에 동의합니다:',
+        lblPrivacyLink: '개인정보 처리방침',
+        privacyHref: '/kr/privacy-policy/',
+        submitBtn: '신청서 제출',
+        submittingBtn: '전송 중…',
+        uploadingPhoto: '사진 업로드 중',
+        savingData: '신청서 저장 중…',
+        roleNoteClient: '제출자: 고객 / 모델',
+        roleNoteAdmin: '제출자: 관리자',
+        errRequired: '이름과 올바른 이메일 주소를 입력해 주세요.',
+        errTerms: '이용 조건 및 개인정보 처리방침에 동의해 주세요.',
+        errTooMany: '최대 10장까지 첨부할 수 있습니다.',
+        errBadType: '지원하지 않는 형식입니다. JPG, PNG, WEBP, GIF, HEIC만 가능합니다.',
+        errTooBig: '파일 크기가 너무 큽니다(최대 15MB).',
+        errUpload: '사진 업로드에 실패했습니다. 파일을 확인하거나 나중에 다시 시도해 주세요.',
+        errSave: '신청서 저장에 실패했습니다. 다시 시도해 주세요.'
+      }
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    const state = {
+      token: '',
+      lang: 'lt',
+      linkDoc: null,
+      format: 'service',
+      files: [],
+      isAdmin: false,
+      submitAs: 'client',
+      userEmail: ''
+    };
+
+    function extractToken() {
+      const params = new URLSearchParams(window.location.search);
+      const queryToken = params.get('token');
+      if (queryToken && /^[a-zA-Z0-9_-]{24,64}$/.test(queryToken)) {
+        return queryToken;
+      }
+      const match = window.location.pathname.match(/^\/form\/([a-zA-Z0-9_-]{24,64})\/?$/);
+      return match ? match[1] : '';
+    }
+
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.lt[key] || key;
+    }
+
+    function setCard(activeId) {
+      ['loadingCard', 'errorCard', 'successCard', 'formCard'].forEach((id) => {
+        $(id).classList.toggle('hidden', id !== activeId);
+      });
+    }
+
+    function applyTranslations() {
+      document.documentElement.lang = state.lang === 'kr' ? 'ko' : state.lang;
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.lang === state.lang);
+      });
+
+      const pairs = [
+        ['loadingTitle', 'loadingTitle'],
+        ['loadingSub', 'loadingSub'],
+        ['errorBackBtn', 'backBtn'],
+        ['successEyebrow', 'successEyebrow'],
+        ['successTitle', 'successTitle'],
+        ['successDesc', 'successDesc'],
+        ['successBackBtn', 'backBtn'],
+        ['formEyebrow', 'eyebrow'],
+        ['formTitle', 'title'],
+        ['formSubtitle', 'subtitle'],
+        ['adminBarTitle', 'adminBarTitle'],
+        ['roleClientBtn', 'roleClient'],
+        ['roleAdminBtn', 'roleAdmin'],
+        ['fmtServiceTitle', 'fmtServiceTitle'],
+        ['fmtServiceDesc', 'fmtServiceDesc'],
+        ['fmtTfpTitle', 'fmtTfpTitle'],
+        ['fmtTfpDesc', 'fmtTfpDesc'],
+        ['secContact', 'secContact'],
+        ['lblFullName', 'lblFullName'],
+        ['lblEmail', 'lblEmail'],
+        ['lblPhone', 'lblPhone'],
+        ['lblSocial', 'lblSocial'],
+        ['secProject', 'secProject'],
+        ['lblDate', 'lblDate'],
+        ['lblTime', 'lblTime'],
+        ['lblLocation', 'lblLocation'],
+        ['lblIdea', 'lblIdea'],
+        ['secService', 'secService'],
+        ['lblPackage', 'lblPackage'],
+        ['lblBudget', 'lblBudget'],
+        ['lblDeposit', 'lblDeposit'],
+        ['lblPayment', 'lblPayment'],
+        ['lblAddress', 'lblAddress'],
+        ['lblReceipt', 'lblReceipt'],
+        ['secTfp', 'secTfp'],
+        ['lblFrames', 'lblFrames'],
+        ['lblExpectations', 'lblExpectations'],
+        ['lblPubConsent', 'lblPubConsent'],
+        ['lblModelRelease', 'lblModelRelease'],
+        ['secPhotos', 'secPhotos'],
+        ['dropTitle', 'dropTitle'],
+        ['dropSub', 'dropSub'],
+        ['lblExtra', 'lblExtra'],
+        ['lblAdminNotes', 'lblAdminNotes'],
+        ['lblTerms', 'lblTerms'],
+        ['lblPrivacyLink', 'lblPrivacyLink'],
+        ['submitBtn', 'submitBtn']
+      ];
+
+      pairs.forEach(([elId, key]) => {
+        const el = $(elId);
+        if (el) el.textContent = t(key);
+      });
+
+      $('lblPrivacyLink').setAttribute('href', t('privacyHref'));
+      $('submitRoleNote').textContent = state.submitAs === 'admin' ? t('roleNoteAdmin') : t('roleNoteClient');
+      renderLinkMeta();
+    }
+
+    function renderLinkMeta() {
+      const container = $('linkMeta');
+      container.textContent = '';
+      if (!state.linkDoc) return;
+
+      const addItem = (label, value) => {
+        const span = document.createElement('span');
+        const strong = document.createElement('strong');
+        strong.textContent = `${label}: `;
+        span.appendChild(strong);
+        span.appendChild(document.createTextNode(value));
+        container.appendChild(span);
+      };
+
+      if (state.linkDoc.label) {
+        addItem(t('metaLabel'), state.linkDoc.label);
+      }
+
+      const statusMap = {
+        pending: t('statusPending'),
+        completed: t('statusCompleted'),
+        archived: t('statusArchived')
+      };
+      addItem(t('metaStatus'), statusMap[state.linkDoc.status] || state.linkDoc.status);
+
+      if (state.linkDoc.expiresAt && typeof state.linkDoc.expiresAt.toDate === 'function') {
+        const d = state.linkDoc.expiresAt.toDate();
+        addItem(t('metaExpires'), d.toISOString().slice(0, 10));
+      }
+    }
+
+    function setFormat(fmt) {
+      state.format = fmt === 'tfp' ? 'tfp' : 'service';
+      $('fmtServiceBtn').classList.toggle('active', state.format === 'service');
+      $('fmtTfpBtn').classList.toggle('active', state.format === 'tfp');
+      $('serviceFields').classList.toggle('hidden', state.format !== 'service');
+      $('tfpFields').classList.toggle('hidden', state.format !== 'tfp');
+    }
+
+    function updateRoleUI() {
+      $('adminBar').classList.toggle('hidden', !state.isAdmin);
+      $('adminNotesWrap').classList.toggle('hidden', !state.isAdmin || state.submitAs !== 'admin');
+      $('roleClientBtn').classList.toggle('active', state.submitAs === 'client');
+      $('roleAdminBtn').classList.toggle('active', state.submitAs === 'admin');
+      $('submitRoleNote').textContent = state.submitAs === 'admin' ? t('roleNoteAdmin') : t('roleNoteClient');
+      if (state.isAdmin && state.userEmail) {
+        $('adminBarEmail').textContent = state.userEmail;
+      }
+    }
+
+    function showError(msgKeyOrText, targetId = 'submitError') {
+      const el = $(targetId);
+      el.textContent = I18N[state.lang]?.[msgKeyOrText] || msgKeyOrText;
+      el.classList.remove('hidden');
+    }
+
+    function clearError(targetId = 'submitError') {
+      const el = $(targetId);
+      el.textContent = '';
+      el.classList.add('hidden');
+    }
+
+    function resolveMime(file) {
+      if (file.type && ALLOWED_TYPES.has(file.type)) {
+        return file.type;
+      }
+      const ext = (file.name.split('.').pop() || '').toLowerCase();
+      return EXT_TO_MIME[ext] || '';
+    }
+
+    function addFiles(fileList) {
+      clearError('photoErrors');
+      const incoming = Array.from(fileList || []);
+      const errors = [];
+
+      for (const file of incoming) {
+        if (state.files.length >= MAX_FILES) {
+          errors.push(t('errTooMany'));
+          break;
+        }
+        const mime = resolveMime(file);
+        if (!mime) {
+          errors.push(`${file.name}: ${t('errBadType')}`);
+          continue;
+        }
+        if (file.size <= 0 || file.size >= MAX_FILE_SIZE) {
+          errors.push(`${file.name}: ${t('errTooBig')}`);
+          continue;
+        }
+        const previewUrl = URL.createObjectURL(file);
+        state.files.push({ file, mime, previewUrl });
+      }
+
+      if (errors.length > 0) {
+        showError(errors.join(' '), 'photoErrors');
+      }
+      renderPreviews();
+    }
+
+    function renderPreviews() {
+      const grid = $('previewGrid');
+      grid.textContent = '';
+      state.files.forEach((entry, idx) => {
+        const card = document.createElement('div');
+        card.className = 'preview-item';
+
+        const img = document.createElement('img');
+        img.src = entry.previewUrl;
+        img.alt = entry.file.name;
+        card.appendChild(img);
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'preview-remove';
+        removeBtn.setAttribute('aria-label', 'Remove');
+        removeBtn.textContent = '×';
+        removeBtn.addEventListener('click', () => {
+          URL.revokeObjectURL(entry.previewUrl);
+          state.files.splice(idx, 1);
+          renderPreviews();
+        });
+        card.appendChild(removeBtn);
+
+        const meta = document.createElement('div');
+        meta.className = 'preview-meta';
+        meta.textContent = entry.file.name;
+        card.appendChild(meta);
+
+        grid.appendChild(card);
+      });
+    }
+
+    function safeFileName(name) {
+      const clean = String(name || 'photo')
+        .normalize('NFKD')
+        .replace(/[^\w.\-]+/g, '_')
+        .replace(/_+/g, '_')
+        .slice(0, 100);
+      return clean || 'photo.jpg';
+    }
+
+    function showStateError(titleKey, descKey) {
+      $('errorTitle').textContent = t(titleKey);
+      $('errorDesc').textContent = t(descKey);
+      setCard('errorCard');
+    }
+
+    function evaluateLinkState() {
+      if (!state.linkDoc) {
+        showStateError('invalidTitle', 'invalidDesc');
+        return;
+      }
+
+      const now = Date.now();
+      const expiresMs = state.linkDoc.expiresAt && typeof state.linkDoc.expiresAt.toMillis === 'function'
+        ? state.linkDoc.expiresAt.toMillis()
+        : 0;
+
+      if (!state.isAdmin) {
+        if (state.linkDoc.status === 'completed') {
+          showStateError('completedTitle', 'completedDesc');
+          return;
+        }
+        if (state.linkDoc.status === 'archived') {
+          showStateError('archivedTitle', 'archivedDesc');
+          return;
+        }
+        if (expiresMs && now >= expiresMs) {
+          showStateError('expiredTitle', 'expiredDesc');
+          return;
+        }
+      }
+
+      setCard('formCard');
+      updateRoleUI();
+    }
+
+    async function loadLink() {
+      state.token = extractToken();
+      if (!state.token) {
+        showStateError('invalidTitle', 'invalidDesc');
+        return;
+      }
+
+      try {
+        const snap = await getDoc(doc(db, 'client_form_links', state.token));
+        if (!snap.exists()) {
+          showStateError('invalidTitle', 'invalidDesc');
+          return;
+        }
+        state.linkDoc = snap.data();
+
+        const validLangs = ['lt', 'en', 'pl', 'ru', 'kr'];
+        if (validLangs.includes(state.linkDoc.language)) {
+          state.lang = state.linkDoc.language;
+        }
+
+        if (state.linkDoc.defaultFormat === 'tfp') {
+          setFormat('tfp');
+        } else {
+          setFormat('service');
+        }
+
+        applyTranslations();
+        evaluateLinkState();
+      } catch (err) {
+        console.error('Failed to load form link:', err);
+        showStateError('invalidTitle', 'invalidDesc');
+      }
+    }
+
+    async function handleSubmit(e) {
+      e.preventDefault();
+      clearError('submitError');
+
+      const fullName = $('fullName').value.trim();
+      const email = $('email').value.trim();
+      const termsAgreed = $('termsAgreed').checked;
+
+      if (!fullName || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showError('errRequired');
+        return;
+      }
+      if (!termsAgreed) {
+        showError('errTerms');
+        return;
+      }
+
+      const btn = $('submitBtn');
+      btn.disabled = true;
+      btn.textContent = t('submittingBtn');
+      $('uploadStatus').classList.remove('hidden');
+      $('progressFill').style.width = '5%';
+
+      const attachments = [];
+      try {
+        for (let i = 0; i < state.files.length; i++) {
+          const item = state.files[i];
+          $('uploadStatusText').textContent = `${t('uploadingPhoto')} ${i + 1}/${state.files.length}: ${item.file.name}`;
+          const storagePath = `client_form_uploads/${state.token}/${Date.now()}_${i}_${safeFileName(item.file.name)}`;
+          const storageRef = ref(storage, storagePath);
+          await uploadBytes(storageRef, item.file, { contentType: item.mime });
+          const downloadUrl = await getDownloadURL(storageRef);
+          attachments.push({
+            name: item.file.name.slice(0, 200),
+            path: storagePath,
+            url: downloadUrl,
+            contentType: item.mime,
+            size: item.file.size
+          });
+          $('progressFill').style.width = `${Math.round(((i + 1) / Math.max(1, state.files.length)) * 80)}%`;
+        }
+      } catch (err) {
+        console.error('Storage upload error:', err);
+        btn.disabled = false;
+        btn.textContent = t('submitBtn');
+        $('uploadStatus').classList.add('hidden');
+        showError('errUpload');
+        return;
+      }
+
+      try {
+        $('uploadStatusText').textContent = t('savingData');
+        $('progressFill').style.width = '90%';
+
+        const subRef = doc(collection(db, 'client_form_submissions'));
+        const linkRef = doc(db, 'client_form_links', state.token);
+        const submitRole = state.isAdmin && state.submitAs === 'admin' ? 'admin' : 'client';
+
+        const payload = {
+          token: state.token,
+          format: state.format,
+          fullName,
+          email,
+          phone: $('phone').value.trim(),
+          socialProfile: $('socialProfile').value.trim(),
+          language: state.lang,
+          preferredDate: $('preferredDate').value.trim(),
+          preferredTime: $('preferredTime').value.trim(),
+          location: $('location').value.trim(),
+          projectIdea: $('projectIdea').value.trim(),
+          extraNotes: $('extraNotes').value.trim(),
+          termsAgreed: true,
+          attachments,
+          submittedByRole: submitRole,
+          status: 'completed',
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        };
+
+        if (state.format === 'service') {
+          payload.packageName = $('packageName').value;
+          payload.budgetOrPrice = $('budgetOrPrice').value.trim();
+          payload.depositTerms = $('depositTerms').value.trim();
+          payload.paymentMethod = $('paymentMethod').value;
+          payload.clientAddress = $('clientAddress').value.trim();
+          payload.receiptNeeded = $('receiptNeeded').checked;
+        } else {
+          payload.frameCount = $('frameCount').value.trim();
+          payload.tfpExpectations = $('tfpExpectations').value.trim();
+          payload.publicationConsent = $('publicationConsent').checked;
+          payload.modelReleaseAgreed = $('modelReleaseAgreed').checked;
+        }
+
+        if (submitRole === 'admin') {
+          payload.submittedByEmail = state.userEmail;
+          const notes = $('adminNotes').value.trim();
+          if (notes) payload.adminNotes = notes;
+        }
+
+        const batch = writeBatch(db);
+        batch.set(subRef, payload);
+        batch.update(linkRef, {
+          status: 'completed',
+          submissionId: subRef.id,
+          submittedByRole: submitRole,
+          submittedAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+        await batch.commit();
+
+        $('progressFill').style.width = '100%';
+        setCard('successCard');
+      } catch (err) {
+        console.error('Submission error:', err);
+        btn.disabled = false;
+        btn.textContent = t('submitBtn');
+        $('uploadStatus').classList.add('hidden');
+        showError('errSave');
+      }
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.lang = btn.dataset.lang;
+        applyTranslations();
+      });
+    });
+
+    $('fmtServiceBtn').addEventListener('click', () => setFormat('service'));
+    $('fmtTfpBtn').addEventListener('click', () => setFormat('tfp'));
+
+    $('roleClientBtn').addEventListener('click', () => {
+      state.submitAs = 'client';
+      updateRoleUI();
+    });
+    $('roleAdminBtn').addEventListener('click', () => {
+      if (!state.isAdmin) return;
+      state.submitAs = 'admin';
+      updateRoleUI();
+    });
+
+    const dropzone = $('dropzone');
+    const photoInput = $('photoInput');
+    dropzone.addEventListener('click', () => photoInput.click());
+    dropzone.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        photoInput.click();
+      }
+    });
+    photoInput.addEventListener('change', (e) => {
+      addFiles(e.target.files);
+      photoInput.value = '';
+    });
+    ['dragenter', 'dragover'].forEach((evt) => {
+      dropzone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        dropzone.classList.add('dragover');
+      });
+    });
+    ['dragleave', 'drop'].forEach((evt) => {
+      dropzone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+      });
+    });
+    dropzone.addEventListener('drop', (e) => {
+      addFiles(e.dataTransfer.files);
+    });
+
+    $('clientForm').addEventListener('submit', handleSubmit);
+
+    const params = new URLSearchParams(window.location.search);
+    const preferredMode = params.get('mode');
+
+    onAuthStateChanged(auth, async (user) => {
+      let admin = false;
+      if (user && user.email && user.emailVerified) {
+        const lower = user.email.toLowerCase();
+        if (OWNER_EMAILS.has(lower)) {
+          admin = true;
+        } else {
+          try {
+            const teamSnap = await getDoc(doc(db, 'admin_team', user.uid));
+            if (teamSnap.exists() && teamSnap.data().active === true) {
+              const perms = teamSnap.data().permissions || [];
+              if (perms.includes('all') || perms.includes('Užsakymai')) {
+                admin = true;
+              }
+            }
+          } catch (_) {
+            admin = false;
+          }
+        }
+      }
+      state.isAdmin = admin;
+      state.userEmail = admin && user ? user.email : '';
+      state.submitAs = admin && preferredMode !== 'client' ? 'admin' : 'client';
+      if (state.linkDoc) {
+        evaluateLinkState();
+      } else {
+        updateRoleUI();
+      }
+    });
+
+    applyTranslations();
+    loadLink();
+  </script>
+</body>
+</html>

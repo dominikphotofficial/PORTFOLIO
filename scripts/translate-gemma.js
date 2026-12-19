@@ -32,8 +32,8 @@ export const SCRIPT_JS_PATH = path.join(PUBLIC_DIR, 'script.js');
 export const SITEMAP_PATH = path.join(PUBLIC_DIR, 'sitemap.xml');
 
 export const TARGET_LANGS = ['en', 'pl', 'ru', 'kr'];
-const EXCLUDED_TOP_DIRS = new Set(['en', 'pl', 'ru', 'kr', 'admin', 'client-gallery', 'assets']);
-const NOINDEX_SITEMAP_ROUTES = new Set(['404', 'review', 'albums/collection']);
+const EXCLUDED_TOP_DIRS = new Set(['en', 'pl', 'ru', 'kr', 'admin', 'client-gallery', 'form', 'assets']);
+const NOINDEX_SITEMAP_ROUTES = new Set(['404', 'review', 'albums/collection', 'form']);
 const PL_ONLY_ALBUM_ROUTE = 'albums/wania-honcharuk';
 
 const BLOCK_DESCENDANT_SELECTOR = 'div, section, article, main, aside, header, footer, nav, ul, ol, dl, table, thead, tbody, tr, form, figure, picture, blockquote, h1, h2, h3, h4, h5, h6, p';

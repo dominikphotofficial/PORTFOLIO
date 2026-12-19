@@ -89,164 +89,175 @@
     <link rel="manifest" href="/site.webmanifest">
 
     <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
     {
-    "@context": "https://schema.org",
-    "@graph": [
+      "@type": "WebSite",
+      "@id": "https://dominikphotofficial.lt/#website",
+      "name": "DP.PORTFOLIO",
+      "alternateName": "Dominikphotofficial",
+      "url": "https://dominikphotofficial.lt/pl/",
+      "inLanguage": "pl",
+      "description": "Fotograf w Kownie i Święciankach: sesje portretowe, motoryzacyjne i eventowe od 15 €, bezpłatne zgłoszenia TFP oraz dłuższe materiały wideo.",
+      "publisher": {
+        "@id": "https://dominikphotofficial.lt/#organization"
+      },
+      "author": {
+        "@id": "https://dominikphotofficial.lt/pl/biography/#dominik"
+      }
+    },
+    {
+      "@type": [
+        "ProfessionalService",
+        "LocalBusiness"
+      ],
+      "@id": "https://dominikphotofficial.lt/#organization",
+      "name": "DP.PORTFOLIO",
+      "url": "https://dominikphotofficial.lt/pl/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://iili.io/fjNLbs4.png"
+      },
+      "image": "https://dominikphotofficial.lt/assets/paslaugos-02.jpg",
+      "telephone": "+37062337615",
+      "email": "info@dominikphotofficial.lt",
+      "priceRange": "15 € - 60 €",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Kaunas",
+        "addressCountry": "LT"
+      },
+      "areaServed": [
         {
-            "@type": "WebSite",
-            "@id": "https://dominikphotofficial.lt/#website",
-            "name": "DP.PORTFOLIO",
-            "alternateName": "Dominikphotofficial",
-            "url": "https://dominikphotofficial.lt/pl/",
-            "inLanguage": "pl",
-            "description": "Fotograf w Kownie i Święciankach: sesje portretowe, motoryzacyjne i eventowe od 15 €, bezpłatne zgłoszenia TFP oraz dłuższe materiały wideo.",
-            "publisher": {
-                "@id": "https://dominikphotofficial.lt/#organization"
-            },
-            "author": {
-                "@id": "https://dominikphotofficial.lt/pl/biography/#dominik"
-            }
+          "@type": "City",
+          "name": "Kowno"
         },
         {
-            "@type": [
-                "ProfessionalService",
-                "LocalBusiness"
-            ],
-            "@id": "https://dominikphotofficial.lt/#organization",
-            "name": "DP.PORTFOLIO",
-            "url": "https://dominikphotofficial.lt/pl/",
-            "logo": {
-                "@type": "ImageObject",
-                "url": "https://iili.io/fjNLbs4.png"
-            },
-            "image": "https://dominikphotofficial.lt/assets/paslaugos-02.jpg",
-            "telephone": "+37062337615",
-            "email": "info@dominikphotofficial.lt",
-            "priceRange": "15 € - 60 €",
-            "address": {
-                "@type": "PostalAddress",
-                "addressLocality": "Kaunas",
-                "addressCountry": "LT"
-            },
-            "areaServed": [
-                {
-                    "@type": "City",
-                    "name": "Kowno"
-                },
-                {
-                    "@type": "City",
-                    "name": "Święcianki"
-                },
-                {
-                    "@type": "Country",
-                    "name": "Litwa"
-                }
-            ],
-            "founder": {
-                "@id": "https://dominikphotofficial.lt/pl/biography/#dominik"
-            },
-            "sameAs": [
-                "https://www.instagram.com/dominikphotofficial/",
-                "https://www.youtube.com/@dominikphotofficial"
-            ],
-            "knowsLanguage": [
-                "lt",
-                "en",
-                "pl",
-                "ru"
-            ],
-            "hasOfferCatalog": {
-                "@type": "OfferCatalog",
-                "name": "Pakiety sesji zdjęciowych i wideo",
-                "itemListElement": [
-                    {
-                        "@type": "Offer",
-                        "name": "Sesja Mini",
-                        "price": "15.00",
-                        "priceCurrency": "EUR",
-                        "url": "https://dominikphotofficial.lt/pl/services/"
-                    },
-                    {
-                        "@type": "Offer",
-                        "name": "Sesja Standard",
-                        "price": "30.00",
-                        "priceCurrency": "EUR",
-                        "url": "https://dominikphotofficial.lt/pl/services/"
-                    },
-                    {
-                        "@type": "Offer",
-                        "name": "Maxi (100+ zdjęć)",
-                        "price": "45.00",
-                        "priceCurrency": "EUR",
-                        "url": "https://dominikphotofficial.lt/pl/services/"
-                    },
-                    {
-                        "@type": "Offer",
-                        "name": "Filmowanie",
-                        "price": "60.00",
-                        "priceCurrency": "EUR",
-                        "url": "https://dominikphotofficial.lt/pl/services/"
-                    },
-                    {
-                        "@type": "Offer",
-                        "name": "Sesja TFP",
-                        "price": "0.00",
-                        "priceCurrency": "EUR",
-                        "url": "https://dominikphotofficial.lt/pl/tfp-booking/"
-                    }
-                ]
-            },
-            "contactPoint": {
-                "@type": "ContactPoint",
-                "contactType": "customer service",
-                "telephone": "+37062337615",
-                "email": "info@dominikphotofficial.lt",
-                "availableLanguage": [
-                    "lt",
-                    "en",
-                    "pl",
-                    "ru"
-                ],
-                "url": "https://dominikphotofficial.lt/pl/contacts/"
-            }
+          "@type": "City",
+          "name": "Święcianki"
         },
         {
-            "@type": "Person",
-            "@id": "https://dominikphotofficial.lt/pl/biography/#dominik",
-            "name": "Dominik Šuškevič",
-            "jobTitle": "Fotograf i twórca wideo",
-            "image": "https://dominikphotofficial.lt/assets/dominik-portretas.jpg",
-            "url": "https://dominikphotofficial.lt/pl/biography/",
-            "award": "I miejsce w kategorii młodszej – 6. Międzynarodowy Festiwal Filmów Uczniowskich „Ąžuolynas” (FEST 2026)",
-            "worksFor": {
-                "@id": "https://dominikphotofficial.lt/#organization"
-            },
-            "sameAs": [
-                "https://www.instagram.com/dominikphotofficial/",
-                "https://www.youtube.com/@dominikphotofficial"
-            ]
-        },
-        {
-            "@type": "CollectionPage",
-            "@id": "https://dominikphotofficial.lt/pl/#webpage",
-            "url": "https://dominikphotofficial.lt/pl/",
-            "name": "Fotograf w Kownie | DP.PORTFOLIO – Sesje zdjęciowe i wideo",
-            "description": "Fotograf w Kownie i Święciankach: sesje portretowe, motoryzacyjne i eventowe od 15 €, bezpłatne zgłoszenia TFP oraz dłuższe materiały wideo.",
-            "inLanguage": "pl",
-            "isPartOf": {
-                "@id": "https://dominikphotofficial.lt/#website"
-            },
-            "about": {
-                "@id": "https://dominikphotofficial.lt/#organization"
-            },
-            "primaryImageOfPage": {
-                "@type": "ImageObject",
-                "url": "https://dominikphotofficial.lt/assets/paslaugos-02.jpg"
-            }
+          "@type": "Country",
+          "name": "Litwa"
         }
-    ]
+      ],
+      "founder": {
+        "@id": "https://dominikphotofficial.lt/pl/biography/#dominik"
+      },
+      "sameAs": [
+        "https://www.instagram.com/dominikphotofficial/",
+        "https://www.youtube.com/@dominikphotofficial"
+      ],
+      "knowsLanguage": [
+        "lt",
+        "en",
+        "pl",
+        "ru"
+      ],
+      "hasOfferCatalog": {
+        "@type": "OfferCatalog",
+        "name": "Pakiety sesji zdjęciowych i wideo",
+        "itemListElement": [
+          {
+            "@type": "Offer",
+            "name": "Sesja Mini",
+            "price": "15.00",
+            "priceCurrency": "EUR",
+            "url": "https://dominikphotofficial.lt/pl/services/"
+          },
+          {
+            "@type": "Offer",
+            "name": "Sesja Standard",
+            "price": "30.00",
+            "priceCurrency": "EUR",
+            "url": "https://dominikphotofficial.lt/pl/services/"
+          },
+          {
+            "@type": "Offer",
+            "name": "Maxi (100+ zdjęć)",
+            "price": "45.00",
+            "priceCurrency": "EUR",
+            "url": "https://dominikphotofficial.lt/pl/services/"
+          },
+          {
+            "@type": "Offer",
+            "name": "Filmowanie",
+            "price": "60.00",
+            "priceCurrency": "EUR",
+            "url": "https://dominikphotofficial.lt/pl/services/"
+          },
+          {
+            "@type": "Offer",
+            "name": "Sesja TFP",
+            "price": "0.00",
+            "priceCurrency": "EUR",
+            "url": "https://dominikphotofficial.lt/pl/tfp-booking/"
+          }
+        ]
+      },
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer service",
+        "telephone": "+37062337615",
+        "email": "info@dominikphotofficial.lt",
+        "availableLanguage": [
+          "lt",
+          "en",
+          "pl",
+          "ru"
+        ],
+        "url": "https://dominikphotofficial.lt/pl/contacts/"
+      },
+      "parentOrganization": {
+        "@type": "Organization",
+        "name": "DP Corporation"
+      }
+    },
+    {
+      "@type": [
+        "Person",
+        "Photographer"
+      ],
+      "@id": "https://dominikphotofficial.lt/pl/biography/#dominik",
+      "name": "Dominik Šuškevič",
+      "jobTitle": "Fotograf i twórca wideo",
+      "image": "https://dominikphotofficial.lt/assets/dominik-portretas.jpg",
+      "url": "https://dominikphotofficial.lt/pl/biography/",
+      "award": "I miejsce w kategorii młodszej – 6. Międzynarodowy Festiwal Filmów Uczniowskich „Ąžuolynas” (FEST 2026)",
+      "worksFor": {
+        "@id": "https://dominikphotofficial.lt/#organization"
+      },
+      "sameAs": [
+        "https://www.instagram.com/dominikphotofficial/",
+        "https://www.youtube.com/@dominikphotofficial"
+      ],
+      "affiliation": {
+        "@type": "Organization",
+        "name": "DP Corporation"
+      }
+    },
+    {
+      "@type": "CollectionPage",
+      "@id": "https://dominikphotofficial.lt/pl/#webpage",
+      "url": "https://dominikphotofficial.lt/pl/",
+      "name": "Fotograf w Kownie | DP.PORTFOLIO – Sesje zdjęciowe i wideo",
+      "description": "Fotograf w Kownie i Święciankach: sesje portretowe, motoryzacyjne i eventowe od 15 €, bezpłatne zgłoszenia TFP oraz dłuższe materiały wideo.",
+      "inLanguage": "pl",
+      "isPartOf": {
+        "@id": "https://dominikphotofficial.lt/#website"
+      },
+      "about": {
+        "@id": "https://dominikphotofficial.lt/#organization"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://dominikphotofficial.lt/assets/paslaugos-02.jpg"
+      }
+    }
+  ]
 }
-    </script>
+</script>
 </head>
 <body class="has-hero hero-light">
     <!-- Google Tag Manager (noscript) -->

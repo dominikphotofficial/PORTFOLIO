@@ -1457,6 +1457,7 @@
         <div class="tabs" id="admin-tabs-nav">
             <button class="tab-btn active" id="tab-btn-tfp" data-tab="tfp" onclick="switchTab('tfp')">TFP Užklausos <span id="badge-tfp" class="tab-count">0</span></button>
             <button class="tab-btn" id="tab-btn-services" data-tab="services" onclick="switchTab('services')">Mokamos Paslaugos <span id="badge-services" class="tab-count">0</span></button>
+            <button class="tab-btn" id="tab-btn-client-links" data-tab="client-links" onclick="switchTab('client-links')">Klientų Anketos <span id="badge-client-links" class="tab-count">0</span></button>
             <button class="tab-btn" id="tab-btn-contacts" data-tab="contacts" onclick="switchTab('contacts')">Žinutės (Kontaktai) <span id="badge-contacts" class="tab-count">0</span></button>
             <button class="tab-btn" id="tab-btn-reviews" data-tab="reviews" onclick="switchTab('reviews')">Atsiliepimai</button>
             <button class="tab-btn" id="tab-btn-email-diag" data-tab="email-diag" onclick="switchTab('email-diag')">El. Pašto Būsena</button>
@@ -2240,6 +2241,8 @@
                 </div>
             </div>
         </div>
+
+        <div id="client-links-tab" class="tab-content"></div>
     </div>
 
     <!-- Modal: VMI Išlaidos Registravimas -->
@@ -2703,6 +2706,7 @@
         const TAB_LABELS_LT = {
             tfp: 'TFP Užklausos',
             services: 'Mokamos Paslaugos',
+            'client-links': 'Klientų Anketos',
             contacts: 'Žinutės (Kontaktai)',
             reviews: 'Atsiliepimai',
             'email-diag': 'El. Pašto Būsena',
@@ -3212,6 +3216,7 @@
 
             setDisplay('tab-btn-tfp', canSeeTfp);
             setDisplay('tab-btn-services', canSeeServices);
+            setDisplay('tab-btn-client-links', canSeeServices);
             setDisplay('tab-btn-contacts', canSeeContacts);
             setDisplay('tab-btn-reviews', canSeeReviews);
             setDisplay('tab-btn-email-diag', canSeeEmailDiag);
@@ -3251,6 +3256,7 @@
             const permittedMap = {
                 tfp: canSeeTfp,
                 services: canSeeServices,
+                'client-links': canSeeServices,
                 contacts: canSeeContacts,
                 reviews: canSeeReviews,
                 'email-diag': canSeeEmailDiag,
@@ -3498,7 +3504,7 @@
                 const canSeeSheets = isSuperAdmin || perms.includes('Google Sheets') || (!hasExplicitPerms && (role === 'accountant' || role === 'manager'));
 
                 if (canSeeTfp) loadTFPRequests();
-                if (canSeeServices) loadServiceRequests();
+                if (canSeeServices) { loadServiceRequests(); if (typeof window.initClientFormsAdmin === 'function') window.initClientFormsAdmin(); }
                 if (canSeeContacts) loadContactMessages();
                 if (canSeeReviews) loadReviews();
                 if (canSeeEmailDiag) loadMailDiagnostics();
@@ -4465,6 +4471,10 @@
                     showToast("Neturite teisės peržiūrėti paslaugų užsakymų!");
                     return;
                 }
+                if (tab === 'client-links' && !canSeeServices) {
+                    showToast("Neturite teisės valdyti klientų anketų nuorodų!");
+                    return;
+                }
             }
             document.querySelectorAll('.tab-btn[data-tab]').forEach(btn => btn.classList.remove('active'));
             document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
@@ -4488,6 +4498,7 @@
             if (menuBtn) menuBtn.classList.remove('is-open');
 
             if (tab === 'vmi') loadVmiSummary();
+            if (tab === 'client-links' && typeof window.initClientFormsAdmin === 'function') window.initClientFormsAdmin();
             if (tab === 'team') { loadTeamMembers(); loadAuditLogs(); }
             if (tab === 'sheets') initGoogleSheetsTab();
             if (tab === 'profile') initProfileTab();
@@ -9330,5 +9341,6 @@ Visi apskaitos žurnalo įrašai pagrįsti banko pavedimais bei išrašytomis s�
         };
     </script>
     <script src="/script.js"></script>
-<script type="module" src="/client-gallery-admin.js"></script></body>
+<script type="module" src="/client-gallery-admin.js"></script>
+<script type="module" src="/client-forms-admin.js"></script></body>
 </html>
