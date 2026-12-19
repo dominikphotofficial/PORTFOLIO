@@ -1,18 +1,26 @@
-// Shared featured reviews showcase (top of homepage), review card photo strips, and lightbox.
-// Supports all 5 languages (LT, EN, PL, RU, KR) with real-time Firestore sync + API fallback.
+// Personalized editorial reviews carousel (top of homepage), card decluttering, photo galleries & lightbox.
+// Supports LT, EN, PL, RU, KR with real-time Firestore sync + API fallback.
 
 import { db } from '/firebase-config.js';
 import { collection, query, where, limit, onSnapshot } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
 import { subscribeReviewsVisibility, fetchReviewsList } from '/reviews-manager.js';
 import { escapeReviewText, safeReviewLink } from '/review-render-utils.js';
 
+const AUTOPLAY_MS = 6500;
+const QUOTE_PREVIEW_LIMIT = 260;
+
 const LOCALE_COPY = {
     lt: {
-        kicker: 'Pasirinkti klientų atsiliepimai',
+        sectionTitle: 'Klientų atsiliepimai',
+        filterAll: 'Visi',
+        filterService: 'Paslaugos',
+        filterTfp: 'TFP',
         service: 'Mokama paslauga',
         tfp: 'TFP projektas',
         allReviews: 'Visi atsiliepimai',
-        profileLink: 'Originalus atsiliepimas',
+        profileLink: 'Profilis',
+        readMore: 'Skaityti daugiau',
+        readLess: 'Suskleisti',
         prev: 'Ankstesnis atsiliepimas',
         next: 'Kitas atsiliepimas',
         close: 'Uždaryti',
@@ -20,14 +28,20 @@ const LOCALE_COPY = {
         photoNext: 'Kita nuotrauka',
         photoAlt: 'Atsiliepimo nuotrauka',
         starsLabel: (n) => `${n} iš 5 žvaigždučių`,
-        openPhoto: 'Atidaryti nuotrauką'
+        openPhoto: 'Atidaryti nuotrauką',
+        intlLocale: 'lt-LT'
     },
     en: {
-        kicker: 'Featured Client Reviews',
-        service: 'Paid Service',
-        tfp: 'TFP Project',
+        sectionTitle: 'Client reviews',
+        filterAll: 'All',
+        filterService: 'Services',
+        filterTfp: 'TFP',
+        service: 'Paid service',
+        tfp: 'TFP project',
         allReviews: 'All reviews',
-        profileLink: 'View profile',
+        profileLink: 'Profile',
+        readMore: 'Read more',
+        readLess: 'Show less',
         prev: 'Previous review',
         next: 'Next review',
         close: 'Close',
@@ -35,14 +49,20 @@ const LOCALE_COPY = {
         photoNext: 'Next photo',
         photoAlt: 'Review photo',
         starsLabel: (n) => `${n} out of 5 stars`,
-        openPhoto: 'Open photo'
+        openPhoto: 'Open photo',
+        intlLocale: 'en-GB'
     },
     pl: {
-        kicker: 'Wyróżnione opinie klientów',
+        sectionTitle: 'Opinie klientów',
+        filterAll: 'Wszystkie',
+        filterService: 'Usługi',
+        filterTfp: 'TFP',
         service: 'Usługa płatna',
         tfp: 'Projekt TFP',
         allReviews: 'Wszystkie opinie',
-        profileLink: 'Zobacz profil',
+        profileLink: 'Profil',
+        readMore: 'Czytaj więcej',
+        readLess: 'Zwiń',
         prev: 'Poprzednia opinia',
         next: 'Następna opinia',
         close: 'Zamknij',
@@ -50,14 +70,20 @@ const LOCALE_COPY = {
         photoNext: 'Następne zdjęcie',
         photoAlt: 'Zdjęcie z opinii',
         starsLabel: (n) => `${n} z 5 gwiazdek`,
-        openPhoto: 'Otwórz zdjęcie'
+        openPhoto: 'Otwórz zdjęcie',
+        intlLocale: 'pl-PL'
     },
     ru: {
-        kicker: 'Избранные отзывы клиентов',
+        sectionTitle: 'Отзывы клиентов',
+        filterAll: 'Все',
+        filterService: 'Услуги',
+        filterTfp: 'TFP',
         service: 'Платная услуга',
         tfp: 'TFP проект',
         allReviews: 'Все отзывы',
-        profileLink: 'Открыть профиль',
+        profileLink: 'Профиль',
+        readMore: 'Читать далее',
+        readLess: 'Свернуть',
         prev: 'Предыдущий отзыв',
         next: 'Следующий отзыв',
         close: 'Закрыть',
@@ -65,14 +91,20 @@ const LOCALE_COPY = {
         photoNext: 'Следующее фото',
         photoAlt: 'Фотография к отзыву',
         starsLabel: (n) => `${n} из 5 звёзд`,
-        openPhoto: 'Открыть фото'
+        openPhoto: 'Открыть фото',
+        intlLocale: 'ru-RU'
     },
     kr: {
-        kicker: '주요 고객 후기',
+        sectionTitle: '고객 후기',
+        filterAll: '전체',
+        filterService: '유료 촬영',
+        filterTfp: 'TFP',
         service: '유료 촬영',
         tfp: 'TFP 프로젝트',
-        allReviews: '전체 후기 보기',
-        profileLink: '프로필 보기',
+        allReviews: '전체 후기',
+        profileLink: '프로필',
+        readMore: '더 보기',
+        readLess: '접기',
         prev: '이전 후기',
         next: '다음 후기',
         close: '닫기',
@@ -80,7 +112,8 @@ const LOCALE_COPY = {
         photoNext: '다음 사진',
         photoAlt: '후기 사진',
         starsLabel: (n) => `5점 만점에 ${n}점`,
-        openPhoto: '사진 크게 보기'
+        openPhoto: '사진 크게 보기',
+        intlLocale: 'ko-KR'
     }
 };
 
@@ -119,294 +152,411 @@ function normalizeMatchText(str) {
         .toLowerCase();
 }
 
+function isRedundantTag(tag, type) {
+    const norm = normalizeMatchText(tag);
+    if (!norm || norm === '-') return true;
+    const generic = new Set([
+        'tfp', 'tfp projektas', 'tfp fotosesija', 'tfp project', 'tfp session',
+        'projekt tfp', 'sesja tfp', 'tfp проект', 'tfp фотосессия', 'tfp 프로젝트',
+        'mokama paslauga', 'individuali fotosesija', 'fotosesija', 'paid service',
+        'usługa płatna', 'платная услуга', '유료 촬영'
+    ]);
+    if (generic.has(norm)) return true;
+    if (type === 'tfp' && norm.startsWith('tfp') && norm.length < 18) return true;
+    return false;
+}
+
+function formatShortDate(rawDate, intlLocale) {
+    const str = String(rawDate || '').trim();
+    if (!str) return '';
+    const m = str.match(/^(\d{4})-(\d{2})(?:-\d{2})?$/);
+    if (!m) return str;
+    try {
+        const dt = new Date(Number(m[1]), Number(m[2]) - 1, 1);
+        return new Intl.DateTimeFormat(intlLocale, { year: 'numeric', month: 'short' }).format(dt);
+    } catch {
+        return `${m[1]}-${m[2]}`;
+    }
+}
+
+function getReviewTimestamp(rev) {
+    if (rev?.createdAt?.toDate) return rev.createdAt.toDate().getTime();
+    const t = Date.parse(rev?.createdAt || rev?.date || '');
+    return Number.isFinite(t) ? t : 0;
+}
+
+function sortCurated(list) {
+    return [...list].sort((a, b) => {
+        const aFeat = a.featured === true ? 1 : 0;
+        const bFeat = b.featured === true ? 1 : 0;
+        if (aFeat !== bFeat) return bFeat - aFeat;
+        const ao = typeof a.featuredOrder === 'number' ? a.featuredOrder : 999;
+        const bo = typeof b.featuredOrder === 'number' ? b.featuredOrder : 999;
+        if (ao !== bo) return ao - bo;
+        const aPhoto = getPhotos(a).length > 0 ? 1 : 0;
+        const bPhoto = getPhotos(b).length > 0 ? 1 : 0;
+        if (aPhoto !== bPhoto) return bPhoto - aPhoto;
+        const aRate = parseInt(a.rating, 10) || 5;
+        const bRate = parseInt(b.rating, 10) || 5;
+        if (aRate !== bRate) return bRate - aRate;
+        return getReviewTimestamp(b) - getReviewTimestamp(a);
+    });
+}
+
 function injectStyles() {
     if (document.getElementById('dp-reviews-showcase-styles')) return;
     const style = document.createElement('style');
     style.id = 'dp-reviews-showcase-styles';
     style.textContent = `
-        .dp-featured-reviews {
+        .dp-rev-carousel {
             position: relative;
-            margin: clamp(28px, 4.5vw, 52px) 0 clamp(32px, 5vw, 60px);
+            margin: clamp(24px, 4vw, 44px) 0 clamp(28px, 4.5vw, 52px);
             background: var(--bg-soft, #fafaf8);
             border: 1px solid var(--border, #e8e8e8);
-            border-top: 2px solid var(--accent, #113939);
             border-radius: var(--radius, 2px);
-            padding: clamp(24px, 4vw, 44px);
             overflow: hidden;
         }
-        .dp-featured-reviews[hidden] {
+        .dp-rev-carousel[hidden] {
             display: none !important;
         }
-        .dp-featured-head {
+        .dp-rev-bar {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 16px;
-            padding-bottom: 18px;
-            margin-bottom: clamp(20px, 3vw, 32px);
+            flex-wrap: wrap;
+            gap: 12px 20px;
+            padding: 14px clamp(20px, 3.5vw, 36px);
             border-bottom: 1px solid var(--border, #e8e8e8);
+            background: var(--bg, #ffffff);
         }
-        .dp-featured-kicker {
-            display: inline-flex;
+        .dp-rev-bar-left {
+            display: flex;
             align-items: center;
-            gap: 10px;
-            font-size: 0.7rem;
-            letter-spacing: 0.24em;
-            text-transform: uppercase;
+            gap: 14px;
+            flex-wrap: wrap;
+            min-width: 0;
+        }
+        .dp-rev-title {
+            font-size: 0.92rem;
             font-weight: 600;
-            color: var(--accent, #113939);
+            color: var(--text, #1a1a1a);
+            letter-spacing: -0.01em;
+            white-space: nowrap;
         }
-        .dp-featured-kicker::before {
-            content: '';
-            display: inline-block;
-            width: 22px;
-            height: 1px;
-            background: #b99e78;
-        }
-        .dp-featured-controls {
+        .dp-rev-summary {
             display: inline-flex;
             align-items: center;
-            gap: 10px;
-        }
-        .dp-featured-counter {
-            font-size: 0.75rem;
-            letter-spacing: 0.14em;
+            gap: 6px;
+            font-size: 0.82rem;
             color: var(--text-muted, #6b6b6b);
             font-variant-numeric: tabular-nums;
-            min-width: 52px;
-            text-align: center;
+            white-space: nowrap;
         }
-        .dp-featured-nav-btn {
+        .dp-rev-summary svg {
+            width: 13px;
+            height: 13px;
+            color: var(--accent, #113939);
+            fill: currentColor;
+        }
+        .dp-rev-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .dp-rev-tabs {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px;
+            background: #f1f2f0;
+            border-radius: 2px;
+            gap: 2px;
+        }
+        .dp-rev-tab {
+            border: 0;
+            background: transparent;
+            color: var(--text-muted, #6b6b6b);
+            font-size: 0.78rem;
+            font-weight: 500;
+            padding: 5px 11px;
+            border-radius: 2px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 160ms ease, color 160ms ease;
+        }
+        .dp-rev-tab:hover {
+            color: var(--text, #1a1a1a);
+        }
+        .dp-rev-tab.is-active {
+            background: #ffffff;
+            color: var(--accent, #113939);
+            font-weight: 600;
+        }
+        .dp-rev-tab:focus-visible,
+        .dp-rev-arrow:focus-visible,
+        .dp-rev-dot:focus-visible,
+        .dp-rev-expand:focus-visible,
+        .dp-rev-photo-tile:focus-visible,
+        .dp-rev-photo-btn:focus-visible {
+            outline: 2px solid var(--accent, #113939);
+            outline-offset: 2px;
+        }
+        .dp-rev-arrows {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .dp-rev-arrow {
             width: 34px;
             height: 34px;
             border: 1px solid var(--border, #e8e8e8);
-            border-radius: var(--radius, 2px);
+            border-radius: 2px;
             background: var(--bg, #ffffff);
             color: var(--text, #1a1a1a);
             display: inline-flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            transition: border-color 180ms ease, background 180ms ease, color 180ms ease;
+            transition: border-color 160ms ease, background 160ms ease, color 160ms ease;
         }
-        .dp-featured-nav-btn:hover {
+        .dp-rev-arrow:hover {
             border-color: var(--accent, #113939);
             background: var(--accent, #113939);
             color: #ffffff;
         }
-        .dp-featured-nav-btn:focus-visible {
-            outline: 2px solid var(--accent, #113939);
-            outline-offset: 2px;
+        .dp-rev-viewport {
+            overflow: hidden;
+            touch-action: pan-y;
+            cursor: default;
         }
-        .dp-featured-stage {
+        .dp-rev-viewport.is-draggable {
+            cursor: grab;
+        }
+        .dp-rev-viewport.is-dragging {
+            cursor: grabbing;
+            user-select: none;
+        }
+        .dp-rev-track {
+            display: flex;
+            align-items: stretch;
+            will-change: transform;
+            transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .dp-rev-track.is-dragging {
+            transition: none;
+        }
+        .dp-rev-slide {
+            flex: 0 0 100%;
+            min-width: 100%;
+            box-sizing: border-box;
+            padding: clamp(22px, 3.8vw, 40px) clamp(20px, 3.5vw, 36px);
             display: grid;
             grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-            gap: clamp(24px, 4vw, 48px);
+            gap: clamp(20px, 3.6vw, 44px);
             align-items: center;
         }
-        .dp-featured-stage--solo {
+        .dp-rev-slide--solo {
             grid-template-columns: minmax(0, 1fr);
-            max-width: 820px;
-            margin: 0 auto;
             text-align: center;
         }
-        .dp-featured-stage--solo .dp-featured-meta,
-        .dp-featured-stage--solo .dp-featured-footer,
-        .dp-featured-stage--solo .dp-featured-author {
+        .dp-rev-slide--solo .dp-rev-slide-copy {
+            max-width: 780px;
+            margin: 0 auto;
+            align-items: center;
+        }
+        .dp-rev-slide--solo .dp-rev-slide-meta,
+        .dp-rev-slide--solo .dp-rev-slide-foot,
+        .dp-rev-slide--solo .dp-rev-author {
             justify-content: center;
         }
-        .dp-featured-stage--solo .dp-featured-quote::before {
-            display: none;
-        }
-        .dp-featured-copy {
+        .dp-rev-slide-copy {
             display: flex;
             flex-direction: column;
-            gap: clamp(14px, 2vw, 22px);
-            animation: dpFeaturedFade 320ms ease;
+            gap: 16px;
+            min-width: 0;
         }
-        @keyframes dpFeaturedFade {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            .dp-featured-copy,
-            .dp-featured-photo img,
-            .dp-rev-photo-btn img {
-                animation: none !important;
-                transition: none !important;
-            }
-        }
-        .dp-featured-meta {
+        .dp-rev-slide-meta {
             display: flex;
             align-items: center;
             flex-wrap: wrap;
-            gap: 12px;
+            gap: 8px 12px;
+            font-size: 0.8rem;
+            color: var(--text-muted, #6b6b6b);
         }
-        .dp-featured-stars {
+        .dp-rev-stars {
             display: inline-flex;
             align-items: center;
-            gap: 3px;
+            gap: 2px;
             color: var(--accent, #113939);
         }
-        .dp-featured-stars svg {
+        .dp-rev-stars svg {
             width: 14px;
             height: 14px;
             fill: currentColor;
             stroke: currentColor;
             stroke-width: 1;
         }
-        .dp-featured-stars svg.is-empty {
+        .dp-rev-stars svg.is-empty {
             fill: none;
-            opacity: 0.35;
+            opacity: 0.3;
         }
-        .dp-featured-type {
-            font-size: 0.72rem;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            color: var(--text-muted, #6b6b6b);
-            padding-left: 12px;
-            border-left: 1px solid #d7d4cd;
+        .dp-rev-quote-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
         }
-        .dp-featured-quote {
+        .dp-rev-quote {
             margin: 0;
             font-family: var(--font-serif, "Cormorant Garamond", Georgia, serif);
-            font-size: clamp(1.42rem, 2.45vw, 2.12rem);
-            line-height: 1.38;
+            font-size: clamp(1.32rem, 2.25vw, 1.92rem);
+            line-height: 1.4;
             font-weight: 500;
             color: var(--text, #1a1a1a);
-            letter-spacing: -0.005em;
             overflow-wrap: anywhere;
         }
-        .dp-featured-footer {
+        .dp-rev-expand {
+            align-self: flex-start;
+            border: 0;
+            background: transparent;
+            padding: 0;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--accent, #113939);
+            cursor: pointer;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+        .dp-rev-slide--solo .dp-rev-expand {
+            align-self: center;
+        }
+        .dp-rev-slide-foot {
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 16px;
-            padding-top: 18px;
+            gap: 12px 20px;
+            padding-top: 14px;
             border-top: 1px solid var(--border, #e8e8e8);
+            width: 100%;
         }
-        .dp-featured-author {
+        .dp-rev-author {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 11px;
         }
-        .dp-featured-avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: var(--radius, 2px);
+        .dp-rev-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 2px;
             background: var(--accent, #113939);
             color: #ffffff;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             font-weight: 600;
             flex-shrink: 0;
         }
-        .dp-featured-author-name {
+        .dp-rev-author-name {
             display: block;
-            font-size: 0.92rem;
+            font-size: 0.9rem;
             font-weight: 600;
             color: var(--text, #1a1a1a);
-            line-height: 1.3;
+            line-height: 1.25;
         }
-        .dp-featured-author-tag {
+        .dp-rev-author-sub {
             display: block;
             font-size: 0.78rem;
             color: var(--text-muted, #6b6b6b);
-            line-height: 1.35;
+            line-height: 1.3;
         }
-        .dp-featured-links {
+        .dp-rev-links {
             display: inline-flex;
             align-items: center;
-            gap: 18px;
-            flex-wrap: wrap;
+            gap: 16px;
         }
-        .dp-featured-link {
-            font-size: 0.78rem;
-            font-weight: 600;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
+        .dp-rev-link {
+            font-size: 0.8rem;
+            font-weight: 500;
             color: var(--accent, #113939);
             text-decoration: none;
             border-bottom: 1px solid transparent;
-            padding-bottom: 2px;
-            transition: border-color 180ms ease;
+            padding-bottom: 1px;
+            white-space: nowrap;
+            transition: border-color 160ms ease;
         }
-        .dp-featured-link:hover {
+        .dp-rev-link:hover {
             border-bottom-color: var(--accent, #113939);
         }
-        .dp-featured-gallery {
+        .dp-rev-gallery {
             display: grid;
-            gap: 10px;
-            animation: dpFeaturedFade 360ms ease;
+            gap: 8px;
         }
-        .dp-featured-gallery[data-count="1"] {
+        .dp-rev-gallery[data-count="1"] {
             grid-template-columns: 1fr;
         }
-        .dp-featured-gallery[data-count="2"] {
+        .dp-rev-gallery[data-count="2"] {
             grid-template-columns: 1fr 1fr;
         }
-        .dp-featured-gallery[data-count="3"] {
+        .dp-rev-gallery[data-count="3"] {
             grid-template-columns: 1.15fr 0.85fr;
             grid-template-rows: 1fr 1fr;
         }
-        .dp-featured-gallery[data-count="3"] .dp-featured-photo:first-child {
+        .dp-rev-gallery[data-count="3"] .dp-rev-photo-tile:first-child {
             grid-row: 1 / span 2;
         }
-        .dp-featured-gallery[data-count="4"] {
+        .dp-rev-gallery[data-count="4"] {
             grid-template-columns: 1fr 1fr;
         }
-        .dp-featured-photo {
+        .dp-rev-photo-tile {
             display: block;
             padding: 0;
             margin: 0;
             border: 1px solid var(--border, #e8e8e8);
-            border-radius: var(--radius, 2px);
-            background: #f2f2ef;
+            border-radius: 2px;
+            background: #efefeb;
             overflow: hidden;
             cursor: zoom-in;
-            position: relative;
             aspect-ratio: 4 / 5;
         }
-        .dp-featured-gallery[data-count="1"] .dp-featured-photo {
+        .dp-rev-gallery[data-count="1"] .dp-rev-photo-tile {
             aspect-ratio: 4 / 3;
-            max-height: 390px;
+            max-height: 320px;
             width: 100%;
         }
-        .dp-featured-gallery[data-count="3"] .dp-featured-photo:not(:first-child),
-        .dp-featured-gallery[data-count="4"] .dp-featured-photo {
+        .dp-rev-gallery[data-count="3"] .dp-rev-photo-tile:not(:first-child),
+        .dp-rev-gallery[data-count="4"] .dp-rev-photo-tile {
             aspect-ratio: 4 / 3;
         }
-        .dp-featured-gallery[data-count="3"] .dp-featured-photo:first-child {
+        .dp-rev-gallery[data-count="3"] .dp-rev-photo-tile:first-child {
             aspect-ratio: auto;
             height: 100%;
-            min-height: 260px;
+            min-height: 220px;
         }
-        .dp-featured-photo img {
+        .dp-rev-photo-tile img {
             width: 100%;
             height: 100%;
             display: block;
             object-fit: cover;
-            transition: transform 420ms var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+            transition: transform 360ms ease;
         }
-        .dp-featured-photo:hover img {
+        .dp-rev-photo-tile:hover img {
             transform: scale(1.035);
         }
-        .dp-featured-photo:focus-visible {
-            outline: 2px solid var(--accent, #113939);
-            outline-offset: 2px;
-        }
-        .dp-featured-dots {
+        .dp-rev-footer-nav {
             display: flex;
             align-items: center;
-            justify-content: center;
-            gap: 8px;
-            margin-top: 22px;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 0 clamp(20px, 3.5vw, 36px) 16px;
         }
-        .dp-featured-dot {
-            width: 18px;
+        .dp-rev-dots {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .dp-rev-dot {
+            width: 16px;
             height: 2px;
             padding: 0;
             border: 0;
@@ -414,43 +564,58 @@ function injectStyles() {
             cursor: pointer;
             transition: width 220ms ease, background 220ms ease;
         }
-        .dp-featured-dot.is-active {
-            width: 34px;
+        .dp-rev-dot.is-active {
+            width: 30px;
             background: var(--accent, #113939);
         }
+        .dp-rev-progress {
+            height: 2px;
+            width: 100%;
+            background: rgba(17, 57, 57, 0.08);
+            overflow: hidden;
+        }
+        .dp-rev-progress-fill {
+            height: 100%;
+            width: 100%;
+            background: var(--accent, #113939);
+            transform-origin: left center;
+            transform: scaleX(0);
+        }
+        @keyframes dpRevProgress {
+            from { transform: scaleX(0); }
+            to { transform: scaleX(1); }
+        }
+        .dp-rev-progress-fill.is-running {
+            animation: dpRevProgress ${AUTOPLAY_MS}ms linear forwards;
+        }
+        .dp-rev-progress-fill.is-paused {
+            animation-play-state: paused;
+        }
 
-        /* Review card photo strip (used on Home, Services, and TFP cards) */
+        /* Review card photo strip (Home, Services, TFP cards) */
         .dp-rev-photos-strip {
             display: grid;
             gap: 6px;
-            margin: 12px 0 4px;
+            margin: 10px 0 2px;
         }
-        .dp-rev-photos-strip[data-count="1"] {
-            grid-template-columns: 1fr;
-        }
-        .dp-rev-photos-strip[data-count="2"] {
-            grid-template-columns: repeat(2, 1fr);
-        }
-        .dp-rev-photos-strip[data-count="3"] {
-            grid-template-columns: repeat(3, 1fr);
-        }
-        .dp-rev-photos-strip[data-count="4"] {
-            grid-template-columns: repeat(4, 1fr);
-        }
+        .dp-rev-photos-strip[data-count="1"] { grid-template-columns: 1fr; }
+        .dp-rev-photos-strip[data-count="2"] { grid-template-columns: repeat(2, 1fr); }
+        .dp-rev-photos-strip[data-count="3"] { grid-template-columns: repeat(3, 1fr); }
+        .dp-rev-photos-strip[data-count="4"] { grid-template-columns: repeat(4, 1fr); }
         .dp-rev-photo-btn {
             display: block;
             padding: 0;
             margin: 0;
             border: 1px solid var(--border, #e8e8e8);
-            border-radius: var(--radius, 2px);
+            border-radius: 2px;
             overflow: hidden;
-            background: #f2f2ef;
+            background: #efefeb;
             aspect-ratio: 4 / 3;
             cursor: zoom-in;
         }
         .dp-rev-photos-strip[data-count="1"] .dp-rev-photo-btn {
             aspect-ratio: 16 / 10;
-            max-height: 220px;
+            max-height: 200px;
             width: 100%;
         }
         .dp-rev-photo-btn img {
@@ -458,17 +623,18 @@ function injectStyles() {
             height: 100%;
             display: block;
             object-fit: cover;
-            transition: transform 320ms ease;
+            transition: transform 280ms ease;
         }
         .dp-rev-photo-btn:hover img {
             transform: scale(1.04);
         }
-        .dp-rev-photo-btn:focus-visible {
-            outline: 2px solid var(--accent, #113939);
-            outline-offset: 2px;
+
+        /* Hide redundant duplicate session note injected by existing inline scripts */
+        .review-session-note.is-redundant {
+            display: none;
         }
 
-        /* Lightbox overlay */
+        /* Lightbox */
         .dp-rev-lightbox {
             position: fixed;
             inset: 0;
@@ -507,7 +673,6 @@ function injectStyles() {
             color: rgba(255, 255, 255, 0.85);
             font-size: 0.85rem;
             text-align: center;
-            letter-spacing: 0.02em;
         }
         .dp-rev-lightbox-close,
         .dp-rev-lightbox-prev,
@@ -523,38 +688,35 @@ function injectStyles() {
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            transition: background 180ms ease;
+            transition: background 160ms ease;
         }
         .dp-rev-lightbox-close:hover,
         .dp-rev-lightbox-prev:hover,
         .dp-rev-lightbox-next:hover {
             background: rgba(255, 255, 255, 0.2);
         }
-        .dp-rev-lightbox-close {
-            top: 20px;
-            right: 20px;
-        }
-        .dp-rev-lightbox-prev {
-            left: 18px;
-            top: 50%;
-            transform: translateY(-50%);
-        }
-        .dp-rev-lightbox-next {
-            right: 18px;
-            top: 50%;
-            transform: translateY(-50%);
+        .dp-rev-lightbox-close { top: 20px; right: 20px; }
+        .dp-rev-lightbox-prev { left: 18px; top: 50%; transform: translateY(-50%); }
+        .dp-rev-lightbox-next { right: 18px; top: 50%; transform: translateY(-50%); }
+
+        @media (prefers-reduced-motion: reduce) {
+            .dp-rev-track,
+            .dp-rev-photo-tile img,
+            .dp-rev-photo-btn img,
+            .dp-rev-dot {
+                transition: none !important;
+            }
+            .dp-rev-progress {
+                display: none !important;
+            }
         }
         @media (max-width: 820px) {
-            .dp-featured-stage {
+            .dp-rev-slide {
                 grid-template-columns: 1fr;
-                gap: 22px;
+                gap: 20px;
             }
-            .dp-featured-gallery[data-count="3"] .dp-featured-photo:first-child {
-                min-height: 200px;
-            }
-            .dp-featured-head {
-                flex-wrap: wrap;
-                gap: 10px;
+            .dp-rev-gallery[data-count="3"] .dp-rev-photo-tile:first-child {
+                min-height: 180px;
             }
             .dp-rev-photos-strip[data-count="4"] {
                 grid-template-columns: repeat(2, 1fr);
@@ -566,7 +728,7 @@ function injectStyles() {
     document.head.appendChild(style);
 }
 
-// Accessible lightbox state
+// Accessible lightbox
 let lightboxState = { photos: [], index: 0, caption: '' };
 let lightboxEl = null;
 
@@ -607,9 +769,7 @@ function ensureLightbox(copy) {
     el.querySelector('.dp-rev-lightbox-close').addEventListener('click', close);
     el.querySelector('.dp-rev-lightbox-prev').addEventListener('click', () => step(-1));
     el.querySelector('.dp-rev-lightbox-next').addEventListener('click', () => step(1));
-    el.addEventListener('click', (e) => {
-        if (e.target === el) close();
-    });
+    el.addEventListener('click', (e) => { if (e.target === el) close(); });
     document.addEventListener('keydown', (e) => {
         if (!el.classList.contains('is-open')) return;
         if (e.key === 'Escape') close();
@@ -627,8 +787,7 @@ function renderLightboxContent() {
     const cap = lightboxEl.querySelector('.dp-rev-lightbox-caption');
     const prevBtn = lightboxEl.querySelector('.dp-rev-lightbox-prev');
     const nextBtn = lightboxEl.querySelector('.dp-rev-lightbox-next');
-    const url = lightboxState.photos[lightboxState.index] || '';
-    img.src = url;
+    img.src = lightboxState.photos[lightboxState.index] || '';
     const multi = lightboxState.photos.length > 1;
     prevBtn.style.display = multi ? 'inline-flex' : 'none';
     nextBtn.style.display = multi ? 'inline-flex' : 'none';
@@ -656,19 +815,41 @@ function starsSvgMarkup(count) {
 function initShowcase() {
     const lang = detectLang();
     const copy = LOCALE_COPY[lang] || LOCALE_COPY.lt;
+    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     injectStyles();
 
     const isHome = Boolean(document.getElementById('home-reviews-container'));
     const isServices = Boolean(document.getElementById('reviews-grid'));
     const isTfp = Boolean(document.getElementById('tfp-reviews-grid'));
-
     if (!isHome && !isServices && !isTfp) return;
 
     let reviews = [];
     let visibleFlag = true;
     let snapshotReceived = false;
+    let activeFilter = 'all';
     let activeSlide = 0;
+    let currentSlides = [];
     let featuredEl = null;
+    let autoplayTimer = null;
+    let isPaused = false;
+    let isExpandedOpen = false;
+    let expandedSet = new Set();
+
+    function getFeaturedPool() {
+        const approved = reviews.filter(r => r && r.visible === true);
+        if (!approved.length) return [];
+        const pinned = approved.filter(r => r.featured === true);
+        // Logical personalization: use curated pinned reviews if admin selected any;
+        // otherwise surface up to 6 best published reviews so the top carousel works seamlessly.
+        const base = pinned.length > 0 ? pinned : approved;
+        return sortCurated(base).slice(0, 8);
+    }
+
+    function getFilteredSlides(pool) {
+        if (activeFilter === 'service') return pool.filter(r => r.type !== 'tfp');
+        if (activeFilter === 'tfp') return pool.filter(r => r.type === 'tfp');
+        return pool;
+    }
 
     function getFeaturedHost() {
         if (!isHome) return null;
@@ -676,8 +857,9 @@ function initShowcase() {
         if (existing) return existing;
         const section = document.createElement('section');
         section.id = 'featured-reviews-top';
-        section.className = 'dp-featured-reviews';
-        section.setAttribute('aria-label', copy.kicker);
+        section.className = 'dp-rev-carousel';
+        section.setAttribute('aria-label', copy.sectionTitle);
+        section.setAttribute('aria-roledescription', 'carousel');
         section.hidden = true;
 
         const targetAnchor = document.getElementById('collab-spotlight') || document.getElementById('services-overview');
@@ -691,129 +873,317 @@ function initShowcase() {
         return section;
     }
 
+    function stopAutoplay() {
+        if (autoplayTimer) {
+            clearInterval(autoplayTimer);
+            autoplayTimer = null;
+        }
+        const fill = featuredEl?.querySelector('.dp-rev-progress-fill');
+        if (fill) fill.classList.add('is-paused');
+    }
+
+    function restartProgressBar() {
+        const fill = featuredEl?.querySelector('.dp-rev-progress-fill');
+        if (!fill) return;
+        fill.classList.remove('is-running', 'is-paused');
+        if (reducedMotion || currentSlides.length <= 1) return;
+        // Restart animation cleanly
+        void fill.offsetWidth;
+        fill.classList.add('is-running');
+        if (isPaused || isExpandedOpen) fill.classList.add('is-paused');
+    }
+
+    function startAutoplay() {
+        stopAutoplay();
+        if (reducedMotion || isPaused || isExpandedOpen || currentSlides.length <= 1) return;
+        restartProgressBar();
+        autoplayTimer = setInterval(() => {
+            if (document.hidden || isPaused || isExpandedOpen || currentSlides.length <= 1) return;
+            goToSlide(activeSlide + 1);
+        }, AUTOPLAY_MS);
+    }
+
+    function goToSlide(nextIndex) {
+        if (!featuredEl || currentSlides.length === 0) return;
+        activeSlide = (nextIndex + currentSlides.length) % currentSlides.length;
+        const track = featuredEl.querySelector('.dp-rev-track');
+        if (track) {
+            track.style.transform = `translate3d(-${activeSlide * 100}%, 0, 0)`;
+        }
+        featuredEl.querySelectorAll('.dp-rev-dot').forEach((dot, idx) => {
+            dot.classList.toggle('is-active', idx === activeSlide);
+            dot.setAttribute('aria-selected', idx === activeSlide ? 'true' : 'false');
+        });
+        restartProgressBar();
+    }
+
     function renderFeaturedTop() {
         if (!isHome) return;
         featuredEl = featuredEl || getFeaturedHost();
         if (!featuredEl) return;
 
-        const featuredList = reviews
-            .filter(r => r && r.visible === true && r.featured === true)
-            .sort((a, b) => {
-                const ao = typeof a.featuredOrder === 'number' ? a.featuredOrder : 999;
-                const bo = typeof b.featuredOrder === 'number' ? b.featuredOrder : 999;
-                if (ao !== bo) return ao - bo;
-                return String(b.date || '').localeCompare(String(a.date || ''));
-            });
+        stopAutoplay();
+        const pool = getFeaturedPool();
 
-        if (!visibleFlag || featuredList.length === 0) {
+        if (!visibleFlag || pool.length === 0) {
             featuredEl.hidden = true;
             featuredEl.innerHTML = '';
+            currentSlides = [];
             return;
         }
 
-        if (activeSlide >= featuredList.length) activeSlide = 0;
-        const rev = featuredList[activeSlide];
-        const photos = getPhotos(rev);
-        const multi = featuredList.length > 1;
-        const stars = Math.max(1, Math.min(5, parseInt(rev.rating, 10) || 5));
-        const name = String(rev.clientName || '').trim() || 'DP';
-        const initial = name.charAt(0).toUpperCase();
-        const typeLabel = rev.type === 'tfp' ? copy.tfp : copy.service;
-        const tag = String(rev.sessionTag || '').trim();
-        const date = String(rev.date || '').trim();
-        const subMeta = [tag || typeLabel, date].filter(Boolean).join(' · ');
-        const safeLink = safeReviewLink(rev.reviewLink);
-        const comment = String(rev.comment || rev.reviewText || '').trim();
+        const hasService = pool.some(r => r.type !== 'tfp');
+        const hasTfp = pool.some(r => r.type === 'tfp');
+        const showTabs = hasService && hasTfp;
+        if (!showTabs) activeFilter = 'all';
 
-        const controlsHtml = multi ? `
-            <div class="dp-featured-controls">
-                <button type="button" class="dp-featured-nav-btn" data-feat-prev aria-label="${escapeReviewText(copy.prev)}">
+        currentSlides = getFilteredSlides(pool);
+        if (!currentSlides.length) {
+            activeFilter = 'all';
+            currentSlides = pool;
+        }
+        if (activeSlide >= currentSlides.length) activeSlide = 0;
+
+        // Average rating summary (only when >= 2 reviews)
+        const rated = pool.map(r => parseInt(r.rating, 10)).filter(n => n >= 1 && n <= 5);
+        const avg = rated.length ? (rated.reduce((s, n) => s + n, 0) / rated.length).toFixed(1).replace('.', lang === 'lt' || lang === 'pl' || lang === 'ru' ? ',' : '.') : '';
+        const summaryHtml = pool.length >= 2 && avg ? `
+            <span class="dp-rev-summary">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                ${escapeReviewText(avg)} &middot; ${pool.length}
+            </span>
+        ` : '';
+
+        const tabsHtml = showTabs ? `
+            <div class="dp-rev-tabs" role="tablist" aria-label="${escapeReviewText(copy.sectionTitle)}">
+                <button type="button" class="dp-rev-tab ${activeFilter === 'all' ? 'is-active' : ''}" data-rev-tab="all" role="tab" aria-selected="${activeFilter === 'all'}">${escapeReviewText(copy.filterAll)}</button>
+                <button type="button" class="dp-rev-tab ${activeFilter === 'service' ? 'is-active' : ''}" data-rev-tab="service" role="tab" aria-selected="${activeFilter === 'service'}">${escapeReviewText(copy.filterService)}</button>
+                <button type="button" class="dp-rev-tab ${activeFilter === 'tfp' ? 'is-active' : ''}" data-rev-tab="tfp" role="tab" aria-selected="${activeFilter === 'tfp'}">${escapeReviewText(copy.filterTfp)}</button>
+            </div>
+        ` : '';
+
+        const multi = currentSlides.length > 1;
+        const arrowsHtml = multi ? `
+            <div class="dp-rev-arrows">
+                <button type="button" class="dp-rev-arrow" data-feat-prev aria-label="${escapeReviewText(copy.prev)}">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
                 </button>
-                <span class="dp-featured-counter">${String(activeSlide + 1).padStart(2, '0')} / ${String(featuredList.length).padStart(2, '0')}</span>
-                <button type="button" class="dp-featured-nav-btn" data-feat-next aria-label="${escapeReviewText(copy.next)}">
+                <button type="button" class="dp-rev-arrow" data-feat-next aria-label="${escapeReviewText(copy.next)}">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
                 </button>
             </div>
         ` : '';
 
-        const galleryHtml = photos.length ? `
-            <div class="dp-featured-gallery" data-count="${photos.length}">
-                ${photos.map((url, idx) => `
-                    <button type="button" class="dp-featured-photo" data-feat-photo="${idx}" aria-label="${escapeReviewText(copy.openPhoto)} ${idx + 1}">
-                        <img src="${escapeReviewText(url)}" alt="${escapeReviewText(copy.photoAlt)} — ${escapeReviewText(name)}" loading="lazy">
-                    </button>
-                `).join('')}
-            </div>
-        ` : '';
+        const slidesHtml = currentSlides.map((rev, sIdx) => {
+            const photos = getPhotos(rev);
+            const stars = Math.max(1, Math.min(5, parseInt(rev.rating, 10) || 5));
+            const name = String(rev.clientName || '').trim() || 'DP';
+            const initial = name.charAt(0).toUpperCase();
+            const typeLabel = rev.type === 'tfp' ? copy.tfp : copy.service;
+            const rawTag = String(rev.sessionTag || '').trim();
+            const cleanTag = isRedundantTag(rawTag, rev.type) ? '' : rawTag;
+            const niceDate = formatShortDate(rev.date, copy.intlLocale);
+            const metaLine = [typeLabel, niceDate].filter(Boolean).join(' · ');
+            const safeLink = safeReviewLink(rev.reviewLink);
+            const fullComment = String(rev.comment || rev.reviewText || '').trim();
+            const key = rev.id || `${name}_${sIdx}`;
+            const isLong = fullComment.length > QUOTE_PREVIEW_LIMIT;
+            const expanded = expandedSet.has(key);
+            const displayComment = (isLong && !expanded)
+                ? fullComment.slice(0, QUOTE_PREVIEW_LIMIT).replace(/\s+\S*$/, '') + '…'
+                : fullComment;
 
-        const dotsHtml = multi ? `
-            <div class="dp-featured-dots" role="tablist" aria-label="${escapeReviewText(copy.kicker)}">
-                ${featuredList.map((_, idx) => `
-                    <button type="button" class="dp-featured-dot ${idx === activeSlide ? 'is-active' : ''}" data-feat-dot="${idx}" aria-label="${idx + 1}"></button>
-                `).join('')}
+            const galleryHtml = photos.length ? `
+                <div class="dp-rev-gallery" data-count="${photos.length}">
+                    ${photos.map((url, pIdx) => `
+                        <button type="button" class="dp-rev-photo-tile" data-slide-idx="${sIdx}" data-photo-idx="${pIdx}" aria-label="${escapeReviewText(copy.openPhoto)} ${pIdx + 1}">
+                            <img src="${escapeReviewText(url)}" alt="${escapeReviewText(copy.photoAlt)} — ${escapeReviewText(name)}" loading="${sIdx === 0 ? 'eager' : 'lazy'}" referrerpolicy="no-referrer">
+                        </button>
+                    `).join('')}
+                </div>
+            ` : '';
+
+            return `
+                <article class="dp-rev-slide ${photos.length ? '' : 'dp-rev-slide--solo'}" data-slide-key="${escapeReviewText(key)}">
+                    <div class="dp-rev-slide-copy">
+                        <div class="dp-rev-slide-meta">
+                            <span class="dp-rev-stars" aria-label="${escapeReviewText(copy.starsLabel(stars))}">${starsSvgMarkup(stars)}</span>
+                            <span>${escapeReviewText(metaLine)}</span>
+                        </div>
+                        <div class="dp-rev-quote-wrap">
+                            <blockquote class="dp-rev-quote" data-full="${escapeReviewText(fullComment)}">„${escapeReviewText(displayComment)}“</blockquote>
+                            ${isLong ? `<button type="button" class="dp-rev-expand" data-expand-key="${escapeReviewText(key)}">${escapeReviewText(expanded ? copy.readLess : copy.readMore)}</button>` : ''}
+                        </div>
+                        <div class="dp-rev-slide-foot">
+                            <div class="dp-rev-author">
+                                <div class="dp-rev-avatar" aria-hidden="true">${escapeReviewText(initial)}</div>
+                                <div>
+                                    <span class="dp-rev-author-name">${escapeReviewText(name)}</span>
+                                    ${cleanTag ? `<span class="dp-rev-author-sub">${escapeReviewText(cleanTag)}</span>` : ''}
+                                </div>
+                            </div>
+                            <div class="dp-rev-links">
+                                ${safeLink ? `<a href="${escapeReviewText(safeLink)}" target="_blank" rel="noopener noreferrer" class="dp-rev-link">${escapeReviewText(copy.profileLink)} &rarr;</a>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                    ${galleryHtml}
+                </article>
+            `;
+        }).join('');
+
+        const footerNavHtml = multi ? `
+            <div class="dp-rev-footer-nav">
+                <div class="dp-rev-dots" role="tablist" aria-label="${escapeReviewText(copy.sectionTitle)}">
+                    ${currentSlides.map((_, idx) => `
+                        <button type="button" class="dp-rev-dot ${idx === activeSlide ? 'is-active' : ''}" data-feat-dot="${idx}" role="tab" aria-selected="${idx === activeSlide}" aria-label="${idx + 1}"></button>
+                    `).join('')}
+                </div>
+                <a href="#reviews" class="dp-rev-link">${escapeReviewText(copy.allReviews)} &rarr;</a>
             </div>
+            <div class="dp-rev-progress" aria-hidden="true"><div class="dp-rev-progress-fill"></div></div>
         ` : '';
 
         featuredEl.hidden = false;
         featuredEl.innerHTML = `
-            <div class="dp-featured-head">
-                <span class="dp-featured-kicker">${escapeReviewText(copy.kicker)}</span>
-                ${controlsHtml}
-            </div>
-            <div class="dp-featured-stage ${photos.length ? '' : 'dp-featured-stage--solo'}">
-                <div class="dp-featured-copy">
-                    <div class="dp-featured-meta">
-                        <span class="dp-featured-stars" aria-label="${escapeReviewText(copy.starsLabel(stars))}">${starsSvgMarkup(stars)}</span>
-                        <span class="dp-featured-type">${escapeReviewText(typeLabel)}</span>
-                    </div>
-                    <blockquote class="dp-featured-quote">„${escapeReviewText(comment)}“</blockquote>
-                    <div class="dp-featured-footer">
-                        <div class="dp-featured-author">
-                            <div class="dp-featured-avatar" aria-hidden="true">${escapeReviewText(initial)}</div>
-                            <div>
-                                <span class="dp-featured-author-name">${escapeReviewText(name)}</span>
-                                <span class="dp-featured-author-tag">${escapeReviewText(subMeta)}</span>
-                            </div>
-                        </div>
-                        <div class="dp-featured-links">
-                            ${safeLink ? `<a href="${escapeReviewText(safeLink)}" target="_blank" rel="noopener noreferrer" class="dp-featured-link">${escapeReviewText(copy.profileLink)} &rarr;</a>` : ''}
-                            <a href="#reviews" class="dp-featured-link">${escapeReviewText(copy.allReviews)} &rarr;</a>
-                        </div>
-                    </div>
+            <div class="dp-rev-bar">
+                <div class="dp-rev-bar-left">
+                    <span class="dp-rev-title">${escapeReviewText(copy.sectionTitle)}</span>
+                    ${summaryHtml}
                 </div>
-                ${galleryHtml}
+                <div class="dp-rev-bar-right">
+                    ${tabsHtml}
+                    ${arrowsHtml}
+                </div>
             </div>
-            ${dotsHtml}
+            <div class="dp-rev-viewport ${multi ? 'is-draggable' : ''}">
+                <div class="dp-rev-track" style="transform: translate3d(-${activeSlide * 100}%, 0, 0);">
+                    ${slidesHtml}
+                </div>
+            </div>
+            ${footerNavHtml}
         `;
 
-        featuredEl.querySelector('[data-feat-prev]')?.addEventListener('click', () => {
-            activeSlide = (activeSlide - 1 + featuredList.length) % featuredList.length;
-            renderFeaturedTop();
-        });
-        featuredEl.querySelector('[data-feat-next]')?.addEventListener('click', () => {
-            activeSlide = (activeSlide + 1) % featuredList.length;
-            renderFeaturedTop();
-        });
-        featuredEl.querySelectorAll('[data-feat-dot]').forEach(dot => {
-            dot.addEventListener('click', () => {
-                activeSlide = parseInt(dot.getAttribute('data-feat-dot'), 10) || 0;
+        // Bind tab filters
+        featuredEl.querySelectorAll('[data-rev-tab]').forEach(tab => {
+            tab.addEventListener('click', () => {
+                activeFilter = tab.getAttribute('data-rev-tab') || 'all';
+                activeSlide = 0;
+                isExpandedOpen = false;
                 renderFeaturedTop();
             });
         });
-        featuredEl.querySelectorAll('[data-feat-photo]').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const idx = parseInt(btn.getAttribute('data-feat-photo'), 10) || 0;
-                openLightbox(photos, idx, `${name} · ${subMeta}`, copy);
+
+        // Bind arrows & dots
+        featuredEl.querySelector('[data-feat-prev]')?.addEventListener('click', () => {
+            isExpandedOpen = false;
+            goToSlide(activeSlide - 1);
+            startAutoplay();
+        });
+        featuredEl.querySelector('[data-feat-next]')?.addEventListener('click', () => {
+            isExpandedOpen = false;
+            goToSlide(activeSlide + 1);
+            startAutoplay();
+        });
+        featuredEl.querySelectorAll('[data-feat-dot]').forEach(dot => {
+            dot.addEventListener('click', () => {
+                isExpandedOpen = false;
+                goToSlide(parseInt(dot.getAttribute('data-feat-dot'), 10) || 0);
+                startAutoplay();
             });
         });
+
+        // Bind expand/collapse long quotes
+        featuredEl.querySelectorAll('[data-expand-key]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const key = btn.getAttribute('data-expand-key');
+                if (expandedSet.has(key)) {
+                    expandedSet.delete(key);
+                } else {
+                    expandedSet.add(key);
+                }
+                isExpandedOpen = expandedSet.size > 0;
+                renderFeaturedTop();
+            });
+        });
+
+        // Bind photo lightbox clicks
+        featuredEl.querySelectorAll('.dp-rev-photo-tile').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const sIdx = parseInt(btn.getAttribute('data-slide-idx'), 10) || 0;
+                const pIdx = parseInt(btn.getAttribute('data-photo-idx'), 10) || 0;
+                const rev = currentSlides[sIdx];
+                if (!rev) return;
+                const photos = getPhotos(rev);
+                const label = [rev.clientName || '', formatShortDate(rev.date, copy.intlLocale)].filter(Boolean).join(' · ');
+                openLightbox(photos, pIdx, label, copy);
+            });
+        });
+
+        // Bind hover/focus pause
+        featuredEl.onmouseenter = () => { isPaused = true; featuredEl?.querySelector('.dp-rev-progress-fill')?.classList.add('is-paused'); };
+        featuredEl.onmouseleave = () => { isPaused = false; if (!isExpandedOpen) startAutoplay(); };
+        featuredEl.onfocusin = () => { isPaused = true; featuredEl?.querySelector('.dp-rev-progress-fill')?.classList.add('is-paused'); };
+        featuredEl.onfocusout = (e) => {
+            if (!featuredEl.contains(e.relatedTarget)) {
+                isPaused = false;
+                if (!isExpandedOpen) startAutoplay();
+            }
+        };
+
+        // Bind touch / pointer swipe on viewport
+        if (multi) {
+            const viewport = featuredEl.querySelector('.dp-rev-viewport');
+            const track = featuredEl.querySelector('.dp-rev-track');
+            let startX = 0;
+            let deltaX = 0;
+            let dragging = false;
+
+            viewport.addEventListener('pointerdown', (e) => {
+                if (e.target.closest('button, a')) return;
+                dragging = true;
+                startX = e.clientX;
+                deltaX = 0;
+                viewport.classList.add('is-dragging');
+                track.classList.add('is-dragging');
+                stopAutoplay();
+            });
+            viewport.addEventListener('pointermove', (e) => {
+                if (!dragging) return;
+                deltaX = e.clientX - startX;
+                const pct = (deltaX / Math.max(1, viewport.offsetWidth)) * 100;
+                track.style.transform = `translate3d(${-activeSlide * 100 + pct}%, 0, 0)`;
+            });
+            const endDrag = () => {
+                if (!dragging) return;
+                dragging = false;
+                viewport.classList.remove('is-dragging');
+                track.classList.remove('is-dragging');
+                const threshold = Math.min(80, viewport.offsetWidth * 0.16);
+                if (deltaX < -threshold) goToSlide(activeSlide + 1);
+                else if (deltaX > threshold) goToSlide(activeSlide - 1);
+                else goToSlide(activeSlide);
+                startAutoplay();
+            };
+            viewport.addEventListener('pointerup', endDrag);
+            viewport.addEventListener('pointercancel', endDrag);
+            viewport.addEventListener('pointerleave', endDrag);
+        }
+
+        // Keyboard arrow navigation when focused inside carousel
+        featuredEl.onkeydown = (e) => {
+            if (!multi) return;
+            if (e.key === 'ArrowLeft') { e.preventDefault(); goToSlide(activeSlide - 1); startAutoplay(); }
+            if (e.key === 'ArrowRight') { e.preventDefault(); goToSlide(activeSlide + 1); startAutoplay(); }
+        };
+
+        startAutoplay();
     }
 
     function enhanceReviewCards() {
         const cards = document.querySelectorAll('.review-card');
         if (!cards.length) return;
 
-        // Build lookup map of visible reviews that have photos
         const withPhotos = reviews
             .filter(r => r && r.visible === true && getPhotos(r).length > 0)
             .map(r => ({
@@ -824,6 +1194,17 @@ function initShowcase() {
             }));
 
         cards.forEach(card => {
+            // 1. Declutter redundant session note (e.g. "TFP projektas" repeated under "TFP projektas" badge)
+            const noteEl = card.querySelector('.review-session-note');
+            if (noteEl) {
+                const badgeText = normalizeMatchText(card.querySelector('.review-badge')?.textContent || '');
+                const noteText = noteEl.textContent || '';
+                const redundant = isRedundantTag(noteText, card.getAttribute('data-review-type') || '')
+                    || (badgeText && badgeText.includes(normalizeMatchText(noteText)));
+                noteEl.classList.toggle('is-redundant', redundant);
+            }
+
+            // 2. Attach uploaded photo gallery thumbnails with lightbox
             const existingStrip = card.querySelector('.dp-rev-photos-strip');
             const nameEl = card.querySelector('.review-author-name');
             const textEl = card.querySelector('.review-text');
@@ -852,14 +1233,14 @@ function initShowcase() {
             strip.dataset.photoSig = sig;
             strip.innerHTML = match.photos.map((url, idx) => `
                 <button type="button" class="dp-rev-photo-btn" data-idx="${idx}" aria-label="${escapeReviewText(copy.openPhoto)} ${idx + 1}">
-                    <img src="${escapeReviewText(url)}" alt="${escapeReviewText(copy.photoAlt)} — ${escapeReviewText(match.rev.clientName || '')}" loading="lazy">
+                    <img src="${escapeReviewText(url)}" alt="${escapeReviewText(copy.photoAlt)} — ${escapeReviewText(match.rev.clientName || '')}" loading="lazy" referrerpolicy="no-referrer">
                 </button>
             `).join('');
 
             strip.querySelectorAll('.dp-rev-photo-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const idx = parseInt(btn.getAttribute('data-idx'), 10) || 0;
-                    const label = [match.rev.clientName || '', match.rev.sessionTag || ''].filter(Boolean).join(' · ');
+                    const label = [match.rev.clientName || '', formatShortDate(match.rev.date, copy.intlLocale)].filter(Boolean).join(' · ');
                     openLightbox(match.photos, idx, label, copy);
                 });
             });
@@ -873,7 +1254,6 @@ function initShowcase() {
         });
     }
 
-    // Observe dynamic card renders from existing inline scripts
     const observeRoots = [
         document.getElementById('home-reviews-container'),
         document.getElementById('reviews-grid'),
@@ -893,7 +1273,11 @@ function initShowcase() {
     const observer = new MutationObserver(scheduleEnhance);
     observeRoots.forEach(root => observer.observe(root, { childList: true, subtree: true }));
 
-    // Visibility sync
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stopAutoplay();
+        else if (!isPaused && !isExpandedOpen) startAutoplay();
+    });
+
     const visScope = isServices ? 'service' : (isTfp ? 'tfp' : undefined);
     subscribeReviewsVisibility((visible) => {
         visibleFlag = visible !== false;
@@ -901,7 +1285,6 @@ function initShowcase() {
         scheduleEnhance();
     }, visScope);
 
-    // Fallback initial API fetch
     fetchReviewsList().then(list => {
         if (!snapshotReceived && Array.isArray(list)) {
             reviews = list.filter(r => r && r.visible === true);
@@ -910,7 +1293,6 @@ function initShowcase() {
         }
     }).catch(() => {});
 
-    // Real-time Firestore listener (bounded with limit)
     try {
         const q = query(collection(db, 'reviews'), where('visible', '==', true), limit(40));
         onSnapshot(q, (snapshot) => {

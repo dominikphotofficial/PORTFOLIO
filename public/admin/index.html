@@ -1524,22 +1524,18 @@
         </div>
 
         <div id="reviews-tab" class="tab-content">
-            <fieldset class="content-editor"><legend>Rodyti atsiliepimus puslapyje</legend>
-                <label class="adm-check-label"><input type="checkbox" disabled id="show-service-reviews"> Mokamos paslaugos</label>
-                <label class="adm-check-label"><input type="checkbox" disabled id="show-tfp-reviews"> TFP registracija</label>
-            </fieldset>
-
-            <!-- Master Website Reviews Visibility Control -->
-            <div class="request-card">
-                <div class="adm-row-between">
-                    <div class="adm-row-gap">
-                        <h3 class="adm-section-title" style="margin: 0;">Atsiliepimų Skilties Matomumas Svetainėje</h3>
+            <div class="request-card" style="padding: 16px 20px;">
+                <div class="adm-row-between" style="flex-wrap: wrap; gap: 14px;">
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px;">
+                        <strong style="font-size: 0.92rem;">Rodymas svetainėje</strong>
                         <span id="reviews-section-status-badge" class="status-badge status-Confirmed">
-                            <svg class="adm-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg> Rodoma svetainėje
+                            <svg class="adm-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg> Rodoma
                         </span>
+                        <label class="adm-check-label" style="margin: 0 !important; font-size: 0.84rem;"><input type="checkbox" disabled id="show-service-reviews"> Paslaugos</label>
+                        <label class="adm-check-label" style="margin: 0 !important; font-size: 0.84rem;"><input type="checkbox" disabled id="show-tfp-reviews"> TFP</label>
                     </div>
-                    <button type="button" id="toggle-section-visibility-btn" class="admin-btn" style="min-width: 210px;">
-                        Nerodyti Skilties Svetainėje
+                    <button type="button" id="toggle-section-visibility-btn" class="admin-btn-outline" style="min-width: 170px;">
+                        Nerodyti svetainėje
                     </button>
                 </div>
             </div>
@@ -1547,77 +1543,70 @@
             <div id="review-links-manager"></div>
 
             <div class="request-card">
-                <h3 class="adm-section-title" style="margin-bottom: 16px;">Pridėti naują atsiliepimą</h3>
+                <h3 class="adm-section-title" style="margin-bottom: 14px;">Pridėti atsiliepimą</h3>
 
-                <div class="adm-grid-2" style="margin-bottom: 16px;">
+                <div class="adm-grid-2" style="margin-bottom: 14px;">
                     <div>
-                        <label class="field-label" for="new-rev-name">Kliento / Modelio Vardas *</label>
-                        <input type="text" id="new-rev-name" class="admin-select" placeholder="Pvz.: Laura V. arba Mantas & Sandra">
+                        <label class="field-label" for="new-rev-name">Vardas *</label>
+                        <input type="text" id="new-rev-name" class="admin-select" placeholder="Pvz.: Laura V.">
                     </div>
                     <div>
-                        <label class="field-label" for="new-rev-type">Fotosesijos Tipas *</label>
+                        <label class="field-label" for="new-rev-type">Tipas *</label>
                         <select id="new-rev-type" class="admin-select">
-                            <option value="service">Mokama Paslauga</option>
-                            <option value="tfp">TFP Projektas (Nemokamas)</option>
+                            <option value="service">Mokama paslauga</option>
+                            <option value="tfp">TFP projektas</option>
                         </select>
                     </div>
                     <div>
-                        <label class="field-label" for="new-rev-tag">Fotosesijos Tema / Prierašas</label>
+                        <label class="field-label" for="new-rev-tag">Tema (nebūtina)</label>
                         <input type="text" id="new-rev-tag" class="admin-select" placeholder="Pvz.: Portretinė fotosesija Kaune">
                     </div>
                     <div>
                         <label class="field-label" for="new-rev-rating">Įvertinimas</label>
                         <select id="new-rev-rating" class="admin-select">
-                            <option value="5" selected>5 iš 5 žvaigždučių</option>
-                            <option value="4">4 iš 5 žvaigždučių</option>
-                            <option value="3">3 iš 5 žvaigždučių</option>
+                            <option value="5" selected>5 iš 5</option>
+                            <option value="4">4 iš 5</option>
+                            <option value="3">3 iš 5</option>
                         </select>
                     </div>
                 </div>
 
-                <div style="margin-bottom: 16px;">
-                    <label class="field-label" for="new-rev-link">Nuoroda į atsiliepimą arba profilį</label>
+                <div style="margin-bottom: 14px;">
+                    <label class="field-label" for="new-rev-link">Nuoroda (nebūtina)</label>
                     <input type="url" id="new-rev-link" class="admin-select" placeholder="https://instagram.com/...">
-                    <span class="adm-text-muted" style="font-size: 0.78rem; display: block; margin-top: 4px;">Klientai svetainėje galės atverti originalų atsiliepimą ar profilį.</span>
                 </div>
 
-                <div style="margin-bottom: 18px;">
-                    <label class="field-label" for="new-rev-text">Atsiliepimo Tekstas / Citata *</label>
-                    <textarea id="new-rev-text" class="admin-select" style="height: 100px; line-height: 1.6;" placeholder="Ką parašė klientas..."></textarea>
+                <div style="margin-bottom: 14px;">
+                    <label class="field-label" for="new-rev-text">Atsiliepimas *</label>
+                    <textarea id="new-rev-text" class="admin-select" style="height: 88px; line-height: 1.55;" placeholder="Kliento tekstas..."></textarea>
                 </div>
 
-                <div style="margin-bottom: 18px; padding: 14px; border: 1px dashed var(--border-color, #cbd5e1); border-radius: 4px; background: rgba(17,57,57,0.025);">
-                    <div class="adm-row-between" style="flex-wrap: wrap; gap: 10px;">
-                        <div>
-                            <label class="field-label" for="new-rev-photos-input" style="margin: 0 0 2px;">Atsiliepimo nuotraukos (iki 4 vnt.)</label>
-                            <span class="adm-text-muted" style="font-size: 0.78rem;">JPG, PNG, WebP, GIF arba HEIC iki 15 MB. Jos matysis atsiliepimo kortelėje ir ekrano pradžioje.</span>
-                        </div>
-                        <label for="new-rev-photos-input" class="admin-btn-outline" style="cursor: pointer; margin: 0; white-space: nowrap;">+ Pasirinkti nuotraukas</label>
+                <div style="margin-bottom: 16px;">
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+                        <label for="new-rev-photos-input" class="admin-btn-outline" style="cursor: pointer; margin: 0; white-space: nowrap;">+ Nuotraukos (iki 4)</label>
                         <input type="file" id="new-rev-photos-input" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif" multiple style="display: none;">
                     </div>
-                    <div id="new-rev-photos-preview" style="display: none; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; margin-top: 12px;"></div>
+                    <div id="new-rev-photos-preview" style="display: none; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-top: 10px;"></div>
                 </div>
 
-                <div class="adm-row-between" style="flex-wrap: wrap; gap: 14px;">
-                    <div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: center;">
+                <div class="adm-row-between" style="flex-wrap: wrap; gap: 12px;">
+                    <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center;">
                         <label class="adm-check-label" style="margin: 0 !important;">
-                            <input type="checkbox" id="new-rev-visible" checked style="width: 18px; height: 18px;">
+                            <input type="checkbox" id="new-rev-visible" checked style="width: 17px; height: 17px;">
                             <span>Rodyti svetainėje</span>
                         </label>
                         <label class="adm-check-label" style="margin: 0 !important;">
-                            <input type="checkbox" id="new-rev-featured" style="width: 18px; height: 18px;">
-                            <span>Rodyti ekrano pradžioje</span>
+                            <input type="checkbox" id="new-rev-featured" style="width: 17px; height: 17px;">
+                            <span>Rodyti pradžioje</span>
                         </label>
                     </div>
-                    <button type="button" id="save-review-btn" class="admin-btn">Išsaugoti Atsiliepimą</button>
+                    <button type="button" id="save-review-btn" class="admin-btn">Išsaugoti</button>
                 </div>
             </div>
 
-            <div class="adm-row-between" style="margin: 18px 0 8px; flex-wrap: wrap; gap: 8px;">
-                <div>
-                    <h3 class="adm-section-title" style="margin: 0;">Svetainėje Rodomi ir Laukiantys Atsiliepimai</h3>
-                    <p class="adm-text-muted" style="font-size: 0.78rem; margin: 4px 0 0;">Patvirtinti atsiliepimai automatiškai matomi pagrindiniame puslapyje (#reviews) ir pagal tipą — Paslaugose arba TFP skiltyje. Pažymėti „Rodyti pradžioje“ atsiranda ekrano pradžioje.</p>
-                </div>
+            <div style="margin: 18px 0 10px;">
+                <h3 class="adm-section-title" style="margin: 0;">Atsiliepimai</h3>
+                <p class="adm-text-muted" style="font-size: 0.78rem; margin: 3px 0 0;">Jei nepažymėta nė viena „Rodyti pradžioje“, karuselėje viršuje automatiškai rodomi naujausi patvirtinti atsiliepimai.</p>
             </div>
 
             <div id="reviews-list">Kraunama...</div>
@@ -6362,14 +6351,14 @@
             if (sectionBadge) {
                 if (visible) {
                     sectionBadge.className = 'status-badge badge-ok';
-                    sectionBadge.innerHTML = `${window.admIcon('check', 'adm-icon-sm')} Rodoma svetainėje`;
+                    sectionBadge.innerHTML = `${window.admIcon('check', 'adm-icon-sm')} Rodoma`;
                 } else {
                     sectionBadge.className = 'status-badge badge-err';
-                    sectionBadge.innerHTML = `${window.admIcon('x', 'adm-icon-sm')} Paslėpta svetainėje`;
+                    sectionBadge.innerHTML = `${window.admIcon('x', 'adm-icon-sm')} Paslėpta`;
                 }
             }
             if (toggleSectionBtn) {
-                toggleSectionBtn.innerText = visible ? 'Nerodyti Skilties Svetainėje' : 'Rodyti Skiltį Svetainėje';
+                toggleSectionBtn.innerText = visible ? 'Nerodyti svetainėje' : 'Rodyti svetainėje';
                 toggleSectionBtn.className = visible ? 'admin-btn-outline' : 'admin-btn';
             }
             const quickBtn = document.getElementById('quick-toggle-reviews-btn');
@@ -6498,68 +6487,58 @@
                 const card = document.createElement('div');
                 card.className = 'request-card';
                 const isTfp = (data.type === 'tfp');
-                const badgeClass = isTfp ? 'review-badge-tfp' : 'review-badge-service';
-                const badgeText = isTfp ? 'TFP Projektas' : 'Mokama Paslauga';
+                const badgeText = isTfp ? 'TFP' : 'Paslauga';
                 const isVisible = data.visible !== false;
                 const isFeatured = Boolean(data.featured);
                 const photos = sanitizeReviewPhotosList(data.photos);
                 const starsCount = Math.max(1, Math.min(5, parseInt(data.rating, 10) || 5));
                 const starsHtml = window.admStarsSvg(starsCount);
 
-                let linkHtml = '<span class="adm-text-muted">Nuoroda nenurodyta</span>';
+                const rawTag = String(data.sessionTag || '').trim();
+                const showTag = rawTag && rawTag !== '-' && !/^(tfp|tfp projektas|tfp fotosesija|mokama paslauga|individuali fotosesija)$/i.test(rawTag);
+
+                let metaParts = [];
+                if (showTag) metaParts.push(escapeReview(rawTag));
+                if (data.date) metaParts.push(escapeReview(data.date));
                 if (data.reviewLink && data.reviewLink.trim()) {
                     const safeUrl = safeReviewLink(data.reviewLink);
-                    if (safeUrl) linkHtml = `<a href="${escapeReview(safeUrl)}" target="_blank" rel="noopener noreferrer" style="color: var(--accent-light); font-weight: 600; text-decoration: underline;">${escapeReview(safeUrl)} ${window.admIcon('external', 'adm-icon-sm')}</a>`;
+                    if (safeUrl) metaParts.push(`<a href="${escapeReview(safeUrl)}" target="_blank" rel="noopener noreferrer" style="color: var(--accent-light); font-weight: 600; text-decoration: underline;">Nuoroda ${window.admIcon('external', 'adm-icon-sm')}</a>`);
                 }
 
                 card.innerHTML = `
                     <div class="req-header" style="flex-wrap: wrap; gap: 8px;">
-                        <div class="req-client-title adm-row-gap" style="flex-wrap: wrap;">
+                        <div class="req-client-title adm-row-gap" style="flex-wrap: wrap; gap: 8px 12px;">
                             <strong>${escapeReview(data.clientName || 'Be vardo')}</strong>
-                            <span class="review-badge ${badgeClass}">${badgeText}</span>
-                            ${isFeatured ? '<span class="status-badge" style="background:#113939; color:#fff; border-color:#113939; letter-spacing:0.02em;">&#9733; Ekrano pradžioje</span>' : ''}
+                            <span class="adm-text-muted" style="font-size: 0.82rem;">${badgeText}</span>
                             ${starsHtml}
+                            ${isFeatured ? '<span class="status-badge" style="background:#113939; color:#fff; border-color:#113939;">Pradžioje</span>' : ''}
                         </div>
                         <span class="status-badge ${isVisible ? 'badge-ok' : 'badge-err'}">
-                            ${isVisible ? `${window.admIcon('check', 'adm-icon-sm')} Rodomas svetainėje` : `${window.admIcon('x', 'adm-icon-sm')} Laukia patvirtinimo (Paslėptas)`}
+                            ${isVisible ? `${window.admIcon('check', 'adm-icon-sm')} Rodomas` : `${window.admIcon('x', 'adm-icon-sm')} Laukiama`}
                         </span>
                     </div>
                     <div class="req-body" style="grid-template-columns: 1fr;">
                         <div class="req-info-block">
-                            <p><b>Fotosesijos tema / aprašas:</b> ${escapeReview(data.sessionTag || '-')}</p>
-                            <p><b>Nuoroda į atsiliepimą / profilį (Link):</b> ${linkHtml}</p>
-                            <p class="adm-quote">
-                                „${escapeReview(data.comment || data.reviewText || '')}“
-                            </p>
-                            <div class="rev-photos-admin-wrap" style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-color, #e5e7eb);">
-                                <div class="adm-row-between" style="flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
-                                    <span style="font-size: 0.82rem; font-weight: 600;">Nuotraukos atsiliepime (${photos.length} / 4)</span>
-                                    <button type="button" class="admin-btn-outline review-add-photos" ${photos.length >= 4 ? 'disabled' : ''} style="padding: 5px 10px; font-size: 0.78rem;">+ Pridėti nuotraukų</button>
-                                </div>
-                                <div class="rev-photos-admin-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px;"></div>
-                            </div>
+                            ${metaParts.length ? `<p class="adm-text-muted" style="font-size: 0.82rem; margin: 0 0 8px;">${metaParts.join(' &middot; ')}</p>` : ''}
+                            <p class="adm-quote" style="margin: 0;">„${escapeReview(data.comment || data.reviewText || '')}“</p>
+                            ${photos.length ? `<div class="rev-photos-admin-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-top: 12px;"></div>` : ''}
                         </div>
                     </div>
                     <div class="req-actions" style="flex-wrap: wrap; gap: 8px;">
-                        <label>Tipas <select class="review-kind"><option value="" disabled>Pasirinkite</option><option value="service">Mokama paslauga</option><option value="tfp">TFP projektas</option></select></label>
+                        <select class="review-kind admin-select" style="width: auto; min-width: 145px; padding: 6px 10px;" aria-label="Tipas"><option value="" disabled>Tipas</option><option value="service">Paslauga</option><option value="tfp">TFP</option></select>
+                        <button type="button" class="admin-btn-outline review-add-photos" ${photos.length >= 4 ? 'disabled' : ''}>+ Nuotraukos (${photos.length}/4)</button>
                         <button type="button" class="admin-btn-outline review-toggle">
-                            ${isVisible ? 'Paslėpti svetainėje' : 'Patvirtinti ir rodyti'}
+                            ${isVisible ? 'Paslėpti' : 'Patvirtinti'}
                         </button>
                         <button type="button" class="${isFeatured ? 'admin-btn' : 'admin-btn-outline'} review-featured-toggle" style="${isFeatured ? 'background:#113939; border-color:#113939; color:#fff;' : ''}">
-                            ${isFeatured ? '★ Nuimti iš pradžios' : '☆ Rodyti pradžioje'}
+                            ${isFeatured ? 'Nuimti iš pradžios' : 'Rodyti pradžioje'}
                         </button>
                         <button type="button" class="admin-btn-delete review-delete">Ištrinti</button>
                     </div>
                 `;
 
                 const photoGrid = card.querySelector('.rev-photos-admin-grid');
-                if (photos.length === 0) {
-                    const emptyNote = document.createElement('span');
-                    emptyNote.className = 'adm-text-muted';
-                    emptyNote.style.cssText = 'font-size: 0.78rem; grid-column: 1 / -1;';
-                    emptyNote.textContent = 'Nuotraukų dar nepridėta.';
-                    photoGrid.appendChild(emptyNote);
-                } else {
+                if (photoGrid && photos.length > 0) {
                     photos.forEach((url, idx) => {
                         const tile = document.createElement('div');
                         tile.style.cssText = 'position:relative; aspect-ratio:4/3; border:1px solid #d5dbe0; border-radius:2px; overflow:hidden; background:#f3f4f6;';
@@ -6580,7 +6559,7 @@
                                 const remaining = photos.filter((_, i) => i !== idx);
                                 await updateReviewPhotos(data.id, remaining);
                                 await deleteReviewPhotoFromStorage(url);
-                                showToast('Nuotrauka pašalinta iš atsiliepimo.', 'success');
+                                showToast('Nuotrauka pašalinta.', 'success');
                             } catch (err) {
                                 showToast('Nepavyko pašalinti nuotraukos: ' + (err.message || err), 'error');
                                 rmBtn.disabled = false;
@@ -6766,7 +6745,7 @@
                     showToast("Klaida išsaugant atsiliepimą: " + (err.message || err), 'error');
                 } finally {
                     saveRevBtn.disabled = false;
-                    saveRevBtn.innerText = 'Išsaugoti Atsiliepimą';
+                    saveRevBtn.innerText = 'Išsaugoti';
                 }
             });
         }
