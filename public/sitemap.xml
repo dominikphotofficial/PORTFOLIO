@@ -1869,4 +1869,22 @@
         <xhtml:link rel="alternate" hreflang="pl" href="https://dominikphotofficial.lt/pl/albums/wania-honcharuk/" />
         <xhtml:link rel="alternate" hreflang="x-default" href="https://dominikphotofficial.lt/pl/albums/wania-honcharuk/" />
     </url>
+    <url>
+        <loc>https://dominikphotofficial.lt/reviews/</loc>
+        <lastmod>2026-12-22</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+        <xhtml:link rel="alternate" hreflang="lt" href="https://dominikphotofficial.lt/reviews/" />
+        <xhtml:link rel="alternate" hreflang="en" href="https://dominikphotofficial.lt/en/reviews/" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://dominikphotofficial.lt/reviews/" />
+    </url>
+    <url>
+        <loc>https://dominikphotofficial.lt/en/reviews/</loc>
+        <lastmod>2026-12-22</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+        <xhtml:link rel="alternate" hreflang="lt" href="https://dominikphotofficial.lt/reviews/" />
+        <xhtml:link rel="alternate" hreflang="en" href="https://dominikphotofficial.lt/en/reviews/" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://dominikphotofficial.lt/reviews/" />
+    </url>
 </urlset>

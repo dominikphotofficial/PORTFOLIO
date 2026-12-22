@@ -90,7 +90,11 @@
         "date": { "type": "string", "maxLength": 30 },
         "reviewLink": { "type": "string", "maxLength": 500 },
         "comment": { "type": "string", "maxLength": 2000 },
-        "status": { "type": "string", "enum": ["pending", "published", "hidden"] },
+        "status": { "type": "string", "enum": ["pending", "published", "hidden", "rejected"] },
+        "publicationStatus": { "type": "string", "enum": ["pending", "published", "unpublished", "rejected"] },
+        "verificationStatus": { "type": "string", "enum": ["unverified", "pending_email", "verified", "rejected"] },
+        "verificationMethod": { "type": "string", "enum": ["none", "invitation_token", "booking_email", "email_confirmation", "manual_admin"] },
+        "consentToPublish": { "type": "boolean" },
         "visible": { "type": "boolean" },
         "featured": { "type": "boolean" },
         "featuredOrder": { "type": "number" },
@@ -98,10 +102,36 @@
         "photoConsent": { "type": "boolean" },
         "orderId": { "type": "string", "maxLength": 128 },
         "token": { "type": "string", "maxLength": 120 },
+        "submittedAt": { "type": "string", "format": "date-time" },
+        "approvedAt": { "type": "string", "format": "date-time" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["clientName", "comment"]
+    },
+    "ReviewVerification": {
+      "title": "Review Verification",
+      "description": "Private admin-only verification record linked 1:1 to a Review (stores client email, confirmation token, booking match, and consent audit metadata — never publicly readable)",
+      "type": "object",
+      "properties": {
+        "reviewId": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 120 },
+        "verificationStatus": { "type": "string", "enum": ["unverified", "pending_email", "verified", "rejected"] },
+        "verificationMethod": { "type": "string", "enum": ["none", "invitation_token", "booking_email", "email_confirmation", "manual_admin"] },
+        "confirmToken": { "type": "string", "maxLength": 128 },
+        "emailConfirmedAt": { "type": "string", "format": "date-time" },
+        "matchedBookingId": { "type": "string", "maxLength": 128 },
+        "matchedBookingCollection": { "type": "string", "enum": ["service_requests", "tfp_requests"] },
+        "consentToPublish": { "type": "boolean" },
+        "sessionDate": { "type": "string", "maxLength": 30 },
+        "language": { "type": "string", "maxLength": 10 },
+        "adminNotes": { "type": "string", "maxLength": 1000 },
+        "verifiedBy": { "type": "string", "maxLength": 120 },
+        "verifiedAt": { "type": "string", "format": "date-time" },
+        "submittedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reviewId", "email", "verificationStatus", "verificationMethod", "consentToPublish", "submittedAt"]
     },
     "ReviewToken": {
       "title": "Review Invitation Token",
@@ -139,6 +169,9 @@
       "properties": {
         "visible": { "type": "boolean" },
         "showSection": { "type": "boolean" },
+        "serviceVisible": { "type": "boolean" },
+        "tfpVisible": { "type": "boolean" },
+        "googleReviewUrl": { "type": "string", "maxLength": 500 },
         "updatedAt": { "type": "string", "format": "date-time" }
       }
     },
@@ -307,6 +340,10 @@
     "/reviews/{reviewId}": {
       "schema": "Review",
       "description": "Customer reviews and testimonials displayed on portfolio"
+    },
+    "/review_verifications/{reviewId}": {
+      "schema": "ReviewVerification",
+      "description": "Private admin-only verification metadata and client emails linked to reviews"
     },
     "/review_tokens/{tokenId}": {
       "schema": "ReviewToken",

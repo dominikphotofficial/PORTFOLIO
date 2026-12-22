@@ -481,8 +481,12 @@
                     socialNetwork: extras.socialNetwork,
                     reviewLink,
                     status: 'pending',
+                    publicationStatus: 'pending',
+                    verificationStatus: 'verified',
+                    verificationMethod: 'invitation_token',
                     visible: false,
                     createdAt: serverTimestamp(),
+                    submittedAt: serverTimestamp(),
                     token: verifiedTokenId
                 };
                 if (uploadedPhotos.length > 0) {

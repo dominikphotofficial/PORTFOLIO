@@ -163,7 +163,110 @@ app.post('/api/reviews-visibility', async (req, res) => {
 app.get('/api/reviews', async (req, res) => {
     const reviews = readJsonFile(REVIEWS_FILE, []);
     const isAdmin = await hasReviewPermission(req, 'Atsiliepimai');
-    res.json(isAdmin ? reviews : reviews.filter(review => review.visible === true).map(({ token, orderId, ...review }) => review));
+    if (isAdmin) return res.json(reviews);
+    const sanitized = reviews
+        .filter(review => review.visible === true)
+        .map(({ token, orderId, email, confirmToken, verificationToken, adminNotes, ...pub }) => pub);
+    res.json(sanitized);
+});
+
+const publicReviewSubmitHits = new Map();
+function isRateLimitedReviewSubmit(ipKey) {
+    const now = Date.now();
+    const windowMs = 60 * 60 * 1000;
+    const maxHits = 5;
+    const recent = (publicReviewSubmitHits.get(ipKey) || []).filter(ts => now - ts < windowMs);
+    if (recent.length >= maxHits) {
+        publicReviewSubmitHits.set(ipKey, recent);
+        return true;
+    }
+    recent.push(now);
+    publicReviewSubmitHits.set(ipKey, recent);
+    return false;
+}
+
+const VALID_VERIFICATION_STATUSES = new Set(['unverified', 'pending_email', 'verified', 'rejected']);
+const VALID_VERIFICATION_METHODS = new Set(['none', 'invitation_token', 'booking_email', 'email_confirmation', 'manual_admin']);
+const VALID_PUBLICATION_STATUSES = new Set(['pending', 'published', 'unpublished', 'rejected']);
+const VALID_REVIEW_STATUSES = new Set(['pending', 'published', 'hidden', 'rejected']);
+
+app.post('/api/reviews/submit', (req, res) => {
+    const body = req.body || {};
+    // Honeypot trap for bots
+    if (String(body.website || '').trim().length > 0) {
+        return res.json({ success: true, status: 'pending' });
+    }
+    const clientIp = String(req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
+    if (isRateLimitedReviewSubmit(clientIp)) {
+        return res.status(429).json({
+            success: false,
+            error: 'Per daug bandymų. Bandykite dar kartą vėliau. / Too many submissions. Please try again later.'
+        });
+    }
+
+    const clientName = String(body.clientName || '').trim();
+    const comment = String(body.comment || '').trim();
+    const email = String(body.email || '').trim().toLowerCase();
+    const rating = Number(body.rating);
+    const consentToPublish = body.consentToPublish === true;
+    const sessionDate = String(body.sessionDate || '').trim().slice(0, 30);
+    const sessionTag = String(body.sessionTag || '').trim().slice(0, 150);
+    const location = String(body.location || '').trim().slice(0, 150);
+    const type = body.type === 'tfp' ? 'tfp' : 'service';
+
+    if (clientName.length < 2 || clientName.length > 100) {
+        return res.status(400).json({ success: false, error: 'Invalid display name.' });
+    }
+    if (comment.length < 10 || comment.length > 2000) {
+        return res.status(400).json({ success: false, error: 'Review text must be between 10 and 2000 characters.' });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 120) {
+        return res.status(400).json({ success: false, error: 'Valid email address is required for verification.' });
+    }
+    if (!Number.isFinite(rating) || rating < 1 || rating > 5) {
+        return res.status(400).json({ success: false, error: 'Rating must be between 1 and 5.' });
+    }
+    if (!consentToPublish) {
+        return res.status(400).json({ success: false, error: 'Publication consent is required.' });
+    }
+
+    const reviews = readJsonFile(REVIEWS_FILE, []);
+    const duplicate = reviews.some(r =>
+        String(r.comment || '').trim().toLowerCase() === comment.toLowerCase() &&
+        String(r.clientName || '').trim().toLowerCase() === clientName.toLowerCase()
+    );
+    if (duplicate) {
+        return res.status(409).json({ success: false, error: 'Duplicate review detected.' });
+    }
+
+    const nowIso = new Date().toISOString();
+    const pendingReview = {
+        id: String(body.id || ('rev_' + Date.now())).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 128),
+        clientName,
+        type,
+        sessionTag,
+        location,
+        rating: Math.round(rating),
+        date: sessionDate || nowIso.slice(0, 10),
+        comment,
+        status: 'pending',
+        publicationStatus: 'pending',
+        verificationStatus: 'pending_email',
+        verificationMethod: 'email_confirmation',
+        consentToPublish: true,
+        visible: false,
+        featured: false,
+        photos: [],
+        photoConsent: false,
+        submittedAt: nowIso,
+        createdAt: nowIso
+    };
+    reviews.unshift(pendingReview);
+    if (!writeJsonFile(REVIEWS_FILE, reviews)) {
+        return res.status(500).json({ success: false, error: 'Could not save pending review.' });
+    }
+    // Never return email in public response
+    res.status(201).json({ success: true, id: pendingReview.id, status: 'pending', verificationStatus: 'pending_email' });
 });
 
 const FIREBASE_CONFIG_FILE = path.join(__dirname, 'firebase-applet-config.json');
@@ -290,6 +393,7 @@ app.post('/api/reviews', async (req, res) => {
     const cleanSocial = VALID_SOCIAL_NETWORKS.has(body.socialNetwork) ? body.socialNetwork : 'other';
     const clientPhotos = (!adminUser && body.photoConsent === true) ? sanitizeClientTokenPhotos(body.photos, token) : [];
     const finalPhotos = adminUser ? sanitizeReviewPhotos(body.photos) : clientPhotos;
+    const nowIso = new Date().toISOString();
 
     const newReview = {
         id: reviewId || ('rev_' + Date.now()),
@@ -299,15 +403,21 @@ app.post('/api/reviews', async (req, res) => {
         location: String(body.location || '').trim().slice(0, 150),
         socialNetwork: cleanSocial,
         rating: Math.max(1, Math.min(5, Number(body.rating) || 5)),
+        date: String(body.date || nowIso.slice(0, 10)).slice(0, 30),
         reviewLink: String(body.reviewLink || '').trim().slice(0, 500),
         comment: String(body.comment || '').trim().slice(0, 2000),
-        status: adminUser ? (body.status || 'published') : 'pending',
+        status: adminUser ? (VALID_REVIEW_STATUSES.has(body.status) ? body.status : (body.visible !== false ? 'published' : 'hidden')) : 'pending',
+        publicationStatus: adminUser ? (VALID_PUBLICATION_STATUSES.has(body.publicationStatus) ? body.publicationStatus : (body.visible !== false ? 'published' : 'unpublished')) : 'pending',
+        verificationStatus: adminUser ? (VALID_VERIFICATION_STATUSES.has(body.verificationStatus) ? body.verificationStatus : 'unverified') : 'verified',
+        verificationMethod: adminUser ? (VALID_VERIFICATION_METHODS.has(body.verificationMethod) ? body.verificationMethod : 'manual_admin') : 'invitation_token',
+        consentToPublish: true,
         visible: adminUser ? (body.visible !== false) : false,
         featured: adminUser ? Boolean(body.featured) : false,
         photos: finalPhotos,
         photoConsent: finalPhotos.length > 0 ? Boolean(body.photoConsent) : false,
         token: token || '',
-        createdAt: new Date().toISOString()
+        submittedAt: nowIso,
+        createdAt: nowIso
     };
     reviews.unshift(newReview);
     if (!writeJsonFile(REVIEWS_FILE, reviews)) return res.status(500).json({ success: false, error: 'Could not save review' });
@@ -320,13 +430,19 @@ app.patch('/api/reviews/:id', async (req, res) => {
     const { id } = req.params;
     const index = reviews.findIndex(r => r.id === id);
     if (index !== -1) {
-        if (['service','tfp'].includes(req.body.type)) reviews[index].type = req.body.type;
+        if (['service', 'tfp'].includes(req.body.type)) reviews[index].type = req.body.type;
         if (typeof req.body.visible === 'boolean') {
             reviews[index].visible = req.body.visible;
+            reviews[index].status = req.body.visible ? 'published' : (VALID_REVIEW_STATUSES.has(req.body.status) ? req.body.status : 'hidden');
+            reviews[index].publicationStatus = req.body.visible ? 'published' : (VALID_PUBLICATION_STATUSES.has(req.body.publicationStatus) ? req.body.publicationStatus : 'unpublished');
             if (req.body.visible) {
-                reviews[index].status = 'published';
+                reviews[index].approvedAt = new Date().toISOString();
             }
         }
+        if (VALID_REVIEW_STATUSES.has(req.body.status)) reviews[index].status = req.body.status;
+        if (VALID_PUBLICATION_STATUSES.has(req.body.publicationStatus)) reviews[index].publicationStatus = req.body.publicationStatus;
+        if (VALID_VERIFICATION_STATUSES.has(req.body.verificationStatus)) reviews[index].verificationStatus = req.body.verificationStatus;
+        if (VALID_VERIFICATION_METHODS.has(req.body.verificationMethod)) reviews[index].verificationMethod = req.body.verificationMethod;
         if (typeof req.body.featured === 'boolean') {
             reviews[index].featured = req.body.featured;
         }

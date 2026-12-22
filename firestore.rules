@@ -166,8 +166,10 @@ service cloud.firestore {
       return data.keys().hasAll(['clientName', 'comment', 'visible'])
         && data.keys().hasOnly([
           'clientName', 'type', 'sessionTag', 'location', 'socialNetwork', 'rating', 'date',
-          'reviewLink', 'comment', 'status', 'visible', 'featured',
-          'featuredOrder', 'photos', 'photoConsent', 'orderId', 'token', 'createdAt', 'updatedAt'
+          'reviewLink', 'comment', 'status', 'publicationStatus', 'verificationStatus',
+          'verificationMethod', 'consentToPublish', 'visible', 'featured',
+          'featuredOrder', 'photos', 'photoConsent', 'orderId', 'token',
+          'submittedAt', 'approvedAt', 'createdAt', 'updatedAt'
         ])
         && data.clientName is string && data.clientName.size() > 0 && data.clientName.size() <= 100
         && data.comment is string && data.comment.size() > 0 && data.comment.size() <= 2000
@@ -179,7 +181,11 @@ service cloud.firestore {
         && (!('rating' in data) || (data.rating is number && data.rating >= 1 && data.rating <= 5))
         && (!('date' in data) || (data.date is string && data.date.size() <= 30))
         && (!('reviewLink' in data) || isSafeOptionalUrl(data.reviewLink))
-        && (!('status' in data) || (data.status is string && data.status in ['pending', 'published', 'hidden']))
+        && (!('status' in data) || (data.status is string && data.status in ['pending', 'published', 'hidden', 'rejected']))
+        && (!('publicationStatus' in data) || (data.publicationStatus is string && data.publicationStatus in ['pending', 'published', 'unpublished', 'rejected']))
+        && (!('verificationStatus' in data) || (data.verificationStatus is string && data.verificationStatus in ['unverified', 'pending_email', 'verified', 'rejected']))
+        && (!('verificationMethod' in data) || (data.verificationMethod is string && data.verificationMethod in ['none', 'invitation_token', 'booking_email', 'email_confirmation', 'manual_admin']))
+        && (!('consentToPublish' in data) || data.consentToPublish is bool)
         && (!('featured' in data) || data.featured is bool)
         && (!('featuredOrder' in data) || (data.featuredOrder is number && data.featuredOrder >= 0 && data.featuredOrder <= 1000))
         && (!('photoConsent' in data) || data.photoConsent is bool)
@@ -193,7 +199,36 @@ service cloud.firestore {
         ))
         && (!('orderId' in data) || (data.orderId is string && data.orderId.size() <= 128))
         && (!('token' in data) || (data.token is string && data.token.size() <= 120))
+        && (!('submittedAt' in data) || data.submittedAt is timestamp)
+        && (!('approvedAt' in data) || data.approvedAt is timestamp)
         && (!('createdAt' in data) || data.createdAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidReviewVerification(data) {
+      return data.keys().hasAll(['reviewId', 'email', 'verificationStatus', 'verificationMethod', 'consentToPublish', 'submittedAt'])
+        && data.keys().hasOnly([
+          'reviewId', 'email', 'verificationStatus', 'verificationMethod', 'confirmToken',
+          'emailConfirmedAt', 'matchedBookingId', 'matchedBookingCollection',
+          'consentToPublish', 'sessionDate', 'language', 'adminNotes',
+          'verifiedBy', 'verifiedAt', 'submittedAt', 'updatedAt'
+        ])
+        && isValidId(data.reviewId)
+        && data.email is string && data.email.size() > 5 && data.email.size() <= 120
+        && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && data.verificationStatus is string && data.verificationStatus in ['unverified', 'pending_email', 'verified', 'rejected']
+        && data.verificationMethod is string && data.verificationMethod in ['none', 'invitation_token', 'booking_email', 'email_confirmation', 'manual_admin']
+        && data.consentToPublish is bool
+        && data.submittedAt is timestamp
+        && (!('confirmToken' in data) || (data.confirmToken is string && data.confirmToken.size() <= 128))
+        && (!('emailConfirmedAt' in data) || data.emailConfirmedAt is timestamp)
+        && (!('matchedBookingId' in data) || (data.matchedBookingId is string && data.matchedBookingId.size() <= 128))
+        && (!('matchedBookingCollection' in data) || (data.matchedBookingCollection is string && data.matchedBookingCollection in ['service_requests', 'tfp_requests']))
+        && (!('sessionDate' in data) || (data.sessionDate is string && data.sessionDate.size() <= 30))
+        && (!('language' in data) || (data.language is string && data.language in ['lt', 'en', 'pl', 'ru', 'kr']))
+        && (!('adminNotes' in data) || (data.adminNotes is string && data.adminNotes.size() <= 1000))
+        && (!('verifiedBy' in data) || (data.verifiedBy is string && data.verifiedBy.size() <= 120))
+        && (!('verifiedAt' in data) || data.verifiedAt is timestamp)
         && (!('updatedAt' in data) || data.updatedAt is timestamp);
     }
 
@@ -245,10 +280,12 @@ service cloud.firestore {
     }
 
     function isValidSetting(data) {
-      return data.keys().hasOnly(['visible', 'showSection', 'serviceVisible','tfpVisible','updatedAt'])
+      return data.keys().hasOnly(['visible', 'showSection', 'serviceVisible', 'tfpVisible', 'googleReviewUrl', 'updatedAt'])
         && (!('visible' in data) || data.visible is bool)
-        && (!('serviceVisible' in data) || data.serviceVisible is bool) && (!('tfpVisible' in data) || data.tfpVisible is bool)
+        && (!('serviceVisible' in data) || data.serviceVisible is bool)
+        && (!('tfpVisible' in data) || data.tfpVisible is bool)
         && (!('showSection' in data) || data.showSection is bool)
+        && (!('googleReviewUrl' in data) || isSafeOptionalUrl(data.googleReviewUrl))
         && (!('updatedAt' in data) || data.updatedAt is timestamp);
     }
 
@@ -485,7 +522,7 @@ service cloud.firestore {
         && (isOwnerEmail() || hasPermission('Trinimas'));
     }
 
-    // 4. Klientu atsiliepimai (viesai matomi tik patvirtinti; pateikimas tik su galiojanciu pakvietimo raktu arba admin)
+    // 4. Klientu atsiliepimai (viesai matomi tik patvirtinti; pateikimas: admin, galiojantis tokenas, arba viesas laukiantis patvirtinimo su atskiru privaciu review_verifications irasu)
     match /reviews/{reviewId} {
       allow create: if isValidId(reviewId)
         && isValidReview(incoming())
@@ -494,9 +531,13 @@ service cloud.firestore {
           isOwnerEmail() ||
           hasPermission('Atsiliepimai') ||
           (
+            // A) Vienkartinio pakvietimo nuorodos kelias (automatiškai patvirtintas per tokeną, vis tiek laukia admin publikavimo)
             incoming().visible == false
-            && !incoming().keys().hasAny(['featured', 'featuredOrder', 'updatedAt'])
+            && !incoming().keys().hasAny(['featured', 'featuredOrder', 'approvedAt', 'updatedAt'])
             && (!('status' in incoming()) || incoming().status == 'pending')
+            && (!('publicationStatus' in incoming()) || incoming().publicationStatus == 'pending')
+            && (!('verificationStatus' in incoming()) || incoming().verificationStatus == 'verified')
+            && (!('verificationMethod' in incoming()) || incoming().verificationMethod == 'invitation_token')
             && ('token' in incoming())
             && isValidId(incoming().token)
             && exists(/databases/$(database)/documents/review_tokens/$(incoming().token))
@@ -519,6 +560,22 @@ service cloud.firestore {
                 && (incoming().photos.size() <= 2 || isValidClientReviewPhotoUrl(incoming().photos[2], incoming().token))
               )
             )
+          ) ||
+          (
+            // B) Viesos formos kelias (niekada nepublikuojamas ir nepatvirtinamas automatiskai; privatus el. pastas rasomas atskirai i review_verifications)
+            incoming().visible == false
+            && incoming().status == 'pending'
+            && incoming().publicationStatus == 'pending'
+            && incoming().verificationStatus == 'pending_email'
+            && incoming().verificationMethod == 'email_confirmation'
+            && incoming().consentToPublish == true
+            && !incoming().keys().hasAny(['featured', 'featuredOrder', 'approvedAt', 'token', 'orderId', 'photos', 'updatedAt'])
+            && incoming().comment.size() >= 10 && incoming().comment.size() <= 2000
+            && ('rating' in incoming()) && incoming().rating is number && incoming().rating >= 1 && incoming().rating <= 5
+            && incoming().createdAt == request.time
+            && incoming().submittedAt == request.time
+            && existsAfter(/databases/$(database)/documents/review_verifications/$(reviewId))
+            && getAfter(/databases/$(database)/documents/review_verifications/$(reviewId)).data.reviewId == reviewId
           )
         )
         && (!('createdAt' in incoming()) || incoming().createdAt == request.time);
@@ -531,6 +588,36 @@ service cloud.firestore {
         && (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt);
       allow delete: if isValidId(reviewId)
         && (isOwnerEmail() || hasPermission('Trinimas'));
+    }
+
+    // 4a. Privatus atsiliepimu patvirtinimo irasai (el. pastai, patvirtinimo zetonai — NIEKADA neviesinami)
+    match /review_verifications/{reviewId} {
+      allow get: if isValidId(reviewId) && (isOwnerEmail() || hasPermission('Atsiliepimai'));
+      allow list: if isOwnerEmail() || hasPermission('Atsiliepimai');
+      allow create: if isValidId(reviewId)
+        && isValidReviewVerification(incoming())
+        && incoming().reviewId == reviewId
+        && incoming().submittedAt == request.time
+        && (
+          isOwnerEmail() ||
+          hasPermission('Atsiliepimai') ||
+          (
+            incoming().verificationStatus == 'pending_email'
+            && incoming().verificationMethod == 'email_confirmation'
+            && incoming().consentToPublish == true
+            && !incoming().keys().hasAny(['matchedBookingId', 'matchedBookingCollection', 'emailConfirmedAt', 'verifiedBy', 'verifiedAt', 'adminNotes', 'updatedAt'])
+            && existsAfter(/databases/$(database)/documents/reviews/$(reviewId))
+            && getAfter(/databases/$(database)/documents/reviews/$(reviewId)).data.visible == false
+            && getAfter(/databases/$(database)/documents/reviews/$(reviewId)).data.verificationStatus == 'pending_email'
+          )
+        );
+      allow update: if isValidId(reviewId)
+        && (isOwnerEmail() || hasPermission('Atsiliepimai'))
+        && isValidReviewVerification(incoming())
+        && incoming().reviewId == existing().reviewId
+        && incoming().submittedAt == existing().submittedAt;
+      allow delete: if isValidId(reviewId)
+        && (isOwnerEmail() || hasPermission('Trinimas') || hasPermission('Atsiliepimai'));
     }
 
     // 4b. Vienkartiniai atsiliepimu kvietimo tokenai (be jautriu asmens duomenu)

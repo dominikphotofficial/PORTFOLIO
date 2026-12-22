@@ -267,11 +267,13 @@ export async function createNewReview(reviewData, explicitId) {
 export async function toggleReviewItem(id, nextVisible) {
     const headers = await getAdminAuthHeaders();
     let apiOk = false;
+    const nextStatus = nextVisible ? 'published' : 'hidden';
+    const nextPub = nextVisible ? 'published' : 'unpublished';
     try {
         const res = await fetch(`/api/reviews/${encodeURIComponent(id)}`, {
             method: 'PATCH',
             headers,
-            body: JSON.stringify({ visible: Boolean(nextVisible) })
+            body: JSON.stringify({ visible: Boolean(nextVisible), status: nextStatus, publicationStatus: nextPub })
         });
         if (res.ok) apiOk = true;
     } catch (e) {
@@ -282,13 +284,70 @@ export async function toggleReviewItem(id, nextVisible) {
     try {
         await updateDoc(doc(db, "reviews", id), {
             visible: Boolean(nextVisible),
-            status: nextVisible ? 'published' : 'hidden',
+            status: nextStatus,
+            publicationStatus: nextPub,
             updatedAt: serverTimestamp(),
-            ...(nextVisible ? { token: deleteField(), orderId: deleteField() } : {})
+            ...(nextVisible ? { approvedAt: serverTimestamp(), token: deleteField(), orderId: deleteField() } : {})
         });
     } catch (dbErr) {
         dbError = dbErr;
         console.error("Firestore toggle error:", dbErr);
+    }
+
+    if (dbError && !apiOk) {
+        throw dbError;
+    }
+}
+
+export async function updateReviewModeration(id, updates = {}) {
+    const headers = await getAdminAuthHeaders();
+    const apiBody = {};
+    const dbBody = { updatedAt: serverTimestamp() };
+
+    if (typeof updates.visible === 'boolean') {
+        apiBody.visible = updates.visible;
+        dbBody.visible = updates.visible;
+        if (updates.visible) {
+            dbBody.approvedAt = serverTimestamp();
+            dbBody.token = deleteField();
+            dbBody.orderId = deleteField();
+        }
+    }
+    if (updates.status) {
+        apiBody.status = updates.status;
+        dbBody.status = updates.status;
+    }
+    if (updates.publicationStatus) {
+        apiBody.publicationStatus = updates.publicationStatus;
+        dbBody.publicationStatus = updates.publicationStatus;
+    }
+    if (updates.verificationStatus) {
+        apiBody.verificationStatus = updates.verificationStatus;
+        dbBody.verificationStatus = updates.verificationStatus;
+    }
+    if (updates.verificationMethod) {
+        apiBody.verificationMethod = updates.verificationMethod;
+        dbBody.verificationMethod = updates.verificationMethod;
+    }
+
+    let apiOk = false;
+    try {
+        const res = await fetch(`/api/reviews/${encodeURIComponent(id)}`, {
+            method: 'PATCH',
+            headers,
+            body: JSON.stringify(apiBody)
+        });
+        if (res.ok) apiOk = true;
+    } catch (e) {
+        console.warn("API moderation update error:", e);
+    }
+
+    let dbError = null;
+    try {
+        await updateDoc(doc(db, "reviews", id), dbBody);
+    } catch (dbErr) {
+        dbError = dbErr;
+        console.error("Firestore moderation update error:", dbErr);
     }
 
     if (dbError && !apiOk) {
@@ -371,6 +430,8 @@ export async function deleteReviewItem(id) {
     let dbError = null;
     try {
         await deleteDoc(doc(db, "reviews", id));
+        // Clean up linked private verification record if it exists
+        try { await deleteDoc(doc(db, "review_verifications", id)); } catch {}
     } catch (dbErr) {
         dbError = dbErr;
         console.error("Firestore delete error:", dbErr);
@@ -389,3 +450,4 @@ export async function setReviewType(id,type) {
     try {await updateDoc(doc(db,'reviews',id),{type, updatedAt: serverTimestamp()});}
     catch(e){if(!response.ok || e.code!=='not-found')throw e;}
 }
+
