@@ -280,12 +280,13 @@ service cloud.firestore {
     }
 
     function isValidSetting(data) {
-      return data.keys().hasOnly(['visible', 'showSection', 'serviceVisible', 'tfpVisible', 'googleReviewUrl', 'updatedAt'])
+      return data.keys().hasOnly(['visible', 'showSection', 'serviceVisible', 'tfpVisible', 'googleReviewUrl', 'maxReviewPhotoMB', 'updatedAt'])
         && (!('visible' in data) || data.visible is bool)
         && (!('serviceVisible' in data) || data.serviceVisible is bool)
         && (!('tfpVisible' in data) || data.tfpVisible is bool)
         && (!('showSection' in data) || data.showSection is bool)
         && (!('googleReviewUrl' in data) || isSafeOptionalUrl(data.googleReviewUrl))
+        && (!('maxReviewPhotoMB' in data) || (data.maxReviewPhotoMB is number && data.maxReviewPhotoMB >= 0.3 && data.maxReviewPhotoMB <= 10))
         && (!('updatedAt' in data) || data.updatedAt is timestamp);
     }
 

@@ -2,12 +2,24 @@
 // Bridges real-time Firestore with local JSON files & Server APIs for rock-solid reliability
 
 import { db, auth, storage } from '/firebase-config.js';
-import { collection, onSnapshot, doc, updateDoc, deleteDoc, deleteField, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
+import { collection, onSnapshot, doc, getDoc, updateDoc, deleteDoc, deleteField, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
 import { ref, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-storage.js";
 
-const ALLOWED_PHOTO_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/heic', 'image/heif']);
+const ALLOWED_PHOTO_TYPES = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif', 'image/heic', 'image/heif', 'image/bmp', 'image/tiff', 'image/avif']);
 const MAX_REVIEW_PHOTOS = 4;
-const MAX_PHOTO_BYTES = 15 * 1024 * 1024;
+const DEFAULT_TARGET_MAX_MB = 1.5;
+const STORAGE_SAFETY_MAX_BYTES = 29.5 * 1024 * 1024;
+
+export async function getReviewPhotoTargetMB() {
+    try {
+        const snap = await getDoc(doc(db, 'settings', 'reviews'));
+        const configured = Number(snap.exists() ? snap.data()?.maxReviewPhotoMB : NaN);
+        if (Number.isFinite(configured) && configured >= 0.3 && configured <= 10) {
+            return Math.round(configured * 10) / 10;
+        }
+    } catch {}
+    return DEFAULT_TARGET_MAX_MB;
+}
 
 export function sanitizeReviewPhotosList(input) {
     if (!Array.isArray(input)) return [];
@@ -32,32 +44,83 @@ export function allocateReviewId() {
     return doc(collection(db, "reviews")).id;
 }
 
-async function compressImageForReview(file) {
-    // Keep original for formats canvas may not decode reliably (gif/heic/heif)
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-        return { blob: file, ext: (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg', contentType: file.type };
+async function decodeImageForAdmin(file) {
+    if (typeof createImageBitmap === 'function') {
+        try {
+            const bmp = await createImageBitmap(file);
+            return { source: bmp, width: bmp.width, height: bmp.height, cleanup: () => bmp.close?.() };
+        } catch {}
     }
+    const url = URL.createObjectURL(file);
     try {
-        const bitmap = await createImageBitmap(file);
-        const maxDim = 1400;
-        const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
-        const width = Math.max(1, Math.round(bitmap.width * scale));
-        const height = Math.max(1, Math.round(bitmap.height * scale));
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(bitmap, 0, 0, width, height);
-        bitmap.close?.();
-        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', 0.82));
-        if (blob && blob.size > 0 && blob.size < file.size) {
-            return { blob, ext: 'webp', contentType: 'image/webp' };
-        }
-    } catch {
-        // Fallback to original file
+        const img = await new Promise((resolve, reject) => {
+            const el = new Image();
+            el.onload = () => resolve(el);
+            el.onerror = reject;
+            el.src = url;
+        });
+        return { source: img, width: img.naturalWidth || img.width, height: img.naturalHeight || img.height, cleanup: () => URL.revokeObjectURL(url) };
+    } catch (err) {
+        URL.revokeObjectURL(url);
+        throw err;
     }
-    const extMap = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
-    return { blob: file, ext: extMap[file.type] || 'jpg', contentType: file.type };
+}
+
+async function compressImageForReview(file, targetMB = DEFAULT_TARGET_MAX_MB) {
+    const safeTargetBytes = Math.max(0.3, Math.min(10, Number(targetMB) || DEFAULT_TARGET_MAX_MB)) * 1024 * 1024;
+    const rawExt = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+    if (file.type === 'image/gif' && file.size <= safeTargetBytes) {
+        return { blob: file, ext: 'gif', contentType: 'image/gif' };
+    }
+
+    let decoded = null;
+    try {
+        decoded = await decodeImageForAdmin(file);
+    } catch {
+        const fallbackType = ALLOWED_PHOTO_TYPES.has(file.type) ? file.type : (rawExt === 'heic' ? 'image/heic' : rawExt === 'heif' ? 'image/heif' : 'image/jpeg');
+        return { blob: file, ext: rawExt, contentType: fallbackType };
+    }
+
+    try {
+        const passes = [
+            { maxDim: 2200, quality: 0.88 },
+            { maxDim: 1800, quality: 0.82 },
+            { maxDim: 1440, quality: 0.76 },
+            { maxDim: 1200, quality: 0.70 },
+            { maxDim: 960, quality: 0.62 }
+        ];
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        let best = null;
+
+        for (const pass of passes) {
+            const scale = Math.min(1, pass.maxDim / Math.max(decoded.width, decoded.height));
+            canvas.width = Math.max(1, Math.round(decoded.width * scale));
+            canvas.height = Math.max(1, Math.round(decoded.height * scale));
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(decoded.source, 0, 0, canvas.width, canvas.height);
+
+            let blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', pass.quality));
+            let ext = 'webp';
+            let contentType = 'image/webp';
+            if (!blob || blob.size === 0 || blob.type !== 'image/webp') {
+                blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', pass.quality));
+                ext = 'jpg';
+                contentType = 'image/jpeg';
+            }
+            if (blob && blob.size > 0 && (!best || blob.size < best.blob.size)) {
+                best = { blob, ext, contentType };
+            }
+            if (blob && blob.size > 0 && blob.size <= safeTargetBytes) {
+                return { blob, ext, contentType };
+            }
+        }
+        if (best) return best;
+    } finally {
+        decoded?.cleanup?.();
+    }
+
+    return { blob: file, ext: rawExt, contentType: ALLOWED_PHOTO_TYPES.has(file.type) ? file.type : 'image/jpeg' };
 }
 
 export async function uploadReviewPhotos(reviewId, files, onProgress) {
@@ -68,18 +131,23 @@ export async function uploadReviewPhotos(reviewId, files, onProgress) {
     if (!list.length) return [];
 
     for (const f of list) {
-        if (!ALLOWED_PHOTO_TYPES.has(f.type) || !f.size || f.size >= MAX_PHOTO_BYTES) {
-            throw new Error(`Netinkamas failas „${f.name}“. Leidžiami JPG, PNG, WebP, GIF, HEIC formatai iki 15 MB.`);
+        const isImg = (f.type && f.type.startsWith('image/')) || ALLOWED_PHOTO_TYPES.has(f.type) || /\.(jpe?g|png|webp|gif|heic|heif|bmp|tiff?|avif)$/i.test(f.name || '');
+        if (!isImg || !f.size) {
+            throw new Error(`Failas „${f.name}“ nėra palaikoma nuotrauka.`);
         }
     }
 
+    const targetMB = await getReviewPhotoTargetMB();
     const urls = [];
     const uploadedRefs = [];
     try {
         for (let i = 0; i < list.length; i++) {
             const file = list[i];
             if (typeof onProgress === 'function') onProgress(i + 1, list.length);
-            const prepared = await compressImageForReview(file);
+            const prepared = await compressImageForReview(file, targetMB);
+            if (prepared.blob.size >= STORAGE_SAFETY_MAX_BYTES) {
+                throw new Error(`Failas „${file.name}“ per didelis po optimizavimo. Konvertuokite į JPG arba PNG.`);
+            }
             const fileName = `${Date.now()}_${i}_${crypto.randomUUID().slice(0, 8)}.${prepared.ext}`;
             const storageRef = ref(storage, `review_photos/${cleanId}/${fileName}`);
             await uploadBytes(storageRef, prepared.blob, { contentType: prepared.contentType });

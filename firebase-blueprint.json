@@ -172,6 +172,7 @@
         "serviceVisible": { "type": "boolean" },
         "tfpVisible": { "type": "boolean" },
         "googleReviewUrl": { "type": "string", "maxLength": 500 },
+        "maxReviewPhotoMB": { "type": "number" },
         "updatedAt": { "type": "string", "format": "date-time" }
       }
     },

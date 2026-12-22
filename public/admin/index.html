@@ -1546,6 +1546,21 @@
                     <button type="button" id="save-google-review-url-btn" class="admin-btn-outline" style="white-space: nowrap;">Išsaugoti Google nuorodą</button>
                     <a href="/reviews/" target="_blank" rel="noopener noreferrer" class="admin-btn-outline" style="white-space: nowrap; text-decoration: none;">Atidaryti /reviews/ &nearr;</a>
                 </div>
+                <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #f0f0f0; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px;">
+                    <div style="min-width: 240px; flex: 1;">
+                        <label class="field-label" for="max-review-photo-mb-select" style="margin-bottom: 4px;">Atsiliepimų nuotraukų tikslinis dydis po automatinio suspaudimo (MB)</label>
+                        <select id="max-review-photo-mb-select" class="admin-select" style="width: 100%; max-width: 300px;">
+                            <option value="0.5">0.5 MB (greičiausias įkėlimas)</option>
+                            <option value="1">1.0 MB (kompaktiška)</option>
+                            <option value="1.5" selected>1.5 MB (rekomenduojama)</option>
+                            <option value="2">2.0 MB (aukšta kokybė)</option>
+                            <option value="3">3.0 MB (labai aukšta kokybė)</option>
+                            <option value="5">5.0 MB (maksimali kokybė)</option>
+                        </select>
+                        <div style="font-size: 0.75rem; color: #6c7774; margin-top: 4px;">Klientai gali įkelti bet kokio dydžio (MB) originalias nuotraukas – jos automatiškai suspaudžiamos iki pasirinktos ribos.</div>
+                    </div>
+                    <button type="button" id="save-max-review-photo-mb-btn" class="admin-btn-outline" style="white-space: nowrap;">Išsaugoti MB limitą</button>
+                </div>
             </div>
 
             <div id="review-links-manager"></div>
@@ -6448,6 +6463,44 @@
                 }
             });
         }
+        // Dynamic target MB size for automatic review photo compression
+        const maxPhotoMbSelect = document.getElementById('max-review-photo-mb-select');
+        const saveMaxPhotoMbBtn = document.getElementById('save-max-review-photo-mb-btn');
+        if (maxPhotoMbSelect) {
+            onSnapshot(doc(db, 'settings', 'reviews'), snap => {
+                const rawMb = Number(snap.data()?.maxReviewPhotoMB);
+                if (Number.isFinite(rawMb) && rawMb >= 0.3 && rawMb <= 10 && document.activeElement !== maxPhotoMbSelect) {
+                    const normalized = String(Math.round(rawMb * 10) / 10);
+                    if (!Array.from(maxPhotoMbSelect.options).some(o => o.value === normalized)) {
+                        const opt = document.createElement('option');
+                        opt.value = normalized;
+                        opt.textContent = `${normalized} MB`;
+                        maxPhotoMbSelect.appendChild(opt);
+                    }
+                    maxPhotoMbSelect.value = normalized;
+                }
+            });
+        }
+        if (saveMaxPhotoMbBtn && maxPhotoMbSelect) {
+            saveMaxPhotoMbBtn.addEventListener('click', async () => {
+                if (!requireVerifiedAdminAuth('nuotraukų MB dydžio keitimą')) return;
+                const val = Number(maxPhotoMbSelect.value);
+                if (!Number.isFinite(val) || val < 0.3 || val > 10) {
+                    showToast('Pasirinkite galiojantį MB dydį (0.3–10 MB).', 'error');
+                    return;
+                }
+                saveMaxPhotoMbBtn.disabled = true;
+                try {
+                    await setDoc(doc(db, 'settings', 'reviews'), { maxReviewPhotoMB: Math.round(val * 10) / 10, updatedAt: serverTimestamp() }, { merge: true });
+                    window.logAdminAction?.('review_photo_mb_updated', `Pakeistas atsiliepimų nuotraukų suspaudimo dydis iki ${val} MB`, { maxReviewPhotoMB: val });
+                    showToast(`Išsaugotas tikslinis dydis: ${val} MB.`, 'success');
+                } catch (e) {
+                    showToast('Nepavyko išsaugoti: ' + (e.message || e), 'error');
+                } finally {
+                    saveMaxPhotoMbBtn.disabled = false;
+                }
+            });
+        }
         // Subscribe to visibility with dual-sync (file + firestore)
         subscribeReviewsVisibility((visible) => {
             updateSectionVisibilityUI(visible);
@@ -9799,5 +9852,5 @@ Visi apskaitos žurnalo įrašai pagrįsti banko pavedimais bei išrašytomis s�
     <script src="/script.js"></script>
 <script type="module" src="/client-gallery-admin.js"></script>
 <script type="module" src="/client-forms-admin.js"></script>
-<script type="module" src="/review-links-admin.js?v=20261222"></script></body>
+<script type="module" src="/review-links-admin.js?v=20261222b"></script></body>
 </html>

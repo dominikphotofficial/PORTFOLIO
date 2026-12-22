@@ -20,8 +20,9 @@ import {
     applyReviewTokenExtras,
     getClientReviewExtrasState,
     uploadClientReviewPhotos,
-    resetClientReviewPhotos
-} from '/review-token-extras.js';
+    resetClientReviewPhotos,
+    normalizeReviewSocialUrl
+} from '/review-token-extras.js?v=20261222b';
 
 const PAGE_SIZE = 9;
 const COOLDOWN_MS = 60 * 1000;
@@ -62,6 +63,9 @@ const COPY = {
         errConsent: 'Pažymėkite sutikimą publikuoti atsiliepimą.',
         errCooldown: 'Palaukite minutę prieš pateikdami kitą atsiliepimą.',
         errGeneric: 'Nepavyko pateikti atsiliepimo. Patikrinkite ryšį ir bandykite dar kartą.',
+        errTokenPermission: 'Kvietimo nuoroda negalioja arba jau buvo panaudota. Jei reikia naujos, susisiekite.',
+        errStorage: 'Nepavyko įkelti nuotraukų. Pabandykite kitą failą arba siųskite atsiliepimą be nuotraukų.',
+        errTokenLookup: 'Nepavyko patikrinti kvietimo nuorodos. Patikrinkite interneto ryšį ir perkraukite puslapį.',
         successPending: 'Ačiū! Jūsų atsiliepimas gautas ir šiuo metu laukia el. pašto patvirtinimo bei peržiūros prieš publikavimą. Originalus tekstas nebus keičiamas.',
         successToken: 'Ačiū! Jūsų patvirtintas atsiliepimas gautas ir bus paskelbtas po trumpos administratoriaus peržiūros.',
         googleReadyCta: 'Palikti atsiliepimą „Google“',
@@ -100,6 +104,9 @@ const COPY = {
         errConsent: 'Please confirm your consent to publish this review.',
         errCooldown: 'Please wait a minute before submitting another review.',
         errGeneric: 'Could not submit your review. Please check your connection and try again.',
+        errTokenPermission: 'This invitation link is no longer valid or has already been used. Contact us for a fresh link.',
+        errStorage: 'Could not upload photos. Try another file or submit your review without photos.',
+        errTokenLookup: 'Could not verify the invitation link. Check your connection and reload the page.',
         successPending: 'Thank you! Your review has been received and is awaiting verification and approval before publication. Your original wording will be preserved.',
         successToken: 'Thank you! Your verified review has been received and will appear publicly after brief approval.',
         googleReadyCta: 'Leave a review on Google',
@@ -588,16 +595,20 @@ async function initInvitationToken() {
 
         const form = document.getElementById('rv-submit-form');
         if (form) {
-            applyReviewTokenExtras({
-                lang,
-                tokenData: data,
-                formEl: form,
-                summaryContainer: banner
+            applyReviewTokenExtras(data, lang, {
+                uploaderBeforeEl: submitBtn?.parentNode || submitBtn,
+                bannerEl: banner,
+                skipLocationField: true
             });
             document.getElementById('leave-review')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
     } catch (err) {
         console.warn('Could not validate invitation token:', err);
+        if (banner) {
+            banner.hidden = false;
+            banner.className = 'rv-token-banner is-warn';
+            banner.textContent = t.errTokenLookup;
+        }
     }
 }
 
@@ -676,31 +687,34 @@ function initFormSubmit() {
             if (verifiedTokenId && activeTokenDoc) {
                 // Path A: Verified one-time invitation token flow
                 const extras = getClientReviewExtrasState();
+                if (!extras.ok) {
+                    showFormFeedback(extras.error || t.errConsent, true);
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = origLabel;
+                    return;
+                }
+
                 let uploadedPhotos = [];
-                if (extras.selectedFiles && extras.selectedFiles.length > 0) {
-                    if (!extras.photoConsent) {
-                        showFormFeedback(t.errConsent, true);
-                        submitBtn.disabled = false;
-                        submitBtn.textContent = origLabel;
-                        return;
-                    }
-                    uploadedPhotos = await uploadClientReviewPhotos(verifiedTokenId, (cur, tot) => {
-                        submitBtn.textContent = `${cur}/${tot}...`;
+                if (extras.photoCount > 0) {
+                    uploadedPhotos = await uploadClientReviewPhotos(verifiedTokenId, (msg) => {
+                        submitBtn.textContent = msg;
                     });
                 }
+                submitBtn.textContent = t.submitting;
 
                 const reviewRef = doc(collection(db, 'reviews'));
                 const tokenRef = doc(db, 'review_tokens', verifiedTokenId);
+                const resolvedSocial = extras.socialNetwork || activeTokenDoc.socialNetwork || 'other';
                 const reviewPayload = {
-                    clientName,
+                    clientName: clientName.slice(0, 100),
                     type: activeTokenDoc.type === 'tfp' ? 'tfp' : 'service',
                     sessionTag: String(activeTokenDoc.sessionTag || '').slice(0, 150),
                     location: String(extras.location || location || activeTokenDoc.location || '').slice(0, 150),
-                    socialNetwork: extras.socialNetwork || activeTokenDoc.socialNetwork || 'other',
+                    socialNetwork: ['facebook', 'instagram', 'tiktok', 'other'].includes(resolvedSocial) ? resolvedSocial : 'other',
                     rating,
-                    date: sessionDate || new Date().toISOString().slice(0, 10),
-                    reviewLink: safeReviewLink(extras.socialLink || ''),
-                    comment,
+                    date: (sessionDate || new Date().toISOString().slice(0, 10)).slice(0, 30),
+                    reviewLink: normalizeReviewSocialUrl(activeTokenDoc.reviewLink || '', resolvedSocial),
+                    comment: comment.slice(0, 2000),
                     status: 'pending',
                     publicationStatus: 'pending',
                     verificationStatus: 'verified',
@@ -714,6 +728,9 @@ function initFormSubmit() {
                 if (uploadedPhotos.length > 0) {
                     reviewPayload.photos = uploadedPhotos;
                     reviewPayload.photoConsent = true;
+                }
+                if (activeTokenDoc.orderId) {
+                    reviewPayload.orderId = String(activeTokenDoc.orderId).slice(0, 128);
                 }
 
                 const batch = writeBatch(db);
@@ -795,7 +812,13 @@ function initFormSubmit() {
             }
         } catch (err) {
             console.error('Review submit error:', err);
-            showFormFeedback(t.errGeneric, true);
+            const code = String(err?.code || '');
+            let msg = err?.userMessage || t.errGeneric;
+            if (!err?.userMessage) {
+                if (code.startsWith('storage/')) msg = t.errStorage;
+                else if (code === 'permission-denied' || code === 'failed-precondition') msg = t.errTokenPermission;
+            }
+            showFormFeedback(msg, true);
         } finally {
             submitBtn.disabled = false;
             submitBtn.textContent = origLabel;

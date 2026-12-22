@@ -311,7 +311,7 @@
 
         import { db } from '/firebase-config.js';
         import { escapeReviewText } from '/review-render-utils.js';
-        import { isReviewTokenExpired, getExpiredBannerHtml, applyReviewTokenExtras, getClientReviewExtrasState, uploadClientReviewPhotos, resetClientReviewPhotos } from '/review-token-extras.js';
+        import { isReviewTokenExpired, getExpiredBannerHtml, applyReviewTokenExtras, getClientReviewExtrasState, uploadClientReviewPhotos, resetClientReviewPhotos, normalizeReviewSocialUrl } from '/review-token-extras.js?v=20261222b';
         import { collection, doc, getDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
 
         const dateInput = document.getElementById('rev-date');
@@ -479,16 +479,18 @@
                 }
                 submitBtn.innerText = '전송 중...';
 
+                const resolvedType = verifiedTokenDoc.type === 'tfp' ? 'tfp' : 'service';
+                const resolvedSocial = ['facebook', 'instagram', 'tiktok', 'other'].includes(extras.socialNetwork) ? extras.socialNetwork : 'other';
                 const reviewPayload = {
-                    clientName,
-                    rating,
-                    comment,
-                    date,
-                    type,
-                    sessionTag: sessionTag || (type === 'tfp' ? 'TFP 촬영' : '사진 촬영'),
-                    location: extras.location,
-                    socialNetwork: extras.socialNetwork,
-                    reviewLink,
+                    clientName: clientName.slice(0, 100),
+                    rating: Math.max(1, Math.min(5, Math.round(rating))),
+                    comment: comment.slice(0, 2000),
+                    date: String(date || new Date().toISOString().split('T')[0]).slice(0, 30),
+                    type: resolvedType,
+                    sessionTag: (sessionTag || (resolvedType === 'tfp' ? 'TFP 촬영' : '사진 촬영')).slice(0, 150),
+                    location: String(extras.location || '').slice(0, 150),
+                    socialNetwork: resolvedSocial,
+                    reviewLink: normalizeReviewSocialUrl(reviewLink, resolvedSocial),
                     status: 'pending',
                     publicationStatus: 'pending',
                     verificationStatus: 'verified',
@@ -503,7 +505,7 @@
                     reviewPayload.photoConsent = true;
                 }
                 if (verifiedTokenDoc && verifiedTokenDoc.orderId) {
-                    reviewPayload.orderId = String(verifiedTokenDoc.orderId);
+                    reviewPayload.orderId = String(verifiedTokenDoc.orderId).slice(0, 128);
                 }
 
                 const reviewRef = doc(collection(db, "reviews"));
@@ -536,6 +538,17 @@
                 window.scrollTo({ top: successPanel.offsetTop - 100, behavior: 'smooth' });
             } catch(err) {
                 console.error("Review submission error:", err);
+                const code = String(err?.code || '');
+                let errText = err?.userMessage || '후기를 제출하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.';
+                if (!err?.userMessage) {
+                    if (code.startsWith('storage/')) {
+                        errText = '사진을 업로드하지 못했습니다. 다른 파일을 선택하거나 사진 없이 제출해 주세요.';
+                    } else if (code === 'permission-denied' || code === 'failed-precondition') {
+                        errText = '이 초대 링크는 만료되었거나 이미 사용되었습니다. 새 링크를 요청해 주세요.';
+                    }
+                }
+                showTokenBanner(`<strong>제출 실패</strong><br>${escapeReviewText(errText)}`, true);
+                tokenBanner?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 submitBtn.disabled = false;
                 submitBtn.innerText = '후기 등록하기 →';
             }

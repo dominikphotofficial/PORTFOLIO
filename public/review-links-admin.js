@@ -8,7 +8,6 @@ import {
   deleteDoc,
   deleteField,
   query,
-  orderBy,
   limit,
   Timestamp,
   serverTimestamp
@@ -702,10 +701,20 @@ function openEditModal(item) {
   document.body.appendChild(modal);
 }
 
+function toTokenMs(val) {
+  if (!val) return 0;
+  if (typeof val.toMillis === 'function') return val.toMillis();
+  if (typeof val.seconds === 'number') return val.seconds * 1000;
+  const parsed = Date.parse(String(val));
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
 async function fetchTokens() {
   try {
-    const snap = await getDocs(query(collection(db, 'review_tokens'), orderBy('createdAt', 'desc'), limit(150)));
-    tokensCache = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    const snap = await getDocs(query(collection(db, 'review_tokens'), limit(150)));
+    tokensCache = snap.docs
+      .map((d) => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => (toTokenMs(b.createdAt) || toTokenMs(b.updatedAt) || 0) - (toTokenMs(a.createdAt) || toTokenMs(a.updatedAt) || 0));
     updateKpis();
     renderTokensTable();
   } catch (err) {
@@ -894,10 +903,11 @@ function mountUI() {
       el('div', { class: 'rl-field' }, [el('label', { text: 'Socialinis tinklas' }), socialEl]),
       el('div', { class: 'rl-field' }, [el('label', { text: 'Nuoroda į žmogaus profilį (Facebook / IG / kita)' }), reviewLinkEl])
     ]),
-    el('label', { class: 'rl-check' }, [
+    el('label', { class: 'rl-check', style: 'margin-bottom:4px;' }, [
       allowPhotosEl,
       el('span', { text: 'Leisti klientui pačiam įkelti iki 3 nuotraukų, kurios jam labiausiai patiko' })
     ]),
+    el('div', { style: 'font-size:0.75rem;color:#6c7774;margin:0 0 14px 24px;line-height:1.45;', text: 'Klientai gali pasirinkti bet kokio dydžio (MB) nuotraukas – sistema automatiškai jas suspaudžia iki tikslinio MB dydžio, kurį galite keisti skiltyje „Rodymas svetainėje“.' }),
     el('div', { class: 'rl-field', style: 'margin-bottom:14px;' }, [
       el('label', { text: 'Asmeninė žinutė (rodoma atsiliepimo puslapio viršuje)' }),
       noteEl

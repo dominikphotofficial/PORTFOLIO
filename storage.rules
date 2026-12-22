@@ -45,6 +45,15 @@ service firebase.storage {
         && request.resource.contentType.matches('image/(jpeg|png|webp|gif|heic|heif)');
     }
 
+    // Atsiliepimų nuotraukų validacija (didesnė saugi riba iki 30 MB neoptimizuotiems formatams; naršyklė automatiškai suspaudžia JPG/PNG/WebP iki tikslinio MB)
+    function isImageUnder30MB() {
+      return request.resource != null
+        && request.resource.size > 0
+        && request.resource.size < 30 * 1024 * 1024
+        && request.resource.contentType is string
+        && request.resource.contentType.matches('image/(jpeg|png|webp|gif|heic|heif|bmp|tiff|avif)');
+    }
+
     // VMI kvitų ir sąskaitų validacija (nuotrauka arba PDF iki 20 MB)
     function isReceiptFileUnder20MB() {
       return request.resource != null
@@ -109,7 +118,7 @@ service firebase.storage {
       allow create, update: if isAdmin()
         && reviewId.matches('^[a-zA-Z0-9_-]{1,128}$')
         && isValidFileName(fileName)
-        && isImageUnder15MB();
+        && isImageUnder30MB();
       allow delete: if isAdmin();
     }
 
@@ -119,8 +128,8 @@ service firebase.storage {
       allow read: if true;
       allow create: if token.matches('^[a-zA-Z0-9_-]{8,128}$')
         && isValidFileName(fileName)
-        && isImageUnder15MB();
-      allow update: if isAdmin() && isValidFileName(fileName) && isImageUnder15MB();
+        && isImageUnder30MB();
+      allow update: if isAdmin() && isValidFileName(fileName) && isImageUnder30MB();
       allow delete: if isAdmin();
     }
 
