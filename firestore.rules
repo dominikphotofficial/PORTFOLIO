@@ -147,28 +147,42 @@ service cloud.firestore {
         && (!('createdAt' in data) || data.createdAt is timestamp);
     }
 
+    function isSafeOptionalUrl(val) {
+      return val is string && (val.size() == 0 || (val.size() <= 500 && val.matches('^https?://.*')));
+    }
+
     function isValidReviewPhotoUrl(val) {
       return val is string && val.size() > 8 && val.size() <= 1500 && val.matches('^https?://.*');
+    }
+
+    function isValidClientReviewPhotoUrl(val, token) {
+      return val is string
+        && val.size() > 20
+        && val.size() <= 1500
+        && val.matches('^https://firebasestorage\\.googleapis\\.com/v0/b/[^/]+/o/review_token_uploads%2F' + token + '%2F[^?]+\\?.*$');
     }
 
     function isValidReview(data) {
       return data.keys().hasAll(['clientName', 'comment', 'visible'])
         && data.keys().hasOnly([
-          'clientName', 'type', 'sessionTag', 'rating', 'date',
+          'clientName', 'type', 'sessionTag', 'location', 'socialNetwork', 'rating', 'date',
           'reviewLink', 'comment', 'status', 'visible', 'featured',
-          'featuredOrder', 'photos', 'orderId', 'token', 'createdAt', 'updatedAt'
+          'featuredOrder', 'photos', 'photoConsent', 'orderId', 'token', 'createdAt', 'updatedAt'
         ])
         && data.clientName is string && data.clientName.size() > 0 && data.clientName.size() <= 100
         && data.comment is string && data.comment.size() > 0 && data.comment.size() <= 2000
         && data.visible is bool
         && (!('type' in data) || (data.type is string && data.type in ['service', 'tfp']))
         && (!('sessionTag' in data) || (data.sessionTag is string && data.sessionTag.size() <= 150))
+        && (!('location' in data) || (data.location is string && data.location.size() <= 150))
+        && (!('socialNetwork' in data) || (data.socialNetwork is string && data.socialNetwork in ['facebook', 'instagram', 'tiktok', 'other']))
         && (!('rating' in data) || (data.rating is number && data.rating >= 1 && data.rating <= 5))
         && (!('date' in data) || (data.date is string && data.date.size() <= 30))
-        && (!('reviewLink' in data) || (data.reviewLink is string && data.reviewLink.size() <= 500))
+        && (!('reviewLink' in data) || isSafeOptionalUrl(data.reviewLink))
         && (!('status' in data) || (data.status is string && data.status in ['pending', 'published', 'hidden']))
         && (!('featured' in data) || data.featured is bool)
         && (!('featuredOrder' in data) || (data.featuredOrder is number && data.featuredOrder >= 0 && data.featuredOrder <= 1000))
+        && (!('photoConsent' in data) || data.photoConsent is bool)
         && (!('photos' in data) || (
           data.photos is list
           && data.photos.size() <= 4
@@ -183,10 +197,6 @@ service cloud.firestore {
         && (!('updatedAt' in data) || data.updatedAt is timestamp);
     }
 
-    function isSafeOptionalUrl(val) {
-      return val is string && (val.size() == 0 || (val.size() <= 500 && val.matches('^https?://.*')));
-    }
-
     function isValidExternalLink(item) {
       return item is map
         && item.keys().hasAll(['label', 'url'])
@@ -198,28 +208,35 @@ service cloud.firestore {
     function isValidReviewToken(data) {
       return data.keys().hasAll(['token', 'clientName', 'type', 'used'])
         && data.keys().hasOnly([
-          'token', 'clientName', 'type', 'sessionTag', 'sessionDate',
+          'token', 'clientName', 'type', 'sessionTag', 'location', 'socialNetwork', 'sessionDate',
           'orderId', 'orderCollection', 'language', 'galleryUrl', 'reviewLink',
-          'externalLinks', 'personalNote', 'expiresAt', 'used', 'reviewId',
+          'externalLinks', 'personalNote', 'allowClientPhotos', 'expiresAt', 'used', 'reviewId',
           'createdAt', 'usedAt', 'updatedAt'
         ])
-        && data.token is string && data.token.size() >= 8 && data.token.size() <= 128
+        && data.token is string && data.token.size() >= 8 && data.token.size() <= 128 && data.token.matches('^[a-zA-Z0-9_\\-]+$')
         && data.clientName is string && data.clientName.size() > 0 && data.clientName.size() <= 100
         && data.type is string && data.type in ['service', 'tfp']
         && data.used is bool
         && (!('sessionTag' in data) || (data.sessionTag is string && data.sessionTag.size() <= 150))
+        && (!('location' in data) || (data.location is string && data.location.size() <= 150))
+        && (!('socialNetwork' in data) || (data.socialNetwork is string && data.socialNetwork in ['facebook', 'instagram', 'tiktok', 'other']))
         && (!('sessionDate' in data) || (data.sessionDate is string && data.sessionDate.size() <= 50))
         && (!('orderId' in data) || (data.orderId is string && data.orderId.size() <= 128))
         && (!('orderCollection' in data) || (data.orderCollection is string && data.orderCollection in ['service_requests', 'tfp_requests', 'manual']))
-        && (!('language' in data) || (data.language is string && data.language.size() <= 10))
+        && (!('language' in data) || (data.language is string && data.language in ['lt', 'en', 'pl', 'ru', 'kr']))
         && (!('galleryUrl' in data) || isSafeOptionalUrl(data.galleryUrl))
         && (!('reviewLink' in data) || isSafeOptionalUrl(data.reviewLink))
         && (!('externalLinks' in data) || (
           data.externalLinks is list
           && data.externalLinks.size() <= 5
           && (data.externalLinks.size() == 0 || isValidExternalLink(data.externalLinks[0]))
+          && (data.externalLinks.size() <= 1 || isValidExternalLink(data.externalLinks[1]))
+          && (data.externalLinks.size() <= 2 || isValidExternalLink(data.externalLinks[2]))
+          && (data.externalLinks.size() <= 3 || isValidExternalLink(data.externalLinks[3]))
+          && (data.externalLinks.size() <= 4 || isValidExternalLink(data.externalLinks[4]))
         ))
         && (!('personalNote' in data) || (data.personalNote is string && data.personalNote.size() <= 600))
+        && (!('allowClientPhotos' in data) || data.allowClientPhotos is bool)
         && (!('expiresAt' in data) || data.expiresAt is timestamp)
         && (!('reviewId' in data) || (data.reviewId is string && data.reviewId.size() <= 128))
         && (!('createdAt' in data) || data.createdAt is timestamp)
@@ -478,15 +495,30 @@ service cloud.firestore {
           hasPermission('Atsiliepimai') ||
           (
             incoming().visible == false
-            && !incoming().keys().hasAny(['featured', 'featuredOrder', 'photos', 'updatedAt'])
+            && !incoming().keys().hasAny(['featured', 'featuredOrder', 'updatedAt'])
             && (!('status' in incoming()) || incoming().status == 'pending')
             && ('token' in incoming())
             && isValidId(incoming().token)
             && exists(/databases/$(database)/documents/review_tokens/$(incoming().token))
             && get(/databases/$(database)/documents/review_tokens/$(incoming().token)).data.used == false
+            && (!('expiresAt' in get(/databases/$(database)/documents/review_tokens/$(incoming().token)).data)
+                || request.time < get(/databases/$(database)/documents/review_tokens/$(incoming().token)).data.expiresAt)
             && incoming().type == get(/databases/$(database)/documents/review_tokens/$(incoming().token)).data.type
             && getAfter(/databases/$(database)/documents/review_tokens/$(incoming().token)).data.used == true
             && getAfter(/databases/$(database)/documents/review_tokens/$(incoming().token)).data.reviewId == reviewId
+            && (
+              !('photos' in incoming())
+              || incoming().photos.size() == 0
+              || (
+                incoming().photos.size() <= 3
+                && ('photoConsent' in incoming()) && incoming().photoConsent == true
+                && (!('allowClientPhotos' in get(/databases/$(database)/documents/review_tokens/$(incoming().token)).data)
+                    || get(/databases/$(database)/documents/review_tokens/$(incoming().token)).data.allowClientPhotos == true)
+                && isValidClientReviewPhotoUrl(incoming().photos[0], incoming().token)
+                && (incoming().photos.size() <= 1 || isValidClientReviewPhotoUrl(incoming().photos[1], incoming().token))
+                && (incoming().photos.size() <= 2 || isValidClientReviewPhotoUrl(incoming().photos[2], incoming().token))
+              )
+            )
           )
         )
         && (!('createdAt' in incoming()) || incoming().createdAt == request.time);

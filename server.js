@@ -246,6 +246,22 @@ function sanitizeReviewPhotos(input) {
     return clean;
 }
 
+function sanitizeClientTokenPhotos(input, token) {
+    if (!Array.isArray(input) || !/^[a-zA-Z0-9_-]{8,128}$/.test(token)) return [];
+    const prefixRe = new RegExp(`^https://firebasestorage\\.googleapis\\.com/v0/b/[^/]+/o/review_token_uploads%2F${token}%2F[^?]+\\?.*$`);
+    const clean = [];
+    for (const item of input) {
+        if (clean.length >= 3) break;
+        const val = String(item || '').trim();
+        if (val.length > 20 && val.length <= 1500 && prefixRe.test(val)) {
+            clean.push(val);
+        }
+    }
+    return clean;
+}
+
+const VALID_SOCIAL_NETWORKS = new Set(['facebook', 'instagram', 'tiktok', 'other']);
+
 app.post('/api/reviews', async (req, res) => {
     const body = req.body || {};
     const adminUser = await hasReviewPermission(req, 'Atsiliepimai');
@@ -271,18 +287,25 @@ app.post('/api/reviews', async (req, res) => {
         });
     }
 
+    const cleanSocial = VALID_SOCIAL_NETWORKS.has(body.socialNetwork) ? body.socialNetwork : 'other';
+    const clientPhotos = (!adminUser && body.photoConsent === true) ? sanitizeClientTokenPhotos(body.photos, token) : [];
+    const finalPhotos = adminUser ? sanitizeReviewPhotos(body.photos) : clientPhotos;
+
     const newReview = {
         id: reviewId || ('rev_' + Date.now()),
-        clientName: body.clientName || 'Klientas',
+        clientName: String(body.clientName || 'Klientas').trim().slice(0, 100),
         type: body.type === 'tfp' ? 'tfp' : 'service',
-        sessionTag: body.sessionTag || '',
+        sessionTag: String(body.sessionTag || '').trim().slice(0, 150),
+        location: String(body.location || '').trim().slice(0, 150),
+        socialNetwork: cleanSocial,
         rating: Math.max(1, Math.min(5, Number(body.rating) || 5)),
-        reviewLink: body.reviewLink || '',
-        comment: body.comment || '',
+        reviewLink: String(body.reviewLink || '').trim().slice(0, 500),
+        comment: String(body.comment || '').trim().slice(0, 2000),
         status: adminUser ? (body.status || 'published') : 'pending',
         visible: adminUser ? (body.visible !== false) : false,
         featured: adminUser ? Boolean(body.featured) : false,
-        photos: adminUser ? sanitizeReviewPhotos(body.photos) : [],
+        photos: finalPhotos,
+        photoConsent: finalPhotos.length > 0 ? Boolean(body.photoConsent) : false,
         token: token || '',
         createdAt: new Date().toISOString()
     };

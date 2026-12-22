@@ -604,6 +604,20 @@ export function applyStructuralLocalization($, route, targetLang, glossary, exis
         $ogUrl.attr('content', canonicalUrl);
     }
 
+    // 2b. Sitemap discovery link (only on indexable pages)
+    const robotsMeta = ($('head > meta[name="robots"]').attr('content') || '').toLowerCase();
+    if (!robotsMeta.includes('noindex')) {
+        const sitemapUrl = `${domain}/sitemap.xml`;
+        const $sitemap = $('head > link[rel="sitemap"]').first();
+        if ($sitemap.length) {
+            $sitemap.attr('type', 'application/xml').attr('title', 'Sitemap').attr('href', sitemapUrl);
+        } else if ($canonical.length) {
+            $canonical.after(`\n    <link rel="sitemap" type="application/xml" title="Sitemap" href="${sitemapUrl}">`);
+        } else {
+            $('head').append(`\n    <link rel="sitemap" type="application/xml" title="Sitemap" href="${sitemapUrl}">\n`);
+        }
+    }
+
     // 3. hreflang alternates (skip if page has noindex & no alternates like 404, unless alternates already exist)
     const $alternates = $('head > link[rel="alternate"][hreflang]');
     if ($alternates.length > 0) {

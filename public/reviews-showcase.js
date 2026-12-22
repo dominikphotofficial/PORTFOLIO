@@ -1056,8 +1056,11 @@ function openStoryModal(rev, startIndex, copy) {
     const typeLabel = rev.type === 'tfp' ? copy.tfp : copy.service;
     const rawTag = String(rev.sessionTag || '').trim();
     const cleanTag = isRedundantTag(rawTag, rev.type) ? '' : rawTag;
+    const cleanLocation = String(rev.location || '').trim();
     const niceDate = formatShortDate(rev.date, copy.intlLocale);
-    const meta = [typeLabel, niceDate].filter(Boolean).join(' · ');
+    const meta = [typeLabel, cleanLocation, niceDate].filter(Boolean).join(' · ');
+    const socialNames = { facebook: 'Facebook', instagram: 'Instagram', tiktok: 'TikTok' };
+    const profileLabel = socialNames[rev.socialNetwork] || copy.profileLink;
     const stars = Math.max(1, Math.min(5, parseInt(rev.rating, 10) || 5));
     const safeLink = safeReviewLink(rev.reviewLink);
     const comment = String(rev.comment || rev.reviewText || '').trim();
@@ -1112,7 +1115,7 @@ function openStoryModal(rev, startIndex, copy) {
                 </div>
                 <div class="dp-story-actions">
                     ${shareUrl ? `<button type="button" class="dp-story-btn dp-story-btn--primary" data-copy-share>${escapeReviewText(copy.copyLink)}</button>` : ''}
-                    ${safeLink ? `<a href="${escapeReviewText(safeLink)}" target="_blank" rel="noopener noreferrer" class="dp-story-btn">${escapeReviewText(copy.profileLink)} &rarr;</a>` : ''}
+                    ${safeLink ? `<a href="${escapeReviewText(safeLink)}" target="_blank" rel="noopener noreferrer" class="dp-story-btn">${escapeReviewText(profileLabel)} &rarr;</a>` : ''}
                 </div>
             </aside>
         </div>
@@ -1320,8 +1323,11 @@ function initShowcase() {
             const typeLabel = rev.type === 'tfp' ? copy.tfp : copy.service;
             const rawTag = String(rev.sessionTag || '').trim();
             const cleanTag = isRedundantTag(rawTag, rev.type) ? '' : rawTag;
+            const cleanLocation = String(rev.location || '').trim();
             const niceDate = formatShortDate(rev.date, copy.intlLocale);
-            const metaLine = [typeLabel, niceDate].filter(Boolean).join(' · ');
+            const metaLine = [typeLabel, cleanLocation, niceDate].filter(Boolean).join(' · ');
+            const socialNames = { facebook: 'Facebook', instagram: 'Instagram', tiktok: 'TikTok' };
+            const profileLabel = socialNames[rev.socialNetwork] || copy.profileLink;
             const safeLink = safeReviewLink(rev.reviewLink);
             const fullComment = String(rev.comment || rev.reviewText || '').trim();
             const key = rev.id || `${name}_${sIdx}`;
@@ -1362,7 +1368,7 @@ function initShowcase() {
                             </div>
                             <div class="dp-rev-links">
                                 ${photos.length ? `<button type="button" class="dp-rev-link" data-open-story="${sIdx}">${escapeReviewText(copy.viewGallery)} (${photos.length}) &rarr;</button>` : ''}
-                                ${safeLink ? `<a href="${escapeReviewText(safeLink)}" target="_blank" rel="noopener noreferrer" class="dp-rev-link">${escapeReviewText(copy.profileLink)} &rarr;</a>` : ''}
+                                ${safeLink ? `<a href="${escapeReviewText(safeLink)}" target="_blank" rel="noopener noreferrer" class="dp-rev-link">${escapeReviewText(profileLabel)} &rarr;</a>` : ''}
                             </div>
                         </div>
                     </div>

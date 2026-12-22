@@ -6496,13 +6496,16 @@
 
                 const rawTag = String(data.sessionTag || '').trim();
                 const showTag = rawTag && rawTag !== '-' && !/^(tfp|tfp projektas|tfp fotosesija|mokama paslauga|individuali fotosesija)$/i.test(rawTag);
+                const socialLabelMap = { facebook: 'Facebook', instagram: 'Instagram', tiktok: 'TikTok', other: 'Nuoroda' };
+                const socialLabel = socialLabelMap[data.socialNetwork] || 'Nuoroda';
 
                 let metaParts = [];
                 if (showTag) metaParts.push(escapeReview(rawTag));
+                if (data.location && String(data.location).trim()) metaParts.push(escapeReview(String(data.location).trim()));
                 if (data.date) metaParts.push(escapeReview(data.date));
                 if (data.reviewLink && data.reviewLink.trim()) {
                     const safeUrl = safeReviewLink(data.reviewLink);
-                    if (safeUrl) metaParts.push(`<a href="${escapeReview(safeUrl)}" target="_blank" rel="noopener noreferrer" style="color: var(--accent-light); font-weight: 600; text-decoration: underline;">Nuoroda ${window.admIcon('external', 'adm-icon-sm')}</a>`);
+                    if (safeUrl) metaParts.push(`<a href="${escapeReview(safeUrl)}" target="_blank" rel="noopener noreferrer" style="color: var(--accent-light); font-weight: 600; text-decoration: underline;">${escapeReview(socialLabel)} ${window.admIcon('external', 'adm-icon-sm')}</a>`);
                 }
 
                 card.innerHTML = `

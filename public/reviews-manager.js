@@ -98,7 +98,7 @@ export async function uploadReviewPhotos(reviewId, files, onProgress) {
 
 export async function deleteReviewPhotoFromStorage(photoUrl) {
     try {
-        if (typeof photoUrl !== 'string' || !photoUrl.includes('review_photos')) return;
+        if (typeof photoUrl !== 'string' || (!photoUrl.includes('review_photos') && !photoUrl.includes('review_token_uploads'))) return;
         const storageRef = ref(storage, photoUrl);
         await deleteObject(storageRef);
     } catch (err) {
