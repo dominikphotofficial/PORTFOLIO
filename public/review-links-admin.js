@@ -225,15 +225,21 @@ function injectStyles() {
   const style = document.createElement('style');
   style.id = 'rl-admin-styles';
   style.textContent = `
-    .rl-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .rl-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; margin-bottom: 16px; }
     .rl-kpi { background: #f6f8f7; border: 1px solid #dde3e1; border-radius: 2px; padding: 12px 14px; }
     .rl-kpi-val { font-size: 1.35rem; font-weight: 600; color: #113939; line-height: 1.2; }
     .rl-kpi-lbl { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: #5b6663; margin-top: 3px; }
-    .rl-panel { background: #ffffff; border: 1px solid #d9e0de; border-radius: 2px; padding: 20px; margin-bottom: 18px; color: #141918; }
+    .rl-panel { background: #ffffff; border: 1px solid #d9e0de; border-radius: 2px; padding: 20px; margin-bottom: 18px; color: #141918; box-sizing: border-box; max-width: 100%; }
     .rl-panel h3 { margin: 0 0 4px; font-size: 1rem; font-weight: 600; color: #113939; letter-spacing: 0.01em; }
     .rl-sub { margin: 0 0 16px; font-size: 0.84rem; color: #5b6663; }
-    .rl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; margin-bottom: 14px; }
-    .rl-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .rl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .rl-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    @media (max-width: 520px) {
+      .rl-panel { padding: 16px; }
+      .rl-grid, .rl-grid-2 { grid-template-columns: 1fr; }
+      .rl-btn { width: 100%; }
+      .rl-actions .rl-btn { width: auto; flex: 1 1 auto; }
+    }
     .rl-field label { display: block; font-size: 0.77rem; font-weight: 600; color: #374340; margin-bottom: 5px; }
     .rl-field input, .rl-field select, .rl-field textarea {
       width: 100%; padding: 9px 11px; border: 1px solid #cfd8d6; border-radius: 2px;

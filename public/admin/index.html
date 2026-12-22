@@ -1543,7 +1543,12 @@
             <div id="review-links-manager"></div>
 
             <div class="request-card">
-                <h3 class="adm-section-title" style="margin-bottom: 14px;">Pridėti atsiliepimą</h3>
+                <div class="adm-row-between" style="flex-wrap: wrap; gap: 8px; margin-bottom: 14px;">
+                    <h3 class="adm-section-title" style="margin: 0;">Pridėti atsiliepimą</h3>
+                    <button type="button" class="admin-btn-outline" style="font-size: 0.74rem; padding: 6px 12px;" onclick="document.getElementById('review-links-manager')?.scrollIntoView({ behavior: 'smooth', block: 'start' });">
+                        Sukurti nuorodą klientui &uarr;
+                    </button>
+                </div>
 
                 <div class="adm-grid-2" style="margin-bottom: 14px;">
                     <div>
@@ -9581,5 +9586,5 @@ Visi apskaitos žurnalo įrašai pagrįsti banko pavedimais bei išrašytomis s�
     <script src="/script.js"></script>
 <script type="module" src="/client-gallery-admin.js"></script>
 <script type="module" src="/client-forms-admin.js"></script>
-<script type="module" src="/review-links-admin.js"></script></body>
+<script type="module" src="/review-links-admin.js?v=20261222"></script></body>
 </html>
