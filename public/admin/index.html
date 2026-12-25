@@ -52,12 +52,21 @@
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/style.css">
     <link rel="icon" type="image/png" href="https://iili.io/fjNLbs4.png">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script>
         (function() {
             // Slėpti prisijungimo ir registracijos langus, kol Firebase atkuria sesiją (be „mirgėjimo“ po perkrovimo)
             document.documentElement.classList.add('auth-booting');
-            setTimeout(function () { document.documentElement.classList.remove('auth-booting'); }, 10000);
+            setTimeout(function () {
+                document.documentElement.classList.remove('auth-booting');
+                // Modulis neįsikėlė (nėra ryšio arba jį blokuoja naršyklė) – parodome priežastį, o ne neveikiantį mygtuką
+                var fb = document.getElementById('auth-status-feedback');
+                if (fb && typeof window._realPerformGoogleLogin !== 'function') {
+                    fb.className = 'auth-feedback-box is-err';
+                    fb.style.display = 'block';
+                    fb.textContent = 'Nepavyko įkelti prisijungimo sistemos. Patikrinkite interneto ryšį ir perkraukite puslapį.';
+                }
+            }, 10000);
             try {
                 if (localStorage.getItem('dp_admin_theme') === 'dark') {
                     document.documentElement.classList.add('admin-dark');
@@ -397,7 +406,7 @@
         /* Stats Grid — 1 clear primary KPI (#stat-box-vmi), secondary metrics with contextual sublabels */
         .dashboard-stats {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
             gap: 12px;
             margin-bottom: 16px;
         }
@@ -446,18 +455,30 @@
             color: var(--adm-muted);
             font-variant-numeric: tabular-nums;
         }
+        .stat-box[role="button"] { cursor: pointer; transition: border-color 0.15s ease; }
+        .stat-box[role="button"]:hover { border-color: var(--adm-accent); }
+        /* Suvestinės plytelės rodomos tik darbo su klientais skyriuose */
+        #dashboard-section[data-tab="reviews"] .dashboard-stats,
+        #dashboard-section[data-tab="email-diag"] .dashboard-stats,
+        #dashboard-section[data-tab="vmi"] .dashboard-stats,
+        #dashboard-section[data-tab="sheets"] .dashboard-stats,
+        #dashboard-section[data-tab="team"] .dashboard-stats,
+        #dashboard-section[data-tab="profile"] .dashboard-stats { display: none; }
+        .request-card.is-dirty .admin-save-btn::after { content: "· neišsaugota"; }
+        #panel-login.is-2fa > *:not(#email-login-box),
+        #panel-login.is-2fa #email-login-box > *:not(#auth-2fa-container) { display: none !important; }
+        #panel-login.is-2fa #auth-2fa-container { display: block; }
         .stat-box--primary .stat-sub { color: rgba(255, 255, 255, 0.85); }
 
         /* Tabs & Mobile Drawer Button */
+        .tab-group { display: flex; align-items: stretch; }
+        .tab-group + .tab-group { border-left: 1px solid var(--adm-border); margin-left: 6px; padding-left: 6px; }
+        .tab-group-label { display: none; }
         .tabs {
             display: flex;
-            flex-wrap: nowrap;
-            gap: 4px;
+            flex-wrap: wrap;
             margin-bottom: 18px;
             border-bottom: 1px solid var(--adm-border);
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-            scrollbar-width: thin;
         }
         .tab-btn {
             background: transparent;
@@ -468,7 +489,7 @@
             font-weight: 500;
             cursor: pointer;
             color: var(--adm-muted);
-            padding: 11px 13px;
+            padding: 11px 11px;
             min-height: 44px;
             transition: color 0.15s ease, border-color 0.15s ease;
             margin-bottom: -1px;
@@ -609,6 +630,7 @@
         }
         .req-body > div { min-width: 0; }
         .req-info-block { overflow-wrap: anywhere; }
+        .req-info-block [data-gallery-order] { margin: 2px 0 12px; }
         .req-info-block p { margin: 0 0 8px 0; line-height: 1.5; }
         .req-info-block p b { color: var(--adm-muted); font-size: 0.76rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; margin-right: 4px; }
         .req-info-block a { color: var(--accent-light); text-decoration: underline; font-weight: 500; }
@@ -653,7 +675,7 @@
             color: var(--adm-muted);
             pointer-events: none;
         }
-        .admin-search-field {
+        .search-input-wrap .admin-search-field {
             width: 100%;
             padding: 10px 36px 10px 36px;
             border-radius: var(--radius);
@@ -952,33 +974,6 @@
         .sheets-status-badge.connected { background: var(--adm-ok-bg); color: var(--adm-ok-text); border-color: var(--adm-ok-border); }
         .sheets-status-badge.disconnected { background: var(--adm-warn-bg); color: var(--adm-warn-text); border-color: var(--adm-warn-border); }
 
-        /* Quick Toolbar */
-        .admin-quick-toolbar { background: var(--adm-surface); padding: 12px 14px; border-radius: var(--radius); border: 1px solid var(--adm-border); margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-        .quick-tool-item { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-        .quick-tool-label { font-family: var(--font); font-size: 0.76rem; color: var(--adm-muted); font-weight: 600; }
-        .quick-status-toggle,
-        .quick-period-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 11px;
-            min-height: 36px;
-            border-radius: var(--radius);
-            font-size: 0.76rem;
-            font-family: var(--font);
-            font-weight: 500;
-            cursor: pointer;
-            border: 1px solid var(--adm-border);
-            background: var(--adm-surface-subtle);
-            color: var(--adm-text);
-            transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
-        }
-        .quick-status-toggle.active { background: var(--adm-ok-bg); color: var(--adm-ok-text); border-color: var(--adm-ok-border); }
-        .quick-status-toggle.inactive { background: var(--adm-err-bg); color: var(--adm-err-text); border-color: var(--adm-err-border); }
-        .quick-status-toggle .dot { width: 7px; height: 7px; border-radius: var(--radius); background: currentColor; }
-        .quick-period-btn:hover { border-color: var(--adm-border-strong); }
-        .quick-period-btn.active { background: var(--adm-accent); color: #ffffff; border-color: var(--adm-accent); }
-
         /* A4 Document Preview & Print — Drafting Desk & Editorial White Paper */
         .doc-preview-modal-content { background: var(--adm-surface); max-width: 1020px; width: 96vw; max-height: 94vh; display: flex; flex-direction: column; padding: 0; overflow: hidden; border-radius: var(--radius); border: 1px solid var(--adm-border-strong); }
         .doc-preview-header { background: var(--adm-accent); color: #ffffff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
@@ -1030,10 +1025,14 @@
             .admin-header-bar { padding: 14px; flex-direction: column; align-items: stretch; }
             .admin-header-bar > div:last-child { width: 100%; justify-content: space-between; }
             #auth-section { width: calc(100% - 24px); margin: 24px auto; padding: 20px 16px; }
-            .dashboard-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-            .stat-box { padding: 12px; }
-            .stat-box--primary { grid-column: span 2; }
-            .mobile-tabs-toggle-bar { display: block !important; margin-bottom: 10px; }
+            .dashboard-stats { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+            .stat-box { padding: 10px; grid-column: span 2; }
+            .stat-box h3 { font-size: 0.66rem; letter-spacing: 0.02em; }
+            .stat-box p { font-size: 1.3rem; }
+            .stat-box--primary { grid-column: span 6; }
+            .stat-box--primary p { font-size: 1.7rem; }
+            #stat-box-confirmed, #stat-box-receipt { grid-column: span 3; }
+            .mobile-tabs-toggle-bar { display: block !important; margin: 0 -12px 10px; padding: 6px 12px; position: sticky; top: 0; z-index: 60; background: var(--adm-bg); }
             .mobile-tabs-btn {
                 width: 100%;
                 display: flex;
@@ -1052,11 +1051,12 @@
             }
             .mobile-tabs-btn.is-open svg.mobile-chevron { transform: rotate(180deg); }
             .tabs { display: none; flex-direction: column; gap: 4px; padding: 6px; border: 1px solid var(--adm-border); border-radius: var(--radius); background: var(--adm-surface); margin-bottom: 14px; }
-            .tabs.mobile-open { display: flex !important; }
+            .tabs.mobile-open { display: flex !important; position: sticky; top: 56px; z-index: 59; max-height: calc(100vh - 72px); max-height: calc(100dvh - 72px); overflow-y: auto; flex-wrap: nowrap; }
+            .tab-group { flex-direction: column; flex-shrink: 0; }
+            .tab-group + .tab-group { border-left: 0; margin-left: 0; padding-left: 0; border-top: 1px solid var(--adm-border); padding-top: 4px; }
+            .tab-group-label { display: block; padding: 8px 12px 4px; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--adm-muted); }
             .tab-btn { width: 100%; text-align: left; justify-content: space-between; border-bottom: none; border-left: 2px solid transparent; padding: 10px 12px; }
             .tab-btn.active { border-bottom-color: transparent; border-left-color: var(--adm-accent); background: var(--adm-surface-alt); }
-            .admin-quick-toolbar { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px; }
-            .quick-tool-item { width: 100%; justify-content: space-between; }
             .admin-filter-toolbar { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px; }
             .filter-pills { gap: 5px; }
             .filter-pill { padding: 7px 10px; font-size: 0.78rem; }
@@ -1078,18 +1078,13 @@
             .quick-status-pill { flex: 1 1 auto; text-align: center; }
         }
 
-        @media (max-width: 400px) {
-            .dashboard-stats { grid-template-columns: 1fr; }
-            .stat-box--primary { grid-column: span 1; }
-        }
-
         @media print {
             @page { size: A4 portrait; margin: 8mm 10mm; }
             html, body { background: #ffffff !important; color: #000000 !important; margin: 0 !important; padding: 0 !important; width: 100% !important; height: auto !important; overflow: visible !important; }
             body > *:not(#document-print-modal) { display: none !important; }
             #document-print-modal,
             .modal-content.doc-preview-modal-content { display: block !important; position: static !important; width: 100% !important; max-width: 100% !important; height: auto !important; margin: 0 !important; padding: 0 !important; border: none !important; background: #ffffff !important; overflow: visible !important; }
-            .doc-preview-header, .doc-preview-tabs, .doc-template-toolbar, .doc-quick-fill-bar, .pdf-no-print, .doc-row-remove-btn, #admin-toast, header, #main-header, .nav-overlay, .admin-header-bar, .admin-filter-toolbar, .vmi-filter-bar, .admin-quick-toolbar, .dashboard-stats, .admin-btn, .admin-btn-outline, .admin-btn-delete, .auth-divider { display: none !important; }
+            .doc-preview-header, .doc-preview-tabs, .doc-template-toolbar, .doc-quick-fill-bar, .pdf-no-print, .doc-row-remove-btn, #admin-toast, header, #main-header, .nav-overlay, .admin-header-bar, .admin-filter-toolbar, .vmi-filter-bar, .dashboard-stats, .admin-btn, .admin-btn-outline, .admin-btn-delete, .auth-divider { display: none !important; }
             .doc-paper-wrap { display: block !important; padding: 0 !important; background: transparent !important; overflow: visible !important; }
             #print-document-container.doc-a4-sheet { display: block !important; position: static !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; border: none !important; box-shadow: none !important; background: #ffffff !important; overflow: visible !important; }
             .pdf-clause-block, .doc-sign-row, tr { page-break-inside: avoid !important; break-inside: avoid !important; }
@@ -1131,15 +1126,16 @@
                         : window.location.host;
                 }
                 var tabLabels = {
-                    tfp: 'TFP Užklausos',
-                    services: 'Mokamos Paslaugos',
-                    contacts: 'Žinutės (Kontaktai)',
+                    tfp: 'TFP užklausos',
+                    services: 'Mokamos paslaugos',
+                    'client-links': 'Klientų anketos',
+                    contacts: 'Žinutės',
                     reviews: 'Atsiliepimai',
-                    'email-diag': 'El. Pašto Būsena',
-                    vmi: 'VMI Suvestinė',
-                    team: 'Komanda & Teisės',
+                    'email-diag': 'El. laiškai',
+                    vmi: 'VMI suvestinė',
+                    team: 'Komanda',
                     sheets: 'Google Sheets',
-                    profile: 'Profilis & 2FA'
+                    profile: 'Profilis'
                 };
                 var hashTab = (window.location.hash || '').replace(/^#(?:tab=)?/, '');
                 var savedTab = (tabLabels[hashTab] ? hashTab : '') || localStorage.getItem('dp_admin_active_tab') || '';
@@ -1376,58 +1372,60 @@
             </div>
         </div>
 
-        <!-- Greitojo valdymo ir nustatymų juosta -->
-        <div class="admin-quick-toolbar">
-            <div class="quick-tool-item" id="quick-item-reviews">
-                <span class="quick-tool-label">Atsiliepimai svetainėje:</span>
-                <button type="button" id="quick-toggle-reviews-btn" class="quick-status-toggle active" onclick="toggleReviewsVisibilityQuick()">
-                    <span class="dot"></span> <span id="quick-reviews-status-text">Rodoma</span>
-                </button>
-            </div>
-            <div class="quick-tool-item" id="quick-item-period">
-                <span class="quick-tool-label">VMI Laikotarpis:</span>
-                <div style="display: inline-flex; gap: 4px; flex-wrap: wrap;">
-                    <button type="button" class="quick-period-btn active" id="btn-period-2026" onclick="setQuickPeriod('2026')">2026 m.</button>
-                    <button type="button" class="quick-period-btn" id="btn-period-Q1" onclick="setQuickPeriod('2026-Q1')">Q1</button>
-                    <button type="button" class="quick-period-btn" id="btn-period-Q2" onclick="setQuickPeriod('2026-Q2')">Q2</button>
-                    <button type="button" class="quick-period-btn" id="btn-period-Q3" onclick="setQuickPeriod('2026-Q3')">Q3</button>
-                    <button type="button" class="quick-period-btn" id="btn-period-Q4" onclick="setQuickPeriod('2026-Q4')">Q4</button>
-                    <button type="button" class="quick-period-btn" id="btn-period-ALL" onclick="setQuickPeriod('ALL')">Visi</button>
-                </div>
-            </div>
-            <div class="quick-tool-item" id="quick-item-method">
-                <span class="quick-tool-label">Išlaidų metodas:</span>
-                <div style="display: inline-flex; gap: 4px; flex-wrap: wrap;">
-                    <button type="button" class="quick-period-btn active" id="btn-method-flat30" onclick="setQuickDeductionMethod('flat30')">30% prezumpcija</button>
-                    <button type="button" class="quick-period-btn" id="btn-method-actual" onclick="setQuickDeductionMethod('actual')">Faktinės išlaidos</button>
-                </div>
-            </div>
-            <div class="quick-tool-item" id="quick-item-sheets">
-                <span class="quick-tool-label">Sheets:</span>
-                <button type="button" class="admin-btn-outline" style="min-height: 36px; padding: 6px 12px; font-size: 0.76rem;" onclick="syncSingleTabWithConfirm('vmi')">
-                    Sinchronizuoti
-                </button>
-            </div>
+        <!-- Mobilus meniu mygtukas -->
+        <div class="mobile-tabs-toggle-bar" style="display: none;">
+            <button type="button" id="mobile-tabs-menu-btn" class="mobile-tabs-btn" aria-expanded="false" aria-controls="admin-tabs-nav" onclick="toggleMobileNavTabs()">
+                <span class="adm-row-gap">
+                    <svg class="adm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                    <span id="mobile-active-tab-title">Meniu: TFP užklausos</span>
+                </span>
+                <span id="mobile-dropdown-arrow" style="display:inline-flex; align-items:center;"><svg class="adm-icon mobile-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+            </button>
         </div>
 
+        <nav class="tabs" id="admin-tabs-nav" aria-label="Valdymo skydo skyriai">
+            <div class="tab-group" role="group" aria-label="Klientai">
+                <span class="tab-group-label" aria-hidden="true">Klientai</span>
+                <button type="button" class="tab-btn active" id="tab-btn-tfp" data-tab="tfp" onclick="switchTab('tfp')">TFP užklausos <span id="badge-tfp" class="tab-count">0</span></button>
+                <button type="button" class="tab-btn" id="tab-btn-services" data-tab="services" onclick="switchTab('services')">Paslaugos <span id="badge-services" class="tab-count">0</span></button>
+                <button type="button" class="tab-btn" id="tab-btn-client-links" data-tab="client-links" onclick="switchTab('client-links')">Anketos <span id="badge-client-links" class="tab-count">0</span></button>
+                <button type="button" class="tab-btn" id="tab-btn-contacts" data-tab="contacts" onclick="switchTab('contacts')">Žinutės <span id="badge-contacts" class="tab-count">0</span></button>
+                <button type="button" class="tab-btn" id="tab-btn-email-diag" data-tab="email-diag" onclick="switchTab('email-diag')">El. laiškai</button>
+            </div>
+            <div class="tab-group" role="group" aria-label="Svetainė">
+                <span class="tab-group-label" aria-hidden="true">Svetainė</span>
+                <button type="button" class="tab-btn" id="tab-btn-reviews" data-tab="reviews" onclick="switchTab('reviews')">Atsiliepimai</button>
+            </div>
+            <div class="tab-group" role="group" aria-label="Finansai">
+                <span class="tab-group-label" aria-hidden="true">Finansai</span>
+                <button type="button" class="tab-btn" id="tab-btn-vmi" data-tab="vmi" onclick="switchTab('vmi')">VMI suvestinė</button>
+                <button type="button" class="tab-btn" id="tab-btn-sheets" data-tab="sheets" onclick="switchTab('sheets')">Google Sheets <span id="badge-sheets" class="tab-count tab-count--ok" aria-label="Prijungta"><svg class="adm-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg></span></button>
+            </div>
+            <div class="tab-group" role="group" aria-label="Nustatymai">
+                <span class="tab-group-label" aria-hidden="true">Nustatymai</span>
+                <button type="button" class="tab-btn" id="tab-btn-team" data-tab="team" onclick="switchTab('team')">Komanda</button>
+                <button type="button" class="tab-btn" id="tab-btn-profile" data-tab="profile" onclick="switchTab('profile')">Profilis</button>
+            </div>
+        </nav>
+
         <div class="dashboard-stats">
-            <div class="stat-box stat-box--primary" id="stat-box-vmi">
+            <div class="stat-box stat-box--primary" id="stat-box-vmi" role="button" tabindex="0" aria-label="Atidaryti VMI suvestinę" onclick="openStatTarget('vmi', '')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                 <h3>VMI Pajamos</h3>
                 <p id="stat-vmi-income">0 €</p>
-                <span class="stat-sub" id="stat-sub-vmi">2026 m. · 0 užs.</span>
+                <span class="stat-sub" id="stat-sub-vmi">Kraunama…</span>
             </div>
-            <div class="stat-box" id="stat-box-tfp">
+            <div class="stat-box" id="stat-box-tfp" role="button" tabindex="0" aria-label="Rodyti naujas TFP užklausas" onclick="openStatTarget('tfp', 'New')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                 <h3>Naujos TFP</h3>
                 <p id="stat-tfp-new">0</p>
                 <span class="stat-sub" id="stat-sub-tfp">iš 0 gautų</span>
             </div>
-            <div class="stat-box" id="stat-box-srv">
-                <h3>Naujos Paslaugos</h3>
+            <div class="stat-box" id="stat-box-srv" role="button" tabindex="0" aria-label="Rodyti naujus paslaugų užsakymus" onclick="openStatTarget('services', 'Pending')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
+                <h3>Naujos paslaugos</h3>
                 <p id="stat-srv-new">0</p>
                 <span class="stat-sub" id="stat-sub-srv">iš 0 užsakymų</span>
             </div>
-            <div class="stat-box" id="stat-box-contact">
-                <h3>Naujos Žinutės</h3>
+            <div class="stat-box" id="stat-box-contact" role="button" tabindex="0" aria-label="Rodyti naujas žinutes" onclick="openStatTarget('contacts', 'New')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
+                <h3>Naujos žinutės</h3>
                 <p id="stat-contact-new">0</p>
                 <span class="stat-sub" id="stat-sub-contact">iš 0 žinučių</span>
             </div>
@@ -1436,35 +1434,11 @@
                 <p id="stat-confirmed">0</p>
                 <span class="stat-sub" id="stat-sub-confirmed">0 TFP · 0 paslaugų</span>
             </div>
-            <div class="stat-box" id="stat-box-receipt">
+            <div class="stat-box" id="stat-box-receipt" role="button" tabindex="0" aria-label="Rodyti užsakymus, kuriems reikia kvito" onclick="openStatTarget('services', 'receipt')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                 <h3>Reikia kvito</h3>
                 <p id="stat-receipt-needed" class="adm-text-err">0</p>
                 <span class="stat-sub" id="stat-sub-receipt">0 išsiųsta</span>
             </div>
-        </div>
-
-        <!-- Mobilus meniu mygtukas -->
-        <div class="mobile-tabs-toggle-bar" style="display: none;">
-            <button type="button" id="mobile-tabs-menu-btn" class="mobile-tabs-btn" onclick="toggleMobileNavTabs()">
-                <span class="adm-row-gap">
-                    <svg class="adm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-                    <span id="mobile-active-tab-title">Meniu: TFP Užklausos</span>
-                </span>
-                <span id="mobile-dropdown-arrow" style="display:inline-flex; align-items:center;"><svg class="adm-icon mobile-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
-            </button>
-        </div>
-
-        <div class="tabs" id="admin-tabs-nav">
-            <button class="tab-btn active" id="tab-btn-tfp" data-tab="tfp" onclick="switchTab('tfp')">TFP Užklausos <span id="badge-tfp" class="tab-count">0</span></button>
-            <button class="tab-btn" id="tab-btn-services" data-tab="services" onclick="switchTab('services')">Mokamos Paslaugos <span id="badge-services" class="tab-count">0</span></button>
-            <button class="tab-btn" id="tab-btn-client-links" data-tab="client-links" onclick="switchTab('client-links')">Klientų Anketos <span id="badge-client-links" class="tab-count">0</span></button>
-            <button class="tab-btn" id="tab-btn-contacts" data-tab="contacts" onclick="switchTab('contacts')">Žinutės (Kontaktai) <span id="badge-contacts" class="tab-count">0</span></button>
-            <button class="tab-btn" id="tab-btn-reviews" data-tab="reviews" onclick="switchTab('reviews')">Atsiliepimai</button>
-            <button class="tab-btn" id="tab-btn-email-diag" data-tab="email-diag" onclick="switchTab('email-diag')">El. Pašto Būsena</button>
-            <button class="tab-btn" id="tab-btn-vmi" data-tab="vmi" onclick="switchTab('vmi')">VMI Suvestinė</button>
-            <button class="tab-btn" id="tab-btn-team" data-tab="team" onclick="switchTab('team')">Komanda &amp; Teisės</button>
-            <button class="tab-btn" id="tab-btn-sheets" data-tab="sheets" onclick="switchTab('sheets')">Google Sheets <span id="badge-sheets" class="tab-count tab-count--ok" aria-label="Prijungta"><svg class="adm-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg></span></button>
-            <button class="tab-btn" id="tab-btn-profile" data-tab="profile" onclick="switchTab('profile')">Profilis &amp; 2FA</button>
         </div>
 
         <div id="tfp-tab" class="tab-content active">
@@ -1524,44 +1498,30 @@
         </div>
 
         <div id="reviews-tab" class="tab-content">
-            <div class="request-card" style="padding: 16px 20px;">
-                <div class="adm-row-between" style="flex-wrap: wrap; gap: 14px;">
-                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px;">
-                        <strong style="font-size: 0.92rem;">Rodymas svetainėje</strong>
-                        <span id="reviews-section-status-badge" class="status-badge status-Confirmed">
-                            <svg class="adm-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg> Rodoma
-                        </span>
-                        <label class="adm-check-label" style="margin: 0 !important; font-size: 0.84rem;"><input type="checkbox" disabled id="show-service-reviews"> Paslaugos</label>
-                        <label class="adm-check-label" style="margin: 0 !important; font-size: 0.84rem;"><input type="checkbox" disabled id="show-tfp-reviews"> TFP</label>
+            <div style="margin: 0 0 12px;">
+                <div class="adm-row-between" style="flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+                    <div>
+                        <h3 class="adm-section-title" style="margin: 0;">Atsiliepimų moderavimo eilė</h3>
+                        <p class="adm-text-muted" style="font-size: 0.78rem; margin: 3px 0 0;">Viešiems lankytojams el. paštai niekada nerodomi. „Patvirtintas klientas“ žymė matoma tik patvirtinus autentiškumą.</p>
                     </div>
-                    <button type="button" id="toggle-section-visibility-btn" class="admin-btn-outline" style="min-width: 170px;">
-                        Nerodyti svetainėje
-                    </button>
+                    <div id="reviews-kpi-strip" style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.78rem;">
+                        <span class="status-badge" style="background:#fafaf8; color:#113939; border-color:#d5dbe0;">Paskelbti: <strong id="rev-kpi-published">0</strong></span>
+                        <span class="status-badge" style="background:#fafaf8; color:#113939; border-color:#d5dbe0;">Vidurkis: <strong id="rev-kpi-avg">—</strong></span>
+                        <span class="status-badge" style="background:#fafaf8; color:#113939; border-color:#d5dbe0;">Laukia: <strong id="rev-kpi-pending">0</strong></span>
+                        <span class="status-badge" style="background:#edf3f3; color:#113939; border-color:#c6d7d7;">Patvirtinti: <strong id="rev-kpi-verified">0</strong></span>
+                    </div>
                 </div>
-                <div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid #e8e8e8; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px;">
-                    <div style="flex: 1; min-width: 240px;">
-                        <label class="field-label" for="google-review-url-input" style="margin-bottom: 4px;">Google Business Profile atsiliepimų nuoroda (nebūtina)</label>
-                        <input type="url" id="google-review-url-input" class="admin-select" placeholder="https://g.page/r/..." style="width: 100%;">
-                    </div>
-                    <button type="button" id="save-google-review-url-btn" class="admin-btn-outline" style="white-space: nowrap;">Išsaugoti Google nuorodą</button>
-                    <a href="/reviews/" target="_blank" rel="noopener noreferrer" class="admin-btn-outline" style="white-space: nowrap; text-decoration: none;">Atidaryti /reviews/ &nearr;</a>
-                </div>
-                <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #f0f0f0; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px;">
-                    <div style="min-width: 240px; flex: 1;">
-                        <label class="field-label" for="max-review-photo-mb-select" style="margin-bottom: 4px;">Atsiliepimų nuotraukų tikslinis dydis po automatinio suspaudimo (MB)</label>
-                        <select id="max-review-photo-mb-select" class="admin-select" style="width: 100%; max-width: 300px;">
-                            <option value="0.5">0.5 MB (greičiausias įkėlimas)</option>
-                            <option value="1">1.0 MB (kompaktiška)</option>
-                            <option value="1.5" selected>1.5 MB (rekomenduojama)</option>
-                            <option value="2">2.0 MB (aukšta kokybė)</option>
-                            <option value="3">3.0 MB (labai aukšta kokybė)</option>
-                            <option value="5">5.0 MB (maksimali kokybė)</option>
-                        </select>
-                        <div style="font-size: 0.75rem; color: #6c7774; margin-top: 4px;">Klientai gali įkelti bet kokio dydžio (MB) originalias nuotraukas – jos automatiškai suspaudžiamos iki pasirinktos ribos.</div>
-                    </div>
-                    <button type="button" id="save-max-review-photo-mb-btn" class="admin-btn-outline" style="white-space: nowrap;">Išsaugoti MB limitą</button>
+                <div class="filter-pills" id="reviews-filter-pills" style="flex-wrap: wrap;">
+                    <button type="button" class="filter-pill active" data-rev-filter="all">Visi</button>
+                    <button type="button" class="filter-pill" data-rev-filter="pending">Laukia peržiūros</button>
+                    <button type="button" class="filter-pill" data-rev-filter="published">Paskelbti</button>
+                    <button type="button" class="filter-pill" data-rev-filter="verified">Patvirtinti klientai</button>
+                    <button type="button" class="filter-pill" data-rev-filter="unverified">Nepatvirtinti</button>
+                    <button type="button" class="filter-pill" data-rev-filter="rejected">Atmesti</button>
                 </div>
             </div>
+
+            <div id="reviews-list">Kraunama...</div>
 
             <div id="review-links-manager"></div>
 
@@ -1632,33 +1592,55 @@
                 </div>
             </div>
 
-            <div style="margin: 18px 0 12px;">
-                <div class="adm-row-between" style="flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
-                    <div>
-                        <h3 class="adm-section-title" style="margin: 0;">Atsiliepimų moderavimo eilė</h3>
-                        <p class="adm-text-muted" style="font-size: 0.78rem; margin: 3px 0 0;">Viešiems lankytojams el. paštai niekada nerodomi. „Patvirtintas klientas“ žymė matoma tik patvirtinus autentiškumą.</p>
+            <div class="request-card" style="padding: 16px 20px;">
+                <div class="adm-row-between" style="flex-wrap: wrap; gap: 14px;">
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px;">
+                        <strong style="font-size: 0.92rem;">Rodymas svetainėje</strong>
+                        <span id="reviews-section-status-badge" class="status-badge status-Confirmed">
+                            <svg class="adm-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg> Rodoma
+                        </span>
+                        <label class="adm-check-label" style="margin: 0 !important; font-size: 0.84rem;"><input type="checkbox" disabled id="show-service-reviews"> Paslaugos</label>
+                        <label class="adm-check-label" style="margin: 0 !important; font-size: 0.84rem;"><input type="checkbox" disabled id="show-tfp-reviews"> TFP</label>
                     </div>
-                    <div id="reviews-kpi-strip" style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.78rem;">
-                        <span class="status-badge" style="background:#fafaf8; color:#113939; border-color:#d5dbe0;">Paskelbti: <strong id="rev-kpi-published">0</strong></span>
-                        <span class="status-badge" style="background:#fafaf8; color:#113939; border-color:#d5dbe0;">Vidurkis: <strong id="rev-kpi-avg">—</strong></span>
-                        <span class="status-badge" style="background:#fafaf8; color:#113939; border-color:#d5dbe0;">Laukia: <strong id="rev-kpi-pending">0</strong></span>
-                        <span class="status-badge" style="background:#edf3f3; color:#113939; border-color:#c6d7d7;">Patvirtinti: <strong id="rev-kpi-verified">0</strong></span>
-                    </div>
+                    <button type="button" id="toggle-section-visibility-btn" class="admin-btn-outline" style="min-width: 170px;">
+                        Nerodyti svetainėje
+                    </button>
                 </div>
-                <div class="filter-pills" id="reviews-filter-pills" style="flex-wrap: wrap;">
-                    <button type="button" class="filter-pill active" data-rev-filter="all">Visi</button>
-                    <button type="button" class="filter-pill" data-rev-filter="pending">Laukia peržiūros</button>
-                    <button type="button" class="filter-pill" data-rev-filter="published">Paskelbti</button>
-                    <button type="button" class="filter-pill" data-rev-filter="verified">Patvirtinti klientai</button>
-                    <button type="button" class="filter-pill" data-rev-filter="unverified">Nepatvirtinti</button>
-                    <button type="button" class="filter-pill" data-rev-filter="rejected">Atmesti</button>
+                <div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid #e8e8e8; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px;">
+                    <div style="flex: 1; min-width: 240px;">
+                        <label class="field-label" for="google-review-url-input" style="margin-bottom: 4px;">Google Business Profile atsiliepimų nuoroda (nebūtina)</label>
+                        <input type="url" id="google-review-url-input" class="admin-select" placeholder="https://g.page/r/..." style="width: 100%;">
+                    </div>
+                    <button type="button" id="save-google-review-url-btn" class="admin-btn-outline" style="white-space: nowrap;">Išsaugoti Google nuorodą</button>
+                    <a href="/reviews/" target="_blank" rel="noopener noreferrer" class="admin-btn-outline" style="white-space: nowrap; text-decoration: none;">Atidaryti /reviews/ &nearr;</a>
+                </div>
+                <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #f0f0f0; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px;">
+                    <div style="min-width: 240px; flex: 1;">
+                        <label class="field-label" for="max-review-photo-mb-select" style="margin-bottom: 4px;">Atsiliepimų nuotraukų tikslinis dydis po automatinio suspaudimo (MB)</label>
+                        <select id="max-review-photo-mb-select" class="admin-select" style="width: 100%; max-width: 300px;">
+                            <option value="0.5">0.5 MB (greičiausias įkėlimas)</option>
+                            <option value="1">1.0 MB (kompaktiška)</option>
+                            <option value="1.5" selected>1.5 MB (rekomenduojama)</option>
+                            <option value="2">2.0 MB (aukšta kokybė)</option>
+                            <option value="3">3.0 MB (labai aukšta kokybė)</option>
+                            <option value="5">5.0 MB (maksimali kokybė)</option>
+                        </select>
+                        <div style="font-size: 0.75rem; color: #6c7774; margin-top: 4px;">Klientai gali įkelti bet kokio dydžio (MB) originalias nuotraukas – jos automatiškai suspaudžiamos iki pasirinktos ribos.</div>
+                    </div>
+                    <button type="button" id="save-max-review-photo-mb-btn" class="admin-btn-outline" style="white-space: nowrap;">Išsaugoti MB limitą</button>
                 </div>
             </div>
-
-            <div id="reviews-list">Kraunama...</div>
         </div>
 
         <div id="email-diag-tab" class="tab-content">
+            <div class="request-card">
+                <div class="adm-row-between adm-hairline-bottom">
+                    <h3 class="adm-section-title" style="margin: 0;">Paskutiniai Laiškai ir Pristatymo Būsenos</h3>
+                    <span class="adm-text-muted" style="font-size: 0.82rem;">Atnaujinama realiu laiku</span>
+                </div>
+                <div id="mail-diag-list">Kraunama...</div>
+            </div>
+
             <div class="request-card">
                 <h3 class="adm-section-title">„Trigger Email from Firestore“ Nustatymai ir Diagnostika</h3>
                 <p class="adm-section-sub" style="margin-bottom: 14px;">
@@ -1689,74 +1671,10 @@
                     <span id="test-mail-status-feedback" style="font-size: 0.88rem; font-weight: 500;"></span>
                 </div>
             </div>
-
-            <div class="request-card">
-                <div class="adm-row-between adm-hairline-bottom">
-                    <h3 class="adm-section-title" style="margin: 0;">Paskutiniai Laiškai ir Pristatymo Būsenos</h3>
-                    <span class="adm-text-muted" style="font-size: 0.82rem;">Atnaujinama realiu laiku</span>
-                </div>
-                <div id="mail-diag-list">Kraunama...</div>
-            </div>
         </div>
 
         <!-- VMI Suvestinė (IV Apskaita) Tab -->
         <div id="vmi-tab" class="tab-content">
-            <div class="request-card">
-                <h3 class="adm-section-title">Kaip veikia ši VMI suvestinė</h3>
-                <p class="adm-section-sub">
-                    Individualios veiklos (EVRK 74.20 – Fotografavimo veikla) pajamų ir išlaidų apskaitos žurnalas pagal LR įstatymus.
-                </p>
-                <div class="adm-grid-3 adm-subpanel">
-                    <div>
-                        <strong class="adm-text-ok" style="font-size: 0.84rem;">1. Pajamų gavimas</strong>
-                        <p class="adm-text-muted" style="margin: 4px 0 0; font-size: 0.8rem; line-height: 1.45;">Patvirtinus arba atlikus fotosesijos užsakymą, suma automatiškai atsiranda pajamų stulpelyje.</p>
-                    </div>
-                    <div>
-                        <strong class="adm-text-warn" style="font-size: 0.84rem;">2. Išlaidos ir 30% taisyklė</strong>
-                        <p class="adm-text-muted" style="margin: 4px 0 0; font-size: 0.8rem; line-height: 1.45;">Galite rinkti pirkimo kvitus arba pasirinkti 30% prezumpciją (be kvitų).</p>
-                    </div>
-                    <div>
-                        <strong class="adm-text-err" style="font-size: 0.84rem;">3. Mokesčiai ir grynasis pelnas</strong>
-                        <p class="adm-text-muted" style="margin: 4px 0 0; font-size: 0.8rem; line-height: 1.45;">GPM 5% + Sodros PSD (6,98%) ir VSD (12,52%) nuo 90% bazės.</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Privatūs apmokėjimo rekvizitai (SuperAdmin Only, Firestore admin_settings/billing) -->
-            <div class="request-card" id="vmi-billing-settings-card" style="display: none;">
-                <div style="margin-bottom: 14px;">
-                    <h3 class="adm-section-title">Privatūs apmokėjimo rekvizitai</h3>
-                    <p class="adm-section-sub">
-                        Saugomi tik privačioje Firestore kolekcijoje (<code class="adm-code">admin_settings/billing</code>) ir naudojami sąskaitoms, sutartims bei patvirtinimo laiškams.
-                    </p>
-                </div>
-
-                <div class="adm-grid-2" style="margin-bottom: 16px;">
-                    <div>
-                        <label class="field-label" for="billing-recipient">Gavėjas</label>
-                        <input type="text" id="billing-recipient" class="admin-select" placeholder="Vardas Pavardė" autocomplete="off">
-                    </div>
-                    <div>
-                        <label class="field-label" for="billing-iban">IBAN sąskaita</label>
-                        <input type="text" id="billing-iban" class="admin-select" placeholder="LT000000000000000000" autocomplete="off">
-                    </div>
-                    <div>
-                        <label class="field-label" for="billing-bank">Bankas</label>
-                        <input type="text" id="billing-bank" class="admin-select" placeholder="Pvz., Swedbank, AB" autocomplete="off">
-                    </div>
-                    <div>
-                        <label class="field-label" for="billing-paypal">PayPal (el. paštas arba nuoroda)</label>
-                        <input type="text" id="billing-paypal" class="admin-select" placeholder="paypal@pavyzdys.lt" autocomplete="off">
-                    </div>
-                </div>
-
-                <div style="display: flex; justify-content: flex-end; gap: 10px; align-items: center;">
-                    <button type="button" id="save-billing-settings-btn" class="admin-btn">
-                        Išsaugoti rekvizitus
-                    </button>
-                </div>
-            </div>
-
             <!-- Print Header (Official VMI Journal Form) -->
             <div class="vmi-print-header" style="display:none; text-align: center; margin-bottom: 25px; border-bottom: 2px solid #000; padding-bottom: 15px;">
                 <h2 style="font-size: 14pt; margin: 0 0 5px 0; text-transform: uppercase;">Individualios Veiklos Pajamų ir Išlaidų Apskaitos Žurnalas</h2>
@@ -1770,15 +1688,7 @@
                 <div class="adm-row-gap" style="width: 100%; align-items: flex-end;">
                     <div style="flex: 1 1 200px;">
                         <label class="field-label" for="vmi-period-filter">Laikotarpis:</label>
-                        <select id="vmi-period-filter" class="admin-select" style="margin-top: 0;">
-                            <option value="2026" selected>2026 m. (Visi metai)</option>
-                            <option value="2026-Q1">2026 I ketvirtis</option>
-                            <option value="2026-Q2">2026 II ketvirtis</option>
-                            <option value="2026-Q3">2026 III ketvirtis</option>
-                            <option value="2026-Q4">2026 IV ketvirtis</option>
-                            <option value="2025">2025 m.</option>
-                            <option value="ALL">Visi laikai</option>
-                        </select>
+                        <select id="vmi-period-filter" class="admin-select" style="margin-top: 0;"></select>
                     </div>
                     <div style="flex: 1 1 240px;">
                         <label class="field-label" for="vmi-deduction-method">Išlaidų atskaitymo metodas:</label>
@@ -1840,30 +1750,6 @@
                 </div>
             </div>
 
-            <!-- Oficiali VMI Deklaracijos Suvestinė & Pastabos -->
-            <div class="request-card">
-                <div class="adm-row-between" style="margin-bottom: 12px;">
-                    <div>
-                        <h3 class="adm-section-title">Oficiali VMI Deklaracijos Suvestinė ir Pastabos</h3>
-                        <p class="adm-section-sub">
-                            Tekstas VMI deklaracijai ir pajamų-išlaidų žurnalo paaiškinimams pagal faktinius sistemos duomenis.
-                        </p>
-                    </div>
-                    <div class="adm-row-gap">
-                        <button type="button" class="admin-btn" onclick="generateOfficialVmiSummaryText()">
-                            Atnaujinti Suvestinės Tekstą
-                        </button>
-                        <button type="button" class="admin-btn-outline" onclick="copyVmiReportNotes()">
-                            Kopijuoti
-                        </button>
-                        <button type="button" class="admin-btn-outline" onclick="saveVmiReportNotes()">
-                            Išsaugoti
-                        </button>
-                    </div>
-                </div>
-                <textarea id="vmi-custom-report-notes" rows="4" class="admin-select" style="margin-top: 0; resize: vertical; min-height: 85px; line-height: 1.6;" placeholder="Čia rodoma sugeneruota ar redaguota ataskaitos suvestinė ir VMI deklaracijos pastabos..."></textarea>
-            </div>
-
             <!-- VMI Journal Table -->
             <div class="request-card" style="padding: 0; overflow: hidden;">
                 <div class="adm-row-between" style="padding: 16px 20px;">
@@ -1890,6 +1776,86 @@
                             <tr><td colspan="8" class="adm-empty">Kraunama...</td></tr>
                         </tbody>
                     </table>
+                </div>
+            </div>
+
+            <!-- Oficiali VMI Deklaracijos Suvestinė & Pastabos -->
+            <div class="request-card">
+                <div class="adm-row-between" style="margin-bottom: 12px;">
+                    <div>
+                        <h3 class="adm-section-title">Oficiali VMI Deklaracijos Suvestinė ir Pastabos</h3>
+                        <p class="adm-section-sub">
+                            Tekstas VMI deklaracijai ir pajamų-išlaidų žurnalo paaiškinimams pagal faktinius sistemos duomenis.
+                        </p>
+                    </div>
+                    <div class="adm-row-gap">
+                        <button type="button" class="admin-btn" onclick="generateOfficialVmiSummaryText()">
+                            Atnaujinti Suvestinės Tekstą
+                        </button>
+                        <button type="button" class="admin-btn-outline" onclick="copyVmiReportNotes()">
+                            Kopijuoti
+                        </button>
+                        <button type="button" class="admin-btn-outline" onclick="saveVmiReportNotes()">
+                            Išsaugoti
+                        </button>
+                    </div>
+                </div>
+                <textarea id="vmi-custom-report-notes" rows="4" class="admin-select" style="margin-top: 0; resize: vertical; min-height: 85px; line-height: 1.6;" placeholder="Čia rodoma sugeneruota ar redaguota ataskaitos suvestinė ir VMI deklaracijos pastabos..."></textarea>
+            </div>
+
+            <!-- Privatūs apmokėjimo rekvizitai (SuperAdmin Only, Firestore admin_settings/billing) -->
+            <div class="request-card" id="vmi-billing-settings-card" style="display: none;">
+                <div style="margin-bottom: 14px;">
+                    <h3 class="adm-section-title">Privatūs apmokėjimo rekvizitai</h3>
+                    <p class="adm-section-sub">
+                        Saugomi tik privačioje Firestore kolekcijoje (<code class="adm-code">admin_settings/billing</code>) ir naudojami sąskaitoms, sutartims bei patvirtinimo laiškams.
+                    </p>
+                </div>
+
+                <div class="adm-grid-2" style="margin-bottom: 16px;">
+                    <div>
+                        <label class="field-label" for="billing-recipient">Gavėjas</label>
+                        <input type="text" id="billing-recipient" class="admin-select" placeholder="Vardas Pavardė" autocomplete="off">
+                    </div>
+                    <div>
+                        <label class="field-label" for="billing-iban">IBAN sąskaita</label>
+                        <input type="text" id="billing-iban" class="admin-select" placeholder="LT000000000000000000" autocomplete="off">
+                    </div>
+                    <div>
+                        <label class="field-label" for="billing-bank">Bankas</label>
+                        <input type="text" id="billing-bank" class="admin-select" placeholder="Pvz., Swedbank, AB" autocomplete="off">
+                    </div>
+                    <div>
+                        <label class="field-label" for="billing-paypal">PayPal (el. paštas arba nuoroda)</label>
+                        <input type="text" id="billing-paypal" class="admin-select" placeholder="paypal@pavyzdys.lt" autocomplete="off">
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 10px; align-items: center;">
+                    <button type="button" id="save-billing-settings-btn" class="admin-btn">
+                        Išsaugoti rekvizitus
+                    </button>
+                </div>
+            </div>
+
+            <div class="request-card">
+                <h3 class="adm-section-title">Kaip veikia ši VMI suvestinė</h3>
+                <p class="adm-section-sub">
+                    Individualios veiklos (EVRK 74.20 – Fotografavimo veikla) pajamų ir išlaidų apskaitos žurnalas pagal LR įstatymus.
+                </p>
+                <div class="adm-grid-3 adm-subpanel">
+                    <div>
+                        <strong class="adm-text-ok" style="font-size: 0.84rem;">1. Pajamų gavimas</strong>
+                        <p class="adm-text-muted" style="margin: 4px 0 0; font-size: 0.8rem; line-height: 1.45;">Patvirtinus arba atlikus fotosesijos užsakymą, suma automatiškai atsiranda pajamų stulpelyje.</p>
+                    </div>
+                    <div>
+                        <strong class="adm-text-warn" style="font-size: 0.84rem;">2. Išlaidos ir 30% taisyklė</strong>
+                        <p class="adm-text-muted" style="margin: 4px 0 0; font-size: 0.8rem; line-height: 1.45;">Galite rinkti pirkimo kvitus arba pasirinkti 30% prezumpciją (be kvitų).</p>
+                    </div>
+                    <div>
+                        <strong class="adm-text-err" style="font-size: 0.84rem;">3. Mokesčiai ir grynasis pelnas</strong>
+                        <p class="adm-text-muted" style="margin: 4px 0 0; font-size: 0.8rem; line-height: 1.45;">GPM 5% + Sodros PSD (6,98%) ir VSD (12,52%) nuo 90% bazės.</p>
+                    </div>
                 </div>
             </div>
         </div>
@@ -2284,17 +2250,15 @@
                 </div>
 
                 <div class="request-card">
-                    <h3 class="adm-section-title">Dviejų Veiksnių Autentifikacija (2FA)</h3>
+                    <h3 class="adm-section-title">Dviejų veiksnių apsauga (2FA)</h3>
                     <p class="adm-section-sub" style="margin-bottom: 14px;">
-                        Apsaugokite valdymo skydą reikalaudami papildomo 6 skaitmenų kodo.
+                        Kaip apsaugotas prisijungimas prie valdymo skydo.
                     </p>
-
-                    <div class="adm-subpanel adm-row-between" style="margin-top: 0;">
-                        <div>
-                            <strong style="display: block; font-size: 0.9rem;">2FA Reikalavimas Prisijungiant</strong>
-                            <span class="adm-text-muted" style="font-size: 0.78rem;">Tikrinti saugumo kodą kiekvieno prisijungimo metu</span>
-                        </div>
-                        <input type="checkbox" id="self-2fa-toggle" checked style="width: 20px; height: 20px; cursor: pointer;" onchange="toggleProfile2FA(this.checked)">
+                    <div class="adm-subpanel" style="margin-top: 0;">
+                        <strong style="display: block; font-size: 0.9rem;">Prisijungiant su Google</strong>
+                        <p class="adm-text-muted" style="font-size: 0.8rem; margin: 2px 0 12px; line-height: 1.5;">Papildomo kodo neprašome. Antrą žingsnį įjunkite pačioje <a href="https://myaccount.google.com/security" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">Google paskyroje</a>.</p>
+                        <strong style="display: block; font-size: 0.9rem;">Prisijungiant el. paštu</strong>
+                        <p class="adm-text-muted" style="font-size: 0.8rem; margin: 2px 0 0; line-height: 1.5;">Visada siunčiamas 6 skaitmenų kodas. Šiame įrenginyje jis įsimenamas 30 dienų.</p>
                     </div>
                 </div>
             </div>
@@ -2706,7 +2670,7 @@
         import { getReviewsVisibility, setReviewsVisibility, subscribeReviewsVisibility, fetchReviewsList, createNewReview, toggleReviewItem, updateReviewModeration, toggleReviewFeatured, updateReviewPhotos, allocateReviewId, uploadReviewPhotos, deleteReviewPhotoFromStorage, sanitizeReviewPhotosList, deleteReviewItem } from '/reviews-manager.js';
         import { escapeReviewText as escapeReview, safeReviewLink } from '/review-render-utils.js';
         import { collection, query, orderBy, onSnapshot, doc, getDoc, getDocFromServer, getDocs, where, updateDoc, deleteDoc, addDoc, setDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
-        import { signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signOut, onAuthStateChanged, sendPasswordResetEmail, GoogleAuthProvider, updatePassword, updateEmail, verifyBeforeUpdateEmail, reauthenticateWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-auth.js";
+        import { signInWithPopup, signInWithRedirect, getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signOut, onAuthStateChanged, sendPasswordResetEmail, GoogleAuthProvider, updatePassword, updateEmail, verifyBeforeUpdateEmail, reauthenticateWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-auth.js";
         import { ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-storage.js";
         import { getDefaultContent, getGalleryHtml, getReceiptHtml, buildFinalHtml, htmlToPlainText, EMAIL_CONFIG, buildInvitationEmail, buildPasswordResetInstructionEmail, buildReviewInvitationEmail, escapeEmailHtml } from '/email-templates.js';
         import {
@@ -2734,6 +2698,7 @@
         let activeSpreadsheetId = localStorage.getItem('dp_active_spreadsheet_id') || '';
         let activeSpreadsheetTitle = localStorage.getItem('dp_active_spreadsheet_title') || 'DP.PORTFOLIO Užsakymai & Finansai';
 
+        const CURRENT_YEAR = new Date().getFullYear();
         const ADMIN_EMAIL = "dominikphotofficial.lt@gmail.com";
 
         // 2FA patvirtinimas įsimenamas šiame įrenginyje 30 d. (išlieka po perkrovimo ir uždarius skirtuką)
@@ -2762,16 +2727,16 @@
         const ACTIVE_TAB_KEY = 'dp_admin_active_tab';
         const WORKSPACE_STATE_KEY = 'dp_admin_workspace_state';
         const TAB_LABELS_LT = {
-            tfp: 'TFP Užklausos',
-            services: 'Mokamos Paslaugos',
-            'client-links': 'Klientų Anketos',
-            contacts: 'Žinutės (Kontaktai)',
+            tfp: 'TFP užklausos',
+            services: 'Mokamos paslaugos',
+            'client-links': 'Klientų anketos',
+            contacts: 'Žinutės',
             reviews: 'Atsiliepimai',
-            'email-diag': 'El. Pašto Būsena',
-            vmi: 'VMI Suvestinė',
-            team: 'Komanda & Teisės',
+            'email-diag': 'El. laiškai',
+            vmi: 'VMI suvestinė',
+            team: 'Komanda',
             sheets: 'Google Sheets',
-            profile: 'Profilis & 2FA'
+            profile: 'Profilis'
         };
         const VALID_ADMIN_TABS = new Set(Object.keys(TAB_LABELS_LT));
         let workspaceRestoredOnBoot = false;
@@ -2821,6 +2786,19 @@
                 }
             } catch (_) {}
         }
+
+        // VMI laikotarpiai pagal kalendorių: einamieji ir praėję metai su ketvirčiais, senesni – tik metai
+        (function fillVmiPeriods() {
+            const select = document.getElementById('vmi-period-filter');
+            if (!select) return;
+            for (let year = CURRENT_YEAR; year >= 2025; year--) {
+                select.add(new Option(`${year} m. (visi metai)`, String(year)));
+                if (year >= CURRENT_YEAR - 1) {
+                    ['I', 'II', 'III', 'IV'].forEach((q, i) => select.add(new Option(`${year} m. ${q} ketvirtis`, `${year}-Q${i + 1}`)));
+                }
+            }
+            select.add(new Option('Visi laikai', 'ALL'));
+        })();
 
         const OWNER_EMAILS = [
             "dominikphotofficial.lt@gmail.com",
@@ -3121,7 +3099,8 @@
                 await addDoc(collection(db, "audit_logs"), {
                     actionType: String(actionType || 'action').slice(0, 60),
                     description: String(description || '-').slice(0, 500),
-                    details: (details && typeof details === 'object') ? details : {},
+                    // Firestore atmeta undefined reikšmes, todėl tušti laukai praleidžiami
+                    details: Object.fromEntries(Object.entries((details && typeof details === 'object') ? details : {}).filter(([, v]) => v !== undefined)),
                     userEmail: String(userEmail).slice(0, 120),
                     userName: String(userName).slice(0, 100),
                     timestamp: serverTimestamp()
@@ -3131,6 +3110,7 @@
             }
         };
 
+        let auditUnsub = null;
         window.loadAuditLogs = () => {
             const tbody = document.getElementById('audit-log-tbody');
             if (!tbody) return;
@@ -3139,6 +3119,7 @@
                 return;
             }
 
+            auditUnsub?.();
             const q = query(collection(db, "audit_logs"), orderBy("timestamp", "desc"));
             const unsub = onSnapshot(q, (snapshot) => {
                 const logs = [];
@@ -3151,6 +3132,7 @@
                 console.warn("Audit logs listener warning:", err);
                 if (tbody) tbody.innerHTML = `<tr><td colspan="4" class="adm-empty">Veiksmų registras pasiekiamas tik prisijungus savininkui.</td></tr>`;
             });
+            auditUnsub = unsub;
             activeDashboardUnsubs.push(unsub);
         };
 
@@ -3182,18 +3164,18 @@
                 const timeStr = log.timestamp?.toDate
                     ? log.timestamp.toDate().toLocaleString('lt-LT')
                     : (log.timestamp ? new Date(log.timestamp).toLocaleString('lt-LT') : 'Ką tik');
-                const badge = typeBadges[log.actionType] || `<span class="status-badge">${log.actionType || 'Veiksmas'}</span>`;
+                const badge = typeBadges[log.actionType] || `<span class="status-badge">${escapeReview(log.actionType || 'Veiksmas')}</span>`;
 
                 html += `
                     <tr>
                         <td class="adm-text-muted" style="font-family: monospace; font-size: 0.8rem;">${timeStr}</td>
                         <td>
-                            <strong style="font-size: 0.84rem;">${log.userName || 'Admin'}</strong>
-                            <div class="adm-text-muted" style="font-size: 0.74rem;">${log.userEmail || ''}</div>
+                            <strong style="font-size: 0.84rem;">${escapeReview(log.userName || 'Admin')}</strong>
+                            <div class="adm-text-muted" style="font-size: 0.74rem;">${escapeReview(log.userEmail || '')}</div>
                         </td>
                         <td>${badge}</td>
                         <td style="font-size: 0.84rem; line-height: 1.45;">
-                            ${log.description || '-'}
+                            ${escapeReview(log.description || '-')}
                         </td>
                     </tr>
                 `;
@@ -3290,13 +3272,7 @@
             setDisplay('stat-box-receipt', canSeeVmi || canSeeServices);
             setDisplay('stat-box-vmi', canSeeVmi);
 
-            // 3. Quick toolbar controls visibility
-            setDisplay('quick-item-reviews', canSeeReviews);
-            setDisplay('quick-item-period', canSeeVmi);
-            setDisplay('quick-item-method', canSeeVmi);
-            setDisplay('quick-item-sheets', canSeeSheets);
-
-            // 4. Delete action buttons visibility
+            // 3. Delete action buttons visibility
             const styleId = 'rbac-delete-style';
             let styleEl = document.getElementById(styleId);
             if (!canDelete) {
@@ -3310,7 +3286,7 @@
                 styleEl.remove();
             }
 
-            // 5. Intelligent tab navigation & reload restoration based on role permissions
+            // 4. Intelligent tab navigation & reload restoration based on role permissions
             const permittedMap = {
                 tfp: canSeeTfp,
                 services: canSeeServices,
@@ -3508,16 +3484,11 @@
             }
             if (ws.vmiPeriod) {
                 const vmiPer = document.getElementById('vmi-period-filter');
-                if (vmiPer) vmiPer.value = ws.vmiPeriod;
-                document.querySelectorAll('[id^="btn-period-"]').forEach(btn => btn.classList.remove('active'));
-                const suffix = ws.vmiPeriod === 'ALL' ? 'ALL' : ws.vmiPeriod.replace('2026-', '').replace('2026', '2026');
-                document.getElementById('btn-period-' + suffix)?.classList.add('active');
+                if (vmiPer && Array.from(vmiPer.options).some(o => o.value === ws.vmiPeriod)) vmiPer.value = ws.vmiPeriod;
             }
             if (ws.vmiMethod) {
                 const vmiMet = document.getElementById('vmi-deduction-method');
                 if (vmiMet) vmiMet.value = ws.vmiMethod;
-                document.getElementById('btn-method-flat30')?.classList.toggle('active', ws.vmiMethod === 'flat30');
-                document.getElementById('btn-method-actual')?.classList.toggle('active', ws.vmiMethod === 'actual');
             }
             if (ws.openEdit && ws.openEdit.type && ws.openEdit.id) {
                 pendingDrawerRestore = ws.openEdit;
@@ -3538,6 +3509,8 @@
             if (!user || user.isAnonymous || !is2faPassed()) {
                 return;
             }
+            window.__teamCheckRetries = 0;
+            if (authFeedback) authFeedback.style.display = 'none';
             restoreWorkspaceControlsOnBoot();
             authSection.style.display = 'none';
             dashboardSection.style.display = 'block';
@@ -3578,6 +3551,7 @@
         }
 
         function handleLogout() {
+            if (cardDrafts.size && !confirm('Yra neišsaugotų pakeitimų. Atsijungus jie bus prarasti. Atsijungti?')) return;
             detachAllDashboardListeners();
             try {
                 localStorage.removeItem('dp_admin_session');
@@ -3585,6 +3559,8 @@
                 clear2faPassed();
                 sessionStorage.removeItem('dp_pending_2fa');
                 sessionStorage.removeItem(WORKSPACE_STATE_KEY);
+                cardDrafts.clear();
+                persistCardDrafts();
             } catch(e) {}
             currentAdminSession = null;
             cachedBillingSettings = null;
@@ -3717,22 +3693,7 @@
                         try {
                             const pData = JSON.parse(pending2Fa);
                             if (pData.email === userEmail && Date.now() < pData.expiresAt) {
-                                const container2fa = document.getElementById('auth-2fa-container');
-                                if (container2fa) container2fa.style.display = 'block';
-                                const emailBox = document.getElementById('email-login-box');
-                                if (emailBox) emailBox.hidden = false;
-                                const emailToggle = document.getElementById('admin-email-toggle');
-                                if (emailToggle) emailToggle.setAttribute('aria-expanded', 'true');
-                                const googleBtn = document.getElementById('admin-login-google-btn');
-                                if (googleBtn) googleBtn.style.display = 'none';
-                                const emailInp = document.getElementById('admin-email');
-                                if (emailInp) emailInp.style.display = 'none';
-                                const passInp = document.getElementById('admin-password');
-                                if (passInp) passInp.style.display = 'none';
-                                const loginBtn = document.getElementById('admin-login-email-btn');
-                                if (loginBtn) loginBtn.style.display = 'none';
-                                const forgotBtn = document.getElementById('admin-forgot-password-btn');
-                                if (forgotBtn) forgotBtn.style.display = 'none';
+                                show2FaStep(userEmail);
                             }
                         } catch(e) {}
                     }
@@ -3745,7 +3706,7 @@
 
                 if (isOwner) {
                     unlockDashboard({
-                        name: "Dominik Šuškevič (Savininkas)",
+                        name: user.displayName || "Dominik Šuškevič (Savininkas)",
                         email: user.email || ADMIN_EMAIL,
                         role: "superadmin",
                         permissions: ["all"]
@@ -3780,13 +3741,11 @@
                             // Laikina klaida (tinklas / Firestore): nenutraukiame sesijos, bandome dar kartą
                             window.__teamCheckRetries = (window.__teamCheckRetries || 0) + 1;
                             if (window.__teamCheckRetries <= 3) {
-                                setTimeout(() => handleAuthState(auth.currentUser), 2000 * window.__teamCheckRetries);
+                                setTimeout(() => resolveAuthState(auth.currentUser), 2000 * window.__teamCheckRetries);
                             }
-                            if (authFeedback) {
-                                authFeedback.className = 'auth-feedback-box is-err';
-                                authFeedback.style.display = 'block';
-                                authFeedback.textContent = 'Nepavyko patikrinti prieigos (ryšio klaida). Bandoma iš naujo…';
-                            }
+                            showAuthFeedback('err', window.__teamCheckRetries <= 3
+                                ? 'Nepavyko patikrinti prieigos (ryšio klaida). Bandoma iš naujo…'
+                                : 'Nepavyko patikrinti prieigos. Patikrinkite interneto ryšį ir perkraukite puslapį.');
                             authSection.style.display = 'block';
                             dashboardSection.style.display = 'none';
                             return;
@@ -3813,13 +3772,33 @@
             }
         }
 
+        // Tą patį prisijungimą apdorojame vieną kartą: Google mygtukas ir onAuthStateChanged suveikia vienu metu
+        let authFlow = null;
+        function resolveAuthState(user) {
+            const uid = user?.uid || '';
+            if (authFlow && authFlow.uid === uid) return authFlow.promise;
+            const flow = { uid };
+            flow.promise = handleAuthState(user).finally(() => { if (authFlow === flow) authFlow = null; });
+            authFlow = flow;
+            return flow.promise;
+        }
+
+        // Grįžimas po Google prisijungimo visame lange (kai naršyklė blokuoja iššokantį langą)
+        const GOOGLE_REDIRECT_KEY = 'dp_google_redirect';
+        try {
+            if (sessionStorage.getItem(GOOGLE_REDIRECT_KEY)) {
+                sessionStorage.removeItem(GOOGLE_REDIRECT_KEY);
+                getRedirectResult(auth).catch(showGoogleLoginError);
+            }
+        } catch (_) {}
+
         onAuthStateChanged(auth, async (user) => {
             try {
                 await authPersistenceReady;
                 if (typeof auth.authStateReady === 'function') {
                     await auth.authStateReady();
                 }
-                await handleAuthState(auth.currentUser || user);
+                await resolveAuthState(auth.currentUser || user);
             } finally {
                 finishBootSplash();
             }
@@ -3894,9 +3873,6 @@
                 session: pendingSession
             }));
 
-            // Record diagnostic op
-            window.recordDiagnosticOp?.('2FA_OTP_SENT', 'SUCCESS', { email: email });
-
             const twoFaHtml = `
                 <div style="font-family: Arial, sans-serif; padding: 25px; background: #ffffff; border: 1px solid #113939; border-radius: 6px; max-width: 550px; color: #113939;">
                     <h2 style="color: #113939; margin: 0 0 10px 0; text-transform: uppercase; letter-spacing: 2px;">DP.PORTFOLIO 2FA Apsauga</h2>
@@ -3909,7 +3885,9 @@
                 </div>
             `;
 
-            // Send 2FA code email dynamically to whichever admin email is signing in
+            show2FaStep(email);
+            showAuthFeedback('warn', `Siunčiamas kodas į ${email}…`);
+
             addDoc(collection(db, "mail"), {
                 to: email,
                 from: "info@dominikphotofficial.lt",
@@ -3922,36 +3900,14 @@
                     html: twoFaHtml
                 },
                 createdAt: serverTimestamp()
-            }).catch(mErr => console.warn("2FA email send error:", mErr));
-
-            // Display 2FA UI
-            const container2fa = document.getElementById('auth-2fa-container');
-            if (container2fa) container2fa.style.display = 'block';
-            const emailBox = document.getElementById('email-login-box');
-            if (emailBox) emailBox.hidden = false;
-            const emailToggle = document.getElementById('admin-email-toggle');
-            if (emailToggle) emailToggle.setAttribute('aria-expanded', 'true');
-            const googleBtn = document.getElementById('admin-login-google-btn');
-            if (googleBtn) googleBtn.style.display = 'none';
-            const emailInp = document.getElementById('admin-email');
-            if (emailInp) emailInp.style.display = 'none';
-            const passInp = document.getElementById('admin-password');
-            if (passInp) passInp.style.display = 'none';
-            const loginBtn = document.getElementById('admin-login-email-btn');
-            if (loginBtn) loginBtn.style.display = 'none';
-            const forgotBtn = document.getElementById('admin-forgot-password-btn');
-            if (forgotBtn) forgotBtn.style.display = 'none';
-
-            const instructionsEl = document.getElementById('auth-2fa-instructions');
-            if (instructionsEl) {
-                instructionsEl.innerHTML = `Įveskite 6 skaitmenų saugumo kodą, išsiųstą el. paštu <strong>${email}</strong>:`;
-            }
-
-            if (authFeedback) {
-                authFeedback.className = 'auth-feedback-box is-ok';
-                authFeedback.style.display = 'block';
-                authFeedback.innerHTML = `<strong>2FA kodas išsiųstas!</strong> Įveskite 6 skaitmenų kodą, gautą į <u>${email}</u>.`;
-            }
+            }).then(() => {
+                window.recordDiagnosticOp?.('2FA_OTP_SENT', 'SUCCESS', { email });
+                showAuthFeedback('ok', `Kodas išsiųstas į ${email}. Jei laiško nėra, patikrinkite šlamšto aplanką.`);
+            }).catch(mErr => {
+                console.warn("2FA email send error:", mErr);
+                window.recordDiagnosticOp?.('2FA_OTP_SENT', 'ERROR', mErr);
+                showAuthFeedback('err', 'Kodo išsiųsti nepavyko. Paspauskite „Atšaukti“ ir prisijunkite su Google.');
+            });
 
             const input2fa = document.getElementById('admin-2fa-input');
             if (input2fa) {
@@ -3960,25 +3916,36 @@
             }
         }
 
+        function showAuthFeedback(kind, text) {
+            if (!authFeedback) return;
+            authFeedback.className = `auth-feedback-box is-${kind}`;
+            authFeedback.style.display = 'block';
+            authFeedback.textContent = text;
+        }
+
+        function show2FaStep(email) {
+            document.getElementById('panel-login')?.classList.add('is-2fa');
+            const emailBox = document.getElementById('email-login-box');
+            if (emailBox) emailBox.hidden = false;
+            const instructionsEl = document.getElementById('auth-2fa-instructions');
+            if (instructionsEl) instructionsEl.textContent = `Įveskite 6 skaitmenų kodą, išsiųstą el. paštu ${email}:`;
+        }
+
+        // Grąžina įprastą prisijungimo langą (be atsijungimo)
+        function hide2FaStep() {
+            document.getElementById('panel-login')?.classList.remove('is-2fa');
+            const loginBtn = document.getElementById('admin-login-email-btn');
+            if (loginBtn) { loginBtn.disabled = false; loginBtn.innerText = 'Prisijungti'; }
+        }
+
         function reset2FaView() {
             sessionStorage.removeItem('dp_pending_2fa');
             clear2faPassed();
-            const container2fa = document.getElementById('auth-2fa-container');
-            if (container2fa) container2fa.style.display = 'none';
-            const googleBtn = document.getElementById('admin-login-google-btn');
-            if (googleBtn) googleBtn.style.display = '';
-            const emailInp = document.getElementById('admin-email');
-            if (emailInp) emailInp.style.display = '';
-            const passInp = document.getElementById('admin-password');
-            if (passInp) passInp.style.display = '';
-            const loginBtn = document.getElementById('admin-login-email-btn');
-            if (loginBtn) { loginBtn.style.display = ''; loginBtn.disabled = false; loginBtn.innerText = 'Prisijungti'; }
-            const forgotBtn = document.getElementById('admin-forgot-password-btn');
-            if (forgotBtn) forgotBtn.style.display = '';
+            hide2FaStep();
             if (authFeedback) authFeedback.style.display = 'none';
+            // Slaptažodis jau priimtas, bet kodas nepatvirtintas – nepaliekame pusiau atviros sesijos
+            signOut(auth).catch(() => {});
         }
-
-        document.getElementById('admin-cancel-2fa-btn')?.addEventListener('click', reset2FaView);
 
         async function verify2FACode() {
             const input = document.getElementById('admin-2fa-input')?.value.trim();
@@ -3998,6 +3965,8 @@
                 if (input && input === data.code) {
                     sessionStorage.removeItem('dp_pending_2fa');
                     set2faPassed();
+                    hide2FaStep();
+                    if (authFeedback) authFeedback.style.display = 'none';
                     showToast("2FA patvirtinta sėkmingai!");
                     window.recordDiagnosticOp?.('2FA_VERIFY', 'SUCCESS', { email: data.email });
                     unlockDashboard(data.session);
@@ -4130,6 +4099,29 @@
 
         let isGoogleAuthInProgress = false;
 
+        function showGoogleLoginError(e) {
+            console.error("Google sign in error:", e);
+            window.recordDiagnosticOp?.('AUTH_GOOGLE', 'ERROR', e.code || e.message || e);
+            if (e.code === 'auth/cancelled-popup-request') return;
+            if (e.code === 'auth/popup-closed-by-user') {
+                showAuthFeedback('warn', 'Google langas uždarytas nebaigus prisijungimo. Bandykite dar kartą.');
+                return;
+            }
+            const messages = {
+                'auth/popup-blocked': 'Naršyklė užblokavo Google langą. Leiskite iššokančius langus šiai svetainei ir bandykite dar kartą.',
+                'auth/network-request-failed': 'Nėra ryšio su Google. Patikrinkite interneto ryšį ir bandykite dar kartą.',
+                'auth/unauthorized-domain': `Domenas ${window.location.hostname} neįtrauktas į Firebase leidžiamų domenų sąrašą. Atidarykite skydą adresu dominikphotofficial.lt/admin/.`,
+                'auth/user-disabled': 'Ši paskyra išjungta Firebase sistemoje.',
+                'auth/too-many-requests': 'Per daug bandymų. Palaukite kelias minutes ir bandykite dar kartą.',
+                'auth/internal-error': 'Google prisijungimas nepavyko. Perkraukite puslapį; jei svetainę atvėrėte kitos programėlės viduje, atidarykite ją „Safari“ arba „Chrome“.'
+            };
+            if (e.message && e.message.includes('Cloud Function')) {
+                showAuthFeedback('err', 'Prisijungimą atmetė Firebase „Blocking function“. Patikrinkite: Firebase Console → Authentication → Settings → Blocking functions.');
+                return;
+            }
+            showAuthFeedback('err', messages[e.code] || `Google prisijungimo klaida: ${e.message || e.code}`);
+        }
+
         async function performGoogleLogin() {
             if (isGoogleAuthInProgress) return;
             isGoogleAuthInProgress = true;
@@ -4142,56 +4134,24 @@
             if (authFeedback) authFeedback.style.display = 'none';
 
             try {
-                const result = await signInWithPopup(auth, googleProvider);
-                const user = result.user;
-                const userEmail = (user.email || '').toLowerCase().trim();
-                const isOwner = isOwnerAccount(userEmail);
-
-                let userSession = null;
-                if (isOwner) {
-                    userSession = {
-                        name: user.displayName || "Dominik Šuškevič (Savininkas)",
-                        email: userEmail,
-                        role: "superadmin",
-                        permissions: ["all"]
-                    };
-                } else {
-                    const syncRes = await syncTeamMemberActivation(user, userEmail);
-                    if (!syncRes.found || !syncRes.session) {
-                        await signOut(auth);
-                        if (authFeedback) {
-                            authFeedback.className = 'auth-feedback-box is-err';
-                            authFeedback.style.display = 'block';
-                            authFeedback.innerHTML = syncRes.blocked
-                                ? `<strong>Priėjimas uždraustas:</strong> Google paskyros <u>${userEmail}</u> prieiga pristabdyta.`
-                                : `<strong>Priėjimas uždraustas:</strong> Google paskyros el. paštas <u>${userEmail}</u> neturi administratoriaus leidimo.`;
-                        }
-                        return;
-                    }
-                    userSession = syncRes.session;
-                }
-
-                set2faPassed();
-                showToast(`Sveiki prisijungę, ${userSession.name}!`);
-                unlockDashboard(userSession);
+                await signInWithPopup(auth, googleProvider);
+                // Teises tikrina ir skydą atveria handleAuthState – vienintelė vieta, kur tai daroma
+                if (auth.currentUser && !currentAdminSession) await resolveAuthState(auth.currentUser);
+                if (currentAdminSession) showToast(`Sveiki prisijungę, ${currentAdminSession.name}!`);
             } catch(e) {
-                console.error("Google sign in error:", e);
-                if (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') {
-                    return;
-                }
-                if (authFeedback) {
-                    authFeedback.className = 'auth-feedback-box is-err';
-                    authFeedback.style.display = 'block';
-                    let msg = 'Google prisijungimo klaida: ' + (e.message || e.code);
-                    if (e.code === 'auth/unauthorized-domain') {
-                        msg = `Domenas ${window.location.hostname} nėra įtrauktas į Firebase autorizuotus domenus. Junkitės su slaptažodžiu arba 2FA kodu.`;
-                    } else if (e.message && e.message.includes('Cloud Function')) {
-                        msg = 'Firebase serverio klaida (403 Forbidden iš „Blocking Cloud Function“): projekte „tfp-form“ (Firebase Console -> Authentication -> Settings -> Blocking functions) yra prijungta blokuojanti funkcija be prieigos teisių. Išjunkite ją Firebase Console arba junkitės su el. paštu ir 2FA kodu.';
-                    } else if (e.code === 'auth/internal-error' || (e.message && (e.message.includes('initial state') || e.message.includes('403')))) {
-                        msg = 'Google OAuth lango sesija buvo apribota naršyklės saugumo ar peržiūros rėmelio (iframe) nustatymų. Junkitės su el. paštu ir slaptažodžiu.';
+                const popupUnavailable = e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment';
+                if (popupUnavailable && window.location.hostname === firebaseConfig.authDomain) {
+                    showAuthFeedback('warn', 'Naršyklė užblokavo Google langą. Nukreipiame į Google prisijungimo puslapį…');
+                    try {
+                        sessionStorage.setItem(GOOGLE_REDIRECT_KEY, '1');
+                        await signInWithRedirect(auth, googleProvider);
+                        return;
+                    } catch (redirectErr) {
+                        sessionStorage.removeItem(GOOGLE_REDIRECT_KEY);
+                        e = redirectErr;
                     }
-                    authFeedback.innerText = msg;
                 }
+                showGoogleLoginError(e);
             } finally {
                 isGoogleAuthInProgress = false;
                 if (btn) {
@@ -4475,7 +4435,10 @@
             const menuBtn = document.getElementById('mobile-tabs-menu-btn');
             if (tabsNav) {
                 const isOpen = tabsNav.classList.toggle('mobile-open');
-                if (menuBtn) menuBtn.classList.toggle('is-open', isOpen);
+                if (menuBtn) {
+                    menuBtn.classList.toggle('is-open', isOpen);
+                    menuBtn.setAttribute('aria-expanded', String(isOpen));
+                }
             }
         };
 
@@ -4534,11 +4497,19 @@
                     return;
                 }
             }
-            document.querySelectorAll('.tab-btn[data-tab]').forEach(btn => btn.classList.remove('active'));
+            const previousTab = dashboardSection.dataset.tab;
+            dashboardSection.dataset.tab = tab;
+            document.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
+                btn.classList.remove('active');
+                btn.removeAttribute('aria-current');
+            });
             document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
             
             const btn = document.querySelector(`.tab-btn[data-tab="${tab}"]`);
-            if (btn) btn.classList.add('active');
+            if (btn) {
+                btn.classList.add('active');
+                btn.setAttribute('aria-current', 'page');
+            }
             const target = document.getElementById(`${tab}-tab`);
             if (target) target.classList.add('active');
 
@@ -4553,7 +4524,13 @@
             const tabsNav = document.getElementById('admin-tabs-nav');
             if (tabsNav) tabsNav.classList.remove('mobile-open');
             const menuBtn = document.getElementById('mobile-tabs-menu-btn');
-            if (menuBtn) menuBtn.classList.remove('is-open');
+            if (menuBtn) {
+                menuBtn.classList.remove('is-open');
+                menuBtn.setAttribute('aria-expanded', 'false');
+            }
+
+            // Naujas skyrius pradedamas nuo viršaus, o ne ten, kur buvo paslinktas ankstesnis
+            if (previousTab && previousTab !== tab) window.scrollTo({ top: 0, behavior: 'auto' });
 
             if (tab === 'vmi') loadVmiSummary();
             if (tab === 'reviews' && typeof window.initReviewLinksAdmin === 'function') window.initReviewLinksAdmin();
@@ -4570,6 +4547,13 @@
             }
         };
 
+        // Suvestinės plytelė atidaro savo skyrių su atitinkamu filtru
+        window.openStatTarget = (tab, filter) => {
+            switchTab(tab);
+            const pillsId = { tfp: 'tfp-filter-pills', services: 'srv-filter-pills', contacts: 'contact-filter-pills' }[tab];
+            if (filter && pillsId) document.querySelector(`#${pillsId} [data-filter="${filter}"]`)?.click();
+        };
+
         // Self-Service Admin Profile Functions (Change Password, Update Email, 2FA Settings)
         function initProfileTab() {
             const session = currentAdminSession || getStoredAdminSession();
@@ -4577,26 +4561,15 @@
             const roleDisp = document.getElementById('profile-role-name-display');
             const roleBadge = document.getElementById('profile-role-badge');
             const twoFaBadge = document.getElementById('profile-2fa-status-badge');
-            const twoFaCheckbox = document.getElementById('self-2fa-toggle') || document.getElementById('profile-2fa-checkbox');
-
-            const is2FaOn = localStorage.getItem('dp_2fa_enabled') !== 'false';
+            const viaGoogle = Boolean(auth.currentUser?.providerData?.some(p => p.providerId === 'google.com'));
             if (emailDisp) emailDisp.textContent = session?.email || auth.currentUser?.email || ADMIN_EMAIL;
             if (roleDisp) roleDisp.textContent = session?.role ? (session.role.toUpperCase()) : 'Super Admin';
             if (roleBadge) roleBadge.textContent = session?.role || 'Super Admin';
             if (twoFaBadge) {
-                twoFaBadge.innerHTML = is2FaOn
-                    ? `${window.admIcon('check', 'adm-icon-sm')} 2FA Apsauga Įjungta`
-                    : `${window.admIcon('x', 'adm-icon-sm')} 2FA Išjungta`;
-                twoFaBadge.className = is2FaOn ? 'status-badge badge-ok' : 'status-badge badge-err';
+                twoFaBadge.innerHTML = `${window.admIcon('check', 'adm-icon-sm')} ${viaGoogle ? 'Google paskyros apsauga' : 'Kodas el. paštu'}`;
+                twoFaBadge.className = 'status-badge badge-ok';
             }
-            if (twoFaCheckbox) twoFaCheckbox.checked = is2FaOn;
         }
-
-        window.toggleProfile2FA = (enabled) => {
-            localStorage.setItem('dp_2fa_enabled', enabled ? 'true' : 'false');
-            initProfileTab();
-            showToast(enabled ? "2FA apsauga sėkmingai įjungta!" : "2FA apsauga išjungta.", enabled ? "success" : "info");
-        };
 
         window.handleSelfPasswordUpdate = async () => {
             const user = auth.currentUser;
@@ -4761,6 +4734,119 @@
             });
         }
 
+        const STATUS_LABELS_LT = {
+            New: 'Gauta', Pending: 'Gauta', Confirmed: 'Patvirtinta', Rescheduled: 'Perkelta',
+            'Deposit Paid': 'Avansas gautas', 'In Progress': 'Vykdoma', Completed: 'Atlikta',
+            'Fully Paid': 'Apmokėta', Cancelled: 'Atšaukta'
+        };
+        const statusLabel = (status) => STATUS_LABELS_LT[status] || status;
+        const moneyLabel = (value) => (value === undefined || value === null || value === '') ? '—' : `${value} €`;
+
+        // Data ir laikas vienam laukui. Laikas pridedamas tik jei jo dar nėra: anksčiau kiekvienas
+        // išsaugojimas pridėdavo jį iš naujo („16:00 16:00“), kol įrašas viršydavo taisyklių ribą.
+        function orderDateTime(data) {
+            const time = String(data.preferredTime || '').trim();
+            let date = String(data.preferredDate || '').trim().replace(/(\d{1,2}:\d{2})(?:\s+\1)+$/, '$1');
+            if (!time) return date;
+            while (date.endsWith(` ${time} ${time}`)) date = date.slice(0, -time.length - 1);
+            return (/\d{1,2}:\d{2}/.test(date) || date.endsWith(time)) ? date : `${date} ${time}`.trim();
+        }
+
+        function saveErrorText(e) {
+            if (e?.code === 'permission-denied') return 'duomenų bazė atmetė įrašą. Patikrinkite, ar kuris nors laukas ne per ilgas.';
+            return e?.message || String(e);
+        }
+
+        // ------------------------------------------------------------------
+        // Neišsaugoti kortelių pakeitimai. Sąrašai perpiešiami gavus bet kokį naują įrašą,
+        // todėl įvestas tekstas saugomas atskirai ir po perpiešimo grąžinamas į laukus.
+        // ------------------------------------------------------------------
+        const CARD_DRAFTS_KEY = 'dp_admin_card_drafts';
+        const CARD_SELECTOR = '.request-card[id^="card-tfp-"], .request-card[id^="card-srv-"]';
+        const cardDrafts = new Map();
+        try {
+            Object.entries(JSON.parse(sessionStorage.getItem(CARD_DRAFTS_KEY) || '{}')).forEach(([k, v]) => cardDrafts.set(k, v));
+        } catch (_) {}
+
+        function persistCardDrafts() {
+            try {
+                if (cardDrafts.size) sessionStorage.setItem(CARD_DRAFTS_KEY, JSON.stringify(Object.fromEntries(cardDrafts)));
+                else sessionStorage.removeItem(CARD_DRAFTS_KEY);
+            } catch (_) {}
+        }
+
+        function rememberFieldDraft(field) {
+            const card = field?.closest?.(CARD_SELECTOR);
+            if (!card || !field.id) return;
+            const original = field.tagName === 'SELECT'
+                ? (Array.from(field.options).find(o => o.defaultSelected) || field.options[0])?.value
+                : field.defaultValue;
+            const draft = { ...(cardDrafts.get(card.id) || {}) };
+            if (field.value === original) delete draft[field.id];
+            else draft[field.id] = field.value;
+            if (Object.keys(draft).length) cardDrafts.set(card.id, draft);
+            else cardDrafts.delete(card.id);
+            card.classList.toggle('is-dirty', cardDrafts.has(card.id));
+            persistCardDrafts();
+        }
+
+        // Pašalina tik tas reikšmes, kurios buvo išsaugotos (jei saugant rašoma toliau, naujas tekstas lieka)
+        function clearSavedDraft(cardId, savedDraft) {
+            const current = cardDrafts.get(cardId);
+            if (current) {
+                const rest = Object.fromEntries(Object.entries(current).filter(([k, v]) => savedDraft?.[k] !== v));
+                if (Object.keys(rest).length) cardDrafts.set(cardId, rest);
+                else cardDrafts.delete(cardId);
+            }
+            document.getElementById(cardId)?.classList.toggle('is-dirty', cardDrafts.has(cardId));
+            persistCardDrafts();
+        }
+
+        function redrawKeepingEdits(listId, draw) {
+            const list = document.getElementById(listId);
+            if (!list) return;
+            const active = list.contains(document.activeElement) ? document.activeElement : null;
+            const focus = active?.id ? { id: active.id, start: active.selectionStart, end: active.selectionEnd } : null;
+            const openDrawers = Array.from(list.querySelectorAll('.adm-edit-drawer'))
+                .filter(el => el.style.display === 'block').map(el => el.id);
+            const scrollY = window.scrollY;
+
+            draw();
+
+            openDrawers.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.style.display = 'block';
+            });
+            list.querySelectorAll(CARD_SELECTOR).forEach(card => {
+                const draft = cardDrafts.get(card.id);
+                if (!draft) return;
+                Object.entries(draft).forEach(([fieldId, value]) => {
+                    const field = document.getElementById(fieldId);
+                    if (!field) return;
+                    field.value = value;
+                    if (field.tagName === 'SELECT') field.dispatchEvent(new Event('change'));
+                });
+                card.classList.add('is-dirty');
+            });
+            if (focus) {
+                const el = document.getElementById(focus.id);
+                if (el) {
+                    el.focus({ preventScroll: true });
+                    try { if (focus.start !== null) el.setSelectionRange(focus.start, focus.end); } catch (_) {}
+                }
+            }
+            if (window.scrollY !== scrollY) window.scrollTo({ top: scrollY, behavior: 'auto' });
+        }
+
+        ['tfp-list', 'services-list'].forEach(id => {
+            const list = document.getElementById(id);
+            list?.addEventListener('input', (e) => rememberFieldDraft(e.target));
+            list?.addEventListener('change', (e) => rememberFieldDraft(e.target));
+        });
+        window.addEventListener('beforeunload', (e) => {
+            if (cardDrafts.size) e.preventDefault();
+        });
+
         function getCleanClass(status) {
             return 'status-' + (status || 'Pending').replace(/\s+/g, '');
         }
@@ -4837,7 +4923,8 @@
             } catch { showToast('Nepavyko atverti nuotraukos.', 'error'); }
         });
 
-        function renderTFPList() {
+        function renderTFPList() { redrawKeepingEdits('tfp-list', drawTFPList); }
+        function drawTFPList() {
             const list = document.getElementById('tfp-list');
             if (!list) return;
 
@@ -4928,7 +5015,7 @@
                             <strong>${data.name || 'Be vardo'}</strong>
                             <span class="lang-pill">${(data.language || 'lt').toUpperCase()}</span>
                         </div>
-                        <span class="status-badge ${getCleanClass(currentStatus)}" id="badge-status-tfp-${data.id}">${currentStatus}</span>
+                        <span class="status-badge ${getCleanClass(currentStatus)}" id="badge-status-tfp-${data.id}">${statusLabel(currentStatus)}</span>
                     </div>
 
                     <div class="quick-contact-row">
@@ -4953,9 +5040,9 @@
                             <label class="field-label" style="margin-top: 14px;">Lokacija</label>
                             <input type="text" id="loc-${data.id}" value="${data.location || ''}" class="admin-select" placeholder="Pvz., Kauno senamiestis">
 
-                            <!-- Greitas statuso keitimas (pills + select) -->
+                            <!-- Būsena keičiama mygtukais; paslėptas select laiko reikšmę išsaugojimui -->
                             <div class="quick-status-selector">
-                                <span class="quick-status-selector-label">Keisti statusą (greiti mygtukai):</span>
+                                <span class="quick-status-selector-label">Būsena:</span>
                                 <div class="quick-status-pills" id="pills-tfp-${data.id}">
                                     <button type="button" class="quick-status-pill ${currentStatus === 'New' ? 'active' : ''}" data-val="New" onclick="setQuickStatus('tfp', '${data.id}', 'New')">Gauta</button>
                                     <button type="button" class="quick-status-pill ${currentStatus === 'Confirmed' ? 'active' : ''}" data-val="Confirmed" onclick="setQuickStatus('tfp', '${data.id}', 'Confirmed')">Patvirtinta</button>
@@ -4963,7 +5050,7 @@
                                     <button type="button" class="quick-status-pill ${currentStatus === 'Completed' ? 'active' : ''}" data-val="Completed" onclick="setQuickStatus('tfp', '${data.id}', 'Completed')">Atlikta</button>
                                     <button type="button" class="quick-status-pill ${currentStatus === 'Cancelled' ? 'active' : ''}" data-val="Cancelled" onclick="setQuickStatus('tfp', '${data.id}', 'Cancelled')">Atšaukta</button>
                                 </div>
-                                <select id="status-${data.id}" class="admin-select" onchange="syncPillActive('tfp', '${data.id}', this.value)">
+                                <select id="status-${data.id}" hidden style="display: none;" onchange="syncPillActive('tfp', '${data.id}', this.value)">
                                     <option value="New" ${currentStatus === 'New' ? 'selected' : ''}>New (Gauta nauja)</option>
                                     <option value="Confirmed" ${currentStatus === 'Confirmed' ? 'selected' : ''}>Confirmed (Patvirtinta)</option>
                                     <option value="Rescheduled" ${currentStatus === 'Rescheduled' ? 'selected' : ''}>Rescheduled (Perkelta)</option>
@@ -5103,7 +5190,8 @@
         // ==============================================================================
         // MOKAMŲ PASLAUGŲ VALDYMAS IR FILTRAVIMAS
         // ==============================================================================
-        function renderServiceList() {
+        function renderServiceList() { redrawKeepingEdits('services-list', drawServiceList); }
+        function drawServiceList() {
             const list = document.getElementById('services-list');
             if (!list) return;
 
@@ -5195,7 +5283,7 @@
                             <span class="lang-pill">${(data.language || 'lt').toUpperCase()}</span>
                             ${receiptBadge}
                         </div>
-                        <span class="status-badge ${getCleanClass(currentStatus)}" id="badge-status-srv-${data.id}">${currentStatus}</span>
+                        <span class="status-badge ${getCleanClass(currentStatus)}" id="badge-status-srv-${data.id}">${statusLabel(currentStatus)}</span>
                     </div>
 
                     <div class="quick-contact-row">
@@ -5209,22 +5297,22 @@
                             <p><b>Nuotraukų viešinimas:</b> ${data.publicationConsent === true ? 'Leidžiama' : data.publicationConsent === false ? 'Neleidžiama' : 'Leidimas negautas'}</p>
                             ${isOwnerAccount(auth.currentUser?.email || '') ? `<button type="button" class="admin-btn-outline" data-gallery-order="${data.id}" data-gallery-kind="service_requests">Sukurti nuorodą iš nuotraukų</button>` : ''}
                             <p><b>Paslauga:</b> <span style="font-weight:600; color:var(--adm-text);">${data.serviceName}</span></p>
-                            <p style="font-variant-numeric: tabular-nums;"><b>Finansai:</b> Bendra: <b>${data.finalPrice} €</b> &middot; Avansas: <b>${data.depositAmount} €</b> &middot; Likutis: <b>${data.remainingAmount} €</b></p>
-                            <p><b>Apmokėjimas:</b> <span class="lang-pill">${data.paymentMethod || 'Bank Transfer'}</span></p>
+                            <p style="font-variant-numeric: tabular-nums;"><b>Finansai:</b> Bendra: <b>${moneyLabel(data.finalPrice)}</b> &middot; Avansas: <b>${moneyLabel(data.depositAmount)}</b> &middot; Likutis: <b>${moneyLabel(data.remainingAmount)}</b></p>
+                            <p><b>Apmokėjimas:</b> <span class="lang-pill">${!data.paymentMethod || data.paymentMethod === 'Bank Transfer' ? 'Pavedimas' : data.paymentMethod}</span></p>
                             <p><b>Lūkesčiai / Aprašas:</b> ${formatLinks(data.additionalInformation)}</p>
                             ${data.receiptUrl ? `<p style="margin-top:10px;"><a href="${data.receiptUrl}" target="_blank" class="adm-text-ok" style="font-weight:600; text-decoration:underline;">Prisegtas išsiųstas kvitas (peržiūrėti)</a></p>` : ''}
                             ${data.galleryUrl ? `<p><a href="${data.galleryUrl}" target="_blank" style="font-weight:600; text-decoration:underline;">Kliento galerijos nuoroda</a></p>` : ''}
                         </div>
                         <div>
                             <label class="field-label">Data ir laikas (24h formatas)</label>
-                            <input type="text" id="srv-dt-${data.id}" value="${data.preferredDate || ''} ${data.preferredTime || ''}" class="admin-select" placeholder="Pvz., 2026-06-20 16:00">
+                            <input type="text" id="srv-dt-${data.id}" value="${orderDateTime(data)}" class="admin-select" placeholder="Pvz., 2026-06-20 16:00">
 
                             <label class="field-label" style="margin-top: 14px;">Lokacija</label>
                             <input type="text" id="srv-loc-${data.id}" value="${data.location || ''}" class="admin-select" placeholder="Pvz., Kaunas / Studija">
 
-                            <!-- Greitas statuso keitimas (pills + select) -->
+                            <!-- Būsena keičiama mygtukais; paslėptas select laiko reikšmę išsaugojimui -->
                             <div class="quick-status-selector">
-                                <span class="quick-status-selector-label">Keisti statusą (greiti mygtukai):</span>
+                                <span class="quick-status-selector-label">Būsena:</span>
                                 <div class="quick-status-pills" id="pills-srv-${data.id}">
                                     <button type="button" class="quick-status-pill ${currentStatus === 'Pending' ? 'active' : ''}" data-val="Pending" onclick="setQuickStatus('srv', '${data.id}', 'Pending')">Gauta</button>
                                     <button type="button" class="quick-status-pill ${currentStatus === 'Confirmed' ? 'active' : ''}" data-val="Confirmed" onclick="setQuickStatus('srv', '${data.id}', 'Confirmed')">Patvirtinta</button>
@@ -5234,7 +5322,7 @@
                                     <button type="button" class="quick-status-pill ${currentStatus === 'Fully Paid' ? 'active' : ''}" data-val="Fully Paid" onclick="setQuickStatus('srv', '${data.id}', 'Fully Paid')">Apmokėta</button>
                                     <button type="button" class="quick-status-pill ${currentStatus === 'Cancelled' ? 'active' : ''}" data-val="Cancelled" onclick="setQuickStatus('srv', '${data.id}', 'Cancelled')">Atšaukta</button>
                                 </div>
-                                <select id="srv-status-${data.id}" class="admin-select" onchange="syncPillActive('srv', '${data.id}', this.value)">
+                                <select id="srv-status-${data.id}" hidden style="display: none;" onchange="syncPillActive('srv', '${data.id}', this.value)">
                                     <option value="Pending" ${currentStatus === 'Pending' ? 'selected' : ''}>Pending (Laukia patvirtinimo)</option>
                                     <option value="Confirmed" ${currentStatus === 'Confirmed' ? 'selected' : ''}>Confirmed (Patvirtinta, laukia avanso)</option>
                                     <option value="Deposit Paid" ${currentStatus === 'Deposit Paid' ? 'selected' : ''}>Deposit Paid (Avansas gautas)</option>
@@ -5407,6 +5495,7 @@
             if (select) {
                 select.value = val;
                 window.syncPillActive(type, id, val);
+                rememberFieldDraft(select);
             }
         };
 
@@ -5436,7 +5525,7 @@
         window.saveTFP = async (id) => {
             if (!requireVerifiedAdminAuth('TFP užklausos atnaujinimą')) return;
             const btn = document.getElementById(`save-btn-tfp-${id}`);
-            if (btn) { btn.disabled = true; btn.innerText = 'Saugoma...'; }
+            const savedDraft = { ...(cardDrafts.get(`card-tfp-${id}`) || {}) };
             
             const newStatus = document.getElementById(`status-${id}`)?.value || 'New';
             const newDate = document.getElementById(`dt-${id}`)?.value || '';
@@ -5470,20 +5559,32 @@
             if (idea !== undefined) updateData.idea = idea.trim();
             if (extra_info !== undefined) updateData.extra_info = extra_info.trim();
 
+            if (!updateData.name || !updateData.email) {
+                showToast('Neišsaugota: vardas ir el. paštas negali būti tušti.', 'error');
+                return;
+            }
+            if (!navigator.onLine) {
+                showToast('Nėra interneto ryšio. Pakeitimai liko kortelėje – išsaugokite, kai ryšys atsiras.', 'error');
+                return;
+            }
+            if (btn) { btn.disabled = true; btn.innerText = 'Saugoma...'; }
+
             try {
                 await updateDoc(doc(db, "tfp_requests", id), updateData);
                 
+                clearSavedDraft(`card-tfp-${id}`, savedDraft);
+
                 // Update badge in UI immediately
                 const badge = document.getElementById(`badge-status-tfp-${id}`);
                 if (badge) {
                     badge.className = `status-badge ${getCleanClass(newStatus)}`;
-                    badge.innerText = newStatus;
+                    badge.innerText = statusLabel(newStatus);
                 }
 
                 showToast("Visi TFP modelio ir fotosesijos pakeitimai sėkmingai išsaugoti!");
             } catch(e) {
                 console.error(e);
-                showToast("Klaida išsaugant: " + (e.message || e), "error");
+                showToast("Klaida išsaugant: " + saveErrorText(e), "error");
             } finally {
                 if (btn) { btn.disabled = false; btn.innerText = 'Išsaugoti pakeitimus'; }
             }
@@ -5493,7 +5594,7 @@
         window.saveService = async (id) => {
             if (!requireVerifiedAdminAuth('paslaugos užsakymo atnaujinimą')) return;
             const btn = document.getElementById(`save-btn-srv-${id}`);
-            if (btn) { btn.disabled = true; btn.innerText = 'Saugoma...'; }
+            const savedDraft = { ...(cardDrafts.get(`card-srv-${id}`) || {}) };
             
             const newStatus = document.getElementById(`srv-status-${id}`)?.value || 'Pending';
             const newDate = document.getElementById(`srv-dt-${id}`)?.value || '';
@@ -5515,7 +5616,8 @@
 
             const updateData = {
                 status: newStatus,
-                preferredDate: newDate,
+                preferredDate: newDate.trim(),
+                preferredTime: '',
                 location: newLoc,
                 adminNotes: notes
             };
@@ -5538,14 +5640,26 @@
             if (receiptNeeded !== undefined) updateData.receiptNeeded = receiptNeeded;
             if (additionalInformation !== undefined) updateData.additionalInformation = additionalInformation.trim();
 
+            if (!updateData.clientName || !updateData.email) {
+                showToast('Neišsaugota: vardas ir el. paštas negali būti tušti.', 'error');
+                return;
+            }
+            if (!navigator.onLine) {
+                showToast('Nėra interneto ryšio. Pakeitimai liko kortelėje – išsaugokite, kai ryšys atsiras.', 'error');
+                return;
+            }
+            if (btn) { btn.disabled = true; btn.innerText = 'Saugoma...'; }
+
             try {
                 await updateDoc(doc(db, "service_requests", id), updateData);
+
+                clearSavedDraft(`card-srv-${id}`, savedDraft);
 
                 // Update badge in UI immediately
                 const badge = document.getElementById(`badge-status-srv-${id}`);
                 if (badge) {
                     badge.className = `status-badge ${getCleanClass(newStatus)}`;
-                    badge.innerText = newStatus;
+                    badge.innerText = statusLabel(newStatus);
                 }
 
                 // Užregistruojame pirkėjo duomenų pakeitimus audito žurnale
@@ -5563,7 +5677,7 @@
                 showToast("Visi pirkėjo ir paslaugos duomenys sėkmingai atnaujinti!");
             } catch(e) {
                 console.error(e);
-                showToast("Klaida išsaugant: " + (e.message || e), "error");
+                showToast("Klaida išsaugant: " + saveErrorText(e), "error");
             } finally {
                 if (btn) { btn.disabled = false; btn.innerText = 'Išsaugoti pakeitimus'; }
             }
@@ -5635,7 +5749,7 @@
             }
 
             const newStatus = document.getElementById(`srv-status-${id}`)?.value || item.status || 'Pending';
-            const newDate = document.getElementById(`srv-dt-${id}`)?.value || item.preferredDate || '';
+            const newDate = document.getElementById(`srv-dt-${id}`)?.value || orderDateTime(item);
             const newLoc = document.getElementById(`srv-loc-${id}`)?.value || item.location || '';
             const lang = item.language || 'lt';
 
@@ -6319,7 +6433,7 @@
                 if (pendingEmailData.collection === 'tfp_requests') {
                     updatePayload = { status: pendingEmailData.newStatus, date_time: pendingEmailData.newDate, location: pendingEmailData.newLoc };
                 } else {
-                    updatePayload = { status: pendingEmailData.newStatus, preferredDate: pendingEmailData.newDate, location: pendingEmailData.newLoc };
+                    updatePayload = { status: pendingEmailData.newStatus, preferredDate: pendingEmailData.newDate, preferredTime: '', location: pendingEmailData.newLoc };
                 }
 
                 if (galleryUrl) updatePayload.galleryUrl = galleryUrl;
@@ -6328,6 +6442,9 @@
                 const targetCollection = pendingEmailData.collection === 'services_requests' ? 'service_requests' : pendingEmailData.collection;
                 if (!pendingEmailData.skipOrderUpdate && pendingEmailData.id && pendingEmailData.id !== 'manual' && targetCollection) {
                     await updateDoc(doc(db, targetCollection, pendingEmailData.id), updatePayload);
+                    const { id, newStatus, newDate, newLoc } = pendingEmailData;
+                    if (targetCollection === 'tfp_requests') clearSavedDraft(`card-tfp-${id}`, { [`status-${id}`]: newStatus, [`dt-${id}`]: newDate, [`loc-${id}`]: newLoc });
+                    else clearSavedDraft(`card-srv-${id}`, { [`srv-status-${id}`]: newStatus, [`srv-dt-${id}`]: newDate, [`srv-loc-${id}`]: newLoc });
                 }
 
                 const messageObj = {
@@ -6407,24 +6524,7 @@
                 toggleSectionBtn.innerText = visible ? 'Nerodyti svetainėje' : 'Rodyti svetainėje';
                 toggleSectionBtn.className = visible ? 'admin-btn-outline' : 'admin-btn';
             }
-            const quickBtn = document.getElementById('quick-toggle-reviews-btn');
-            const quickText = document.getElementById('quick-reviews-status-text');
-            if (quickBtn) quickBtn.classList.toggle('active', visible);
-            if (quickText) quickText.innerText = visible ? 'Rodoma' : 'Paslėpta';
         }
-
-        window.toggleReviewsVisibilityQuick = async () => {
-            if (!requireVerifiedAdminAuth('atsiliepimų matomumo keitimą')) return;
-            const nextState = !isReviewsSectionVisible;
-            updateSectionVisibilityUI(nextState);
-            try {
-                await setReviewsVisibility(nextState);
-                showToast(nextState ? "Atsiliepimų skiltis rodoma svetainėje" : "Atsiliepimų skiltis paslėpta");
-            } catch(e) {
-                console.error("Error setting review section visibility:", e);
-                showToast("Klaida keičiant atsiliepimų matomumą", "error");
-            }
-        };
 
         for(const type of ['service','tfp']){
             const input=document.getElementById('show-'+type+'-reviews');
@@ -6514,8 +6614,11 @@
                 updateSectionVisibilityUI(nextState);
                 try {
                     await setReviewsVisibility(nextState);
+                    showToast(nextState ? 'Atsiliepimai rodomi svetainėje.' : 'Atsiliepimai svetainėje paslėpti.');
                 } catch(e) {
                     console.error("Error setting review section visibility:", e);
+                    updateSectionVisibilityUI(!nextState);
+                    showToast('Neišsaugota: ' + saveErrorText(e), 'error');
                 } finally {
                     toggleSectionBtn.disabled = false;
                 }
@@ -7026,7 +7129,6 @@
                     if (document.getElementById('new-rev-featured')) document.getElementById('new-rev-featured').checked = false;
                     pendingNewReviewFiles = [];
                     renderNewReviewPhotosPreview();
-                    loadReviews();
                 } catch (err) {
                     console.error(err);
                     showToast("Klaida išsaugant atsiliepimą: " + (err.message || err), 'error');
@@ -7076,22 +7178,19 @@
 
         function isDateInPeriod(dateStr, period) {
             if (!dateStr || period === 'ALL') return true;
-            const d = new Date(dateStr);
-            if (isNaN(d.getTime())) return true;
-            const year = d.getFullYear();
-            const month = d.getMonth() + 1; // 1-12
+            const iso = String(dateStr).match(/^(\d{4})-(\d{2})/);
+            const d = iso ? null : new Date(dateStr);
+            if (d && isNaN(d.getTime())) return true;
+            const year = iso ? Number(iso[1]) : d.getFullYear();
+            const month = iso ? Number(iso[2]) : d.getMonth() + 1; // 1-12
 
-            if (period === '2026') return year === 2026;
-            if (period === '2025') return year === 2025;
-            if (period === '2026-Q1') return year === 2026 && month >= 1 && month <= 3;
-            if (period === '2026-Q2') return year === 2026 && month >= 4 && month <= 6;
-            if (period === '2026-Q3') return year === 2026 && month >= 7 && month <= 9;
-            if (period === '2026-Q4') return year === 2026 && month >= 10 && month <= 12;
+            const [, periodYear, quarter] = String(period).match(/^(\d{4})(?:-Q([1-4]))?$/) || [];
+            if (periodYear) return year === Number(periodYear) && (!quarter || Math.ceil(month / 3) === Number(quarter));
             return true;
         }
 
         function recalculateAndRenderVmi() {
-            const period = document.getElementById('vmi-period-filter')?.value || '2026';
+            const period = document.getElementById('vmi-period-filter')?.value || String(CURRENT_YEAR);
             const method = document.getElementById('vmi-deduction-method')?.value || 'flat30';
             const printYearEl = document.getElementById('vmi-print-year');
             if (printYearEl) printYearEl.innerText = period;
@@ -7237,9 +7336,9 @@
                 html += `
                     <tr>
                         <td class="adm-num adm-text-muted">${idx + 1}</td>
-                        <td><strong>${rec.date}</strong></td>
-                        <td><code class="adm-code">${rec.docNumber}</code></td>
-                        <td>${rec.description}</td>
+                        <td><strong>${escapeReview(rec.date)}</strong></td>
+                        <td><code class="adm-code">${escapeReview(rec.docNumber)}</code></td>
+                        <td>${escapeReview(rec.description)}</td>
                         <td class="adm-num">${incomeStr}</td>
                         <td class="adm-num">${expenseStr}</td>
                         <td>${receiptBadge}</td>
@@ -7251,8 +7350,14 @@
             tbody.innerHTML = html;
         }
 
-        document.getElementById('vmi-period-filter')?.addEventListener('change', recalculateAndRenderVmi);
-        document.getElementById('vmi-deduction-method')?.addEventListener('change', recalculateAndRenderVmi);
+        document.getElementById('vmi-period-filter')?.addEventListener('change', (e) => {
+            saveWorkspaceState({ vmiPeriod: e.target.value });
+            recalculateAndRenderVmi();
+        });
+        document.getElementById('vmi-deduction-method')?.addEventListener('change', (e) => {
+            saveWorkspaceState({ vmiMethod: e.target.value });
+            recalculateAndRenderVmi();
+        });
 
         // Expense Modal Handlers
         window.closeVmiExpenseModal = () => {
@@ -7379,6 +7484,8 @@
 
                 snapshot.forEach(docSnap => {
                     const m = docSnap.data();
+                    const nameArg = escapeReview(String(m.name || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
+                    const emailText = escapeReview(m.email || '');
                     const id = docSnap.id;
                     const isActive = m.active !== false;
                     const statusText = !isActive ? 'Pristabdytas' : (m.status === 'invited' || !m.lastLoginAt ? 'Pakviestas' : 'Aktyvus');
@@ -7391,7 +7498,7 @@
                     else if (m.role === 'accountant') { roleBadgeClass = 'role-accountant'; roleTitle = 'Buhalteris'; }
 
                     const perms = m.permissions || [];
-                    let permsHtml = perms.map(p => `<span class="perm-tag">${p}</span>`).join(' ');
+                    let permsHtml = perms.map(p => `<span class="perm-tag">${escapeReview(p)}</span>`).join(' ');
 
                     html += `
                         <div class="team-member-card">
@@ -7399,11 +7506,11 @@
                                 <div class="adm-row-between" style="align-items: flex-start; margin-bottom: 10px;">
                                     <div>
                                         <div class="adm-row-gap">
-                                            <strong class="adm-text-accent" style="font-size: 1.08rem;">${m.name || 'Komandos narys'}</strong>
+                                            <strong class="adm-text-accent" style="font-size: 1.08rem;">${escapeReview(m.name || 'Komandos narys')}</strong>
                                             <span class="status-badge ${statusBadgeCls}">${statusText}</span>
                                         </div>
                                         <div style="font-size: 0.85rem; margin-top: 3px;">
-                                            <a href="mailto:${m.email}" style="color: var(--accent-light); text-decoration: underline;">${m.email || 'Nenurodytas el. paštas'}</a>
+                                            <a href="mailto:${emailText}" style="color: var(--accent-light); text-decoration: underline;">${emailText || 'Nenurodytas el. paštas'}</a>
                                         </div>
                                     </div>
                                     <span class="role-badge ${roleBadgeClass}">${roleTitle}</span>
@@ -7415,13 +7522,13 @@
                                         <span class="adm-text-muted" style="font-size: 0.75rem;">Registruota: ${m.createdAt?.toDate ? m.createdAt.toDate().toLocaleDateString('lt-LT') : 'Naujas'}</span>
                                     </div>
                                     <div class="adm-row-gap">
-                                        <button type="button" class="admin-btn" style="min-height: 36px; padding: 7px 11px; font-size: 0.72rem; flex: 1; min-width: 140px;" onclick="resendMemberInvite('${m.email}', '${(m.name || '').replace(/'/g, "\\'")}', '${m.role || 'manager'}')">
+                                        <button type="button" class="admin-btn" style="min-height: 36px; padding: 7px 11px; font-size: 0.72rem; flex: 1; min-width: 140px;" onclick="resendMemberInvite('${emailText}', '${nameArg}', '${m.role || 'manager'}')">
                                             Siųsti pakvietimą su instrukcija
                                         </button>
-                                        <button type="button" class="admin-btn-outline" style="min-height: 36px; padding: 7px 11px; font-size: 0.72rem;" onclick="sendMemberPasswordReset('${m.email}', '${(m.name || '').replace(/'/g, "\\'")}')">
+                                        <button type="button" class="admin-btn-outline" style="min-height: 36px; padding: 7px 11px; font-size: 0.72rem;" onclick="sendMemberPasswordReset('${emailText}', '${nameArg}')">
                                             Slaptažodžio atstatymas
                                         </button>
-                                        <button type="button" class="admin-btn-outline" style="min-height: 36px; padding: 7px 11px; font-size: 0.72rem;" onclick="copyInviteInstructions('${m.email}', '${(m.name || '').replace(/'/g, "\\'")}')">
+                                        <button type="button" class="admin-btn-outline" style="min-height: 36px; padding: 7px 11px; font-size: 0.72rem;" onclick="copyInviteInstructions('${emailText}', '${nameArg}')">
                                             Kopijuoti instrukciją
                                         </button>
                                     </div>
@@ -7442,7 +7549,7 @@
                                         ${isActive ? 'Pristabdyti prieigą' : 'Aktyvuoti prieigą'}
                                     </button>
                                 </div>
-                                <button type="button" class="admin-btn-delete" style="min-height: 36px; padding: 6px 12px; font-size: 0.75rem;" onclick="deleteTeamMember('${id}', '${(m.name || '').replace(/'/g, "\\'")}')">
+                                <button type="button" class="admin-btn-delete" style="min-height: 36px; padding: 6px 12px; font-size: 0.75rem;" onclick="deleteTeamMember('${id}', '${nameArg}')">
                                     Pašalinti
                                 </button>
                             </div>
@@ -8294,43 +8401,6 @@ Narys galės susikurti savo slaptažodį pagal nurodytus žingsnius.`);
             loadSheetPreview();
         });
 
-        // ==============================================================================
-        // GREITIEJI NUSTATYMAI IR PERIODŲ / METODŲ VALDYMAS
-        // ==============================================================================
-        window.setQuickPeriod = (period) => {
-            const filterEl = document.getElementById('vmi-period-filter');
-            if (filterEl) {
-                filterEl.value = period;
-            }
-            document.querySelectorAll('[id^="btn-period-"]').forEach(btn => {
-                btn.classList.remove('active');
-            });
-            const suffix = period === 'ALL' ? 'ALL' : period.replace('2026-', '').replace('2026', '2026');
-            const activeBtn = document.getElementById('btn-period-' + suffix);
-            if (activeBtn) activeBtn.classList.add('active');
-            saveWorkspaceState({ vmiPeriod: period });
-
-            if (typeof recalculateAndRenderVmi === 'function') {
-                recalculateAndRenderVmi();
-            }
-            showToast(`Nustatytas laikotarpis: ${period === 'ALL' ? 'Visi laikai' : period}`);
-        };
-
-        window.setQuickDeductionMethod = (method) => {
-            const filterEl = document.getElementById('vmi-deduction-method');
-            if (filterEl) {
-                filterEl.value = method;
-            }
-            document.getElementById('btn-method-flat30')?.classList.toggle('active', method === 'flat30');
-            document.getElementById('btn-method-actual')?.classList.toggle('active', method === 'actual');
-            saveWorkspaceState({ vmiMethod: method });
-
-            if (typeof recalculateAndRenderVmi === 'function') {
-                recalculateAndRenderVmi();
-            }
-            showToast(`Nustatytas metodas: ${method === 'flat30' ? '30% prezumpcija' : 'Faktinės išlaidos'}`);
-        };
-
         window.saveVmiReportNotes = () => {
             const notes = document.getElementById('vmi-custom-report-notes')?.value || '';
             localStorage.setItem('dp_vmi_custom_report_notes', notes);
@@ -8365,7 +8435,7 @@ Narys galės susikurti savo slaptažodį pagal nurodytus žingsnius.`);
         };
 
         function buildVmiSummaryContext() {
-            const vmiPeriod = document.getElementById('vmi-period-filter')?.value || '2026';
+            const vmiPeriod = document.getElementById('vmi-period-filter')?.value || String(CURRENT_YEAR);
             const vmiMethod = document.getElementById('vmi-deduction-method')?.value || 'flat30';
             const income = document.getElementById('vmi-kpi-income')?.innerText || '0,00 €';
             const deductions = document.getElementById('vmi-kpi-deductions')?.innerText || '0,00 €';
@@ -8679,7 +8749,7 @@ Visi apskaitos žurnalo įrašai pagrįsti banko pavedimais bei išrašytomis s�
                 tr.innerHTML = `
                     <td style="text-align: center; border: 1px solid #c5cecb; padding: 6px;" contenteditable="${isDocumentEditMode}">${rowCount}</td>
                     <td style="text-align: center; border: 1px solid #c5cecb; padding: 6px;" contenteditable="${isDocumentEditMode}">${today}</td>
-                    <td style="text-align: center; border: 1px solid #c5cecb; padding: 6px;" contenteditable="${isDocumentEditMode}"><code>SF-2026-${rowCount < 10 ? '0' + rowCount : rowCount}</code></td>
+                    <td style="text-align: center; border: 1px solid #c5cecb; padding: 6px;" contenteditable="${isDocumentEditMode}"><code>SF-${CURRENT_YEAR}-${rowCount < 10 ? '0' + rowCount : rowCount}</code></td>
                     <td style="border: 1px solid #c5cecb; padding: 6px;" contenteditable="${isDocumentEditMode}">Papildoma fotosesija arba veiklos išlaida</td>
                     <td style="text-align: right; border: 1px solid #c5cecb; padding: 6px; font-weight: bold; color: #113939;" contenteditable="${isDocumentEditMode}">+30.00 €</td>
                     <td style="text-align: right; border: 1px solid #c5cecb; padding: 6px; color: #991b1b;" contenteditable="${isDocumentEditMode}">-</td>
@@ -8756,7 +8826,7 @@ Visi apskaitos žurnalo įrašai pagrįsti banko pavedimais bei išrašytomis s�
             const priceEl = document.getElementById('doc-meta-price');
             const depEl = document.getElementById('doc-meta-deposit');
 
-            if (nrEl) nrEl.value = d.docNumber || ('2026-' + (d.id ? String(d.id).slice(0, 4).toUpperCase() : '001'));
+            if (nrEl) nrEl.value = d.docNumber || (CURRENT_YEAR + '-' + (d.id ? String(d.id).slice(0, 4).toUpperCase() : '001'));
             if (dateEl) dateEl.value = d.invoiceDate || todayIso;
             if (statusEl) statusEl.value = d.paymentStatus || 'auto';
             if (clientEl) clientEl.value = d.clientName || d.name || '';
@@ -8924,10 +8994,10 @@ Visi apskaitos žurnalo įrašai pagrįsti banko pavedimais bei išrašytomis s�
             const container = document.getElementById('print-document-container');
             if (!container) return;
 
-            let docName = 'Dokumentas-DP-2026.pdf';
-            if (activeDocType === 'invoice') docName = 'Saskaita-Faktura-DP-2026.pdf';
-            else if (activeDocType === 'contract') docName = 'Fotografavimo-Sutartis-DP-2026.pdf';
-            else if (activeDocType === 'vmi_journal') docName = 'VMI-Pajamu-Zurnalas-2026.pdf';
+            let docName = `Dokumentas-DP-${CURRENT_YEAR}.pdf`;
+            if (activeDocType === 'invoice') docName = `Saskaita-Faktura-DP-${CURRENT_YEAR}.pdf`;
+            else if (activeDocType === 'contract') docName = `Fotografavimo-Sutartis-DP-${CURRENT_YEAR}.pdf`;
+            else if (activeDocType === 'vmi_journal') docName = `VMI-Pajamu-Zurnalas-${CURRENT_YEAR}.pdf`;
 
             showToast("Ruošiamas PDF priedas el. laiškui...");
 
@@ -8990,9 +9060,9 @@ Visi apskaitos žurnalo įrašai pagrįsti banko pavedimais bei išrašytomis s�
         window.triggerDocumentPrint = () => {
             const origTitle = document.title;
             let docName = 'Dokumentas-A4';
-            if (activeDocType === 'invoice') docName = 'Saskaita-Faktura-DP-2026';
-            else if (activeDocType === 'contract') docName = 'Fotografavimo-Sutartis-DP-2026';
-            else if (activeDocType === 'vmi_journal') docName = 'VMI-Pajamu-Zurnalas-2026';
+            if (activeDocType === 'invoice') docName = `Saskaita-Faktura-DP-${CURRENT_YEAR}`;
+            else if (activeDocType === 'contract') docName = `Fotografavimo-Sutartis-DP-${CURRENT_YEAR}`;
+            else if (activeDocType === 'vmi_journal') docName = `VMI-Pajamu-Zurnalas-${CURRENT_YEAR}`;
 
             document.title = docName;
 
@@ -9066,14 +9136,14 @@ Visi apskaitos žurnalo įrašai pagrįsti banko pavedimais bei išrašytomis s�
 
         // 1. RENDER VMI PAJAMŲ IR IŠLAIDŲ ŽURNALAS (EDITORIAL A4 STANDARTAS)
         function getFilteredVmiJournalData() {
-            const period = document.getElementById('vmi-period-filter')?.value || '2026';
+            const period = document.getElementById('vmi-period-filter')?.value || String(CURRENT_YEAR);
             const method = document.getElementById('vmi-deduction-method')?.value || 'flat30';
             const sourceOrders = (Array.isArray(cachedServiceOrders) && cachedServiceOrders.length > 0)
                 ? cachedServiceOrders
                 : (window._adminCache?.services || []);
 
             const liveOrders = sourceOrders.filter(o =>
-                o.status === 'Completed' || o.status === 'Fully Paid' || o.status === 'Deposit Paid' || o.status === 'Confirmed' || Number(o.depositAmount) > 0
+                o.status === 'Completed' || o.status === 'Fully Paid' || o.status === 'Deposit Paid' || o.status === 'Confirmed'
             );
             const liveExpenses = Array.isArray(cachedVmiExpenses) ? cachedVmiExpenses : [];
 
@@ -9173,16 +9243,16 @@ Visi apskaitos žurnalo įrašai pagrįsti banko pavedimais bei išrašytomis s�
                 ? rowsToRender.map((r, i) => `
                 <tr>
                     <td style="text-align: center; border: 1px solid #c5cecb; padding: 6px;">${i + 1}</td>
-                    <td style="text-align: center; border: 1px solid #c5cecb; padding: 6px;">${r.date}</td>
-                    <td style="text-align: center; border: 1px solid #c5cecb; padding: 6px;"><code style="font-size: 8.2pt; font-family: monospace;">${r.doc}</code></td>
-                    <td style="border: 1px solid #c5cecb; padding: 6px;">${r.desc}</td>
+                    <td style="text-align: center; border: 1px solid #c5cecb; padding: 6px;">${escapeReview(r.date)}</td>
+                    <td style="text-align: center; border: 1px solid #c5cecb; padding: 6px;"><code style="font-size: 8.2pt; font-family: monospace;">${escapeReview(r.doc)}</code></td>
+                    <td style="border: 1px solid #c5cecb; padding: 6px;">${escapeReview(r.desc)}</td>
                     <td style="text-align: right; border: 1px solid #c5cecb; padding: 6px; font-weight: 700; color: #113939;">
                         ${r.income > 0 ? '+' + r.income.toFixed(2) + ' €' : '-'}
                     </td>
                     <td style="text-align: right; border: 1px solid #c5cecb; padding: 6px; color: #991b1b;">
                         ${r.expense > 0 ? '-' + r.expense.toFixed(2) + ' €' : '-'}
                     </td>
-                    <td style="text-align: center; border: 1px solid #c5cecb; padding: 6px; font-size: 8.2pt;">${r.method}</td>
+                    <td style="text-align: center; border: 1px solid #c5cecb; padding: 6px; font-size: 8.2pt;">${escapeReview(r.method)}</td>
                 </tr>
             `).join('')
                 : `
@@ -9327,7 +9397,7 @@ Visi apskaitos žurnalo įrašai pagrįsti banko pavedimais bei išrašytomis s�
             const remainingAmount = Math.max(0, finalPrice - depositAmount);
             const serviceDate = data.preferredDate || new Date().toISOString().split('T')[0];
             const invoiceDate = data.invoiceDate || new Date().toISOString().split('T')[0];
-            const seriesNr = data.docNumber || ('2026-' + (data.id ? String(data.id).slice(0, 4).toUpperCase() : '001'));
+            const seriesNr = data.docNumber || (CURRENT_YEAR + '-' + (data.id ? String(data.id).slice(0, 4).toUpperCase() : '001'));
             const paymentMethodLabel = data.paymentMethod || 'Bankinis pavedimas';
             const sellerEmail = auth.currentUser?.email || ADMIN_EMAIL;
             const billingIban = (cachedBillingSettings?.iban || '').trim();
@@ -9526,7 +9596,7 @@ Visi apskaitos žurnalo įrašai pagrįsti banko pavedimais bei išrašytomis s�
                                 ${isTfp ? 'TFP Fotografavimo ir Model Release Sutartis' : 'Fotografavimo Paslaugų ir Autorinė Sutartis'}
                             </div>
                             <div style="font-size: 8pt; font-weight: 700; color: #111111;">
-                                Sutarties Nr. DP-${isTfp ? 'TFP-' : ''}2026/${contractNr} &bull; Data: ${docDate}
+                                Sutarties Nr. DP-${isTfp ? 'TFP-' : ''}${CURRENT_YEAR}/${contractNr} &bull; Data: ${docDate}
                             </div>
                         </div>
                     </div>
@@ -9725,8 +9795,8 @@ Visi apskaitos žurnalo įrašai pagrįsti banko pavedimais bei išrašytomis s�
             }
 
             const docName = docType === 'contract'
-                ? (docData.isTfp ? 'TFP-Sutartis-Model-Release-DP.pdf' : 'Fotografavimo-Sutartis-DP-2026.pdf')
-                : 'Saskaita-Faktura-DP-2026.pdf';
+                ? (docData.isTfp ? 'TFP-Sutartis-Model-Release-DP.pdf' : `Fotografavimo-Sutartis-DP-${CURRENT_YEAR}.pdf`)
+                : `Saskaita-Faktura-DP-${CURRENT_YEAR}.pdf`;
 
             showToast(`Generuojamas ${docName} priedas...`);
 
