@@ -755,6 +755,21 @@ onDocumentParsed(() => {
 
         syncHeroStageGeometry(heroSlides[0], 0);
         preloadHeroSlide(1);
+
+        // Hold the entrance (see "Home Hero Entrance" in style.css) until the first photo
+        // has arrived, so it never plays over an empty frame. Capped so it cannot get stuck.
+        const firstHeroImg = getSlideImg(heroSlides[0]);
+        if (heroSection && firstHeroImg && !firstHeroImg.complete && !prefersReducedMotion) {
+            const releaseHeroEntrance = () => {
+                if (!heroSection.classList.contains("is-photo-pending")) return;
+                heroSection.classList.remove("is-photo-pending");
+                if (heroTimer) startHeroTimer();
+            };
+            heroSection.classList.add("is-photo-pending");
+            firstHeroImg.addEventListener("load", releaseHeroEntrance, { once: true });
+            firstHeroImg.addEventListener("error", releaseHeroEntrance, { once: true });
+            setTimeout(releaseHeroEntrance, 4000);
+        }
         startHeroTimer();
     }
 
