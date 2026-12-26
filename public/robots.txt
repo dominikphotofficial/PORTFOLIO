@@ -1,11 +1,7 @@
 User-agent: *
 Allow: /
-Disallow: /admin/
-Disallow: /admin
-Disallow: /client-gallery/
-Disallow: /client-gallery
-Disallow: /form/
-Disallow: /form
+# /admin/, /client-gallery/, /form/ and /review/ send "noindex". They are not blocked here,
+# because a crawler has to open a page to see its noindex.
 Disallow: /api/
 
 Sitemap: https://dominikphotofficial.lt/sitemap.xml
