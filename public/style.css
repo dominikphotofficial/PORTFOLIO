@@ -918,7 +918,6 @@ body.has-hero:not(.hero-light) header:not(.scrolled) .burger div {
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.92);
   margin: 0 0 var(--sp-2);
-  animation: dpHeroWordEnter 550ms var(--ease) both;
 }
 
 .hero-kicker::before {
@@ -940,7 +939,6 @@ body.has-hero:not(.hero-light) header:not(.scrolled) .burger div {
   line-height: 1.08;
   margin: 0 0 var(--sp-3);
   text-wrap: balance;
-  animation: dpHeroTitleEnter 650ms var(--ease) 70ms both;
 }
 
 .hero-title em {
@@ -961,7 +959,6 @@ body.has-hero:not(.hero-light) header:not(.scrolled) .burger div {
   line-height: 1.6;
   max-width: 48ch;
   margin: 0;
-  animation: dpHeroWordEnter 580ms var(--ease) 140ms both;
 }
 
 .hero-actions {
@@ -971,7 +968,6 @@ body.has-hero:not(.hero-light) header:not(.scrolled) .burger div {
   justify-content: flex-start;
   gap: var(--sp-2) var(--sp-4);
   margin-top: var(--sp-4);
-  animation: dpHeroWordEnter 600ms var(--ease) 200ms both;
 }
 
 .hero-cta-link {
@@ -1553,6 +1549,96 @@ body.has-hero:not(.hero-light) header:not(.scrolled) .burger div {
     font-size: 0.875rem;
     font-weight: 500;
     color: var(--text);
+  }
+}
+
+/* ==========================================================================
+   Home Hero Entrance: "From film to photo"
+   The first frame starts as a slightly defocused 2.39:1 cinema strip, then
+   opens to the full photo while focus lands and the copy follows.
+   Pure CSS, plays once per load. The photo is visible from the first paint and
+   every element ends in its normal state, so nothing depends on JavaScript.
+   ========================================================================== */
+@keyframes dpHeroGateOpen {
+  from { clip-path: inset(var(--gate-top) 0 var(--gate-bottom)); }
+  to { clip-path: inset(0 0 0); }
+}
+
+@keyframes dpHeroFocusPull {
+  from { filter: blur(9px) brightness(1.12); transform: scale(1.07); }
+  75% { filter: blur(0) brightness(1); }
+  to { filter: blur(0) brightness(1); transform: scale(1); }
+}
+
+@keyframes dpHeroCopyRise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes dpHeroFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-editorial {
+    --gate-top: 27%;
+    --gate-bottom: 43%;
+    --gate-ease: cubic-bezier(0.7, 0, 0.15, 1);
+  }
+
+  .hero-editorial .hero-slideshow-viewport {
+    animation: dpHeroGateOpen 1100ms var(--gate-ease) 180ms backwards;
+  }
+
+  .hero-editorial .hero-slide:first-child img {
+    animation: dpHeroFocusPull 1500ms cubic-bezier(0.45, 0, 0.15, 1) 180ms backwards;
+  }
+
+  /* Slow network: hold the opening pose until the first photo has arrived */
+  .hero-editorial.is-photo-pending .hero-slideshow-viewport,
+  .hero-editorial.is-photo-pending .hero-slide:first-child img {
+    animation-play-state: paused;
+  }
+
+  .hero-editorial .hero-kicker {
+    animation: dpHeroFade 500ms var(--ease) 150ms backwards;
+  }
+
+  .hero-editorial .hero-kicker::before {
+    transform-origin: left center;
+    animation: dpHeroLineSweep 700ms var(--gate-ease) 150ms backwards;
+  }
+
+  .hero-editorial .hero-title {
+    animation: dpHeroCopyRise 800ms var(--ease) 320ms backwards;
+  }
+
+  .hero-editorial .hero-descriptors {
+    animation: dpHeroCopyRise 800ms var(--ease) 440ms backwards;
+  }
+
+  .hero-editorial .hero-actions {
+    animation: dpHeroCopyRise 800ms var(--ease) 560ms backwards;
+  }
+
+  .hero-editorial .hero-stage-footer {
+    animation: dpHeroFade 600ms var(--ease) 900ms backwards;
+  }
+
+  .hero-editorial .hero-bottom-item {
+    animation: dpHeroCopyRise 700ms var(--ease) 760ms backwards;
+  }
+
+  .hero-editorial .hero-bottom-item:nth-child(2) { animation-delay: 830ms; }
+  .hero-editorial .hero-bottom-item:nth-child(3) { animation-delay: 900ms; }
+  .hero-editorial .hero-bottom-item:nth-child(4) { animation-delay: 970ms; }
+}
+
+@media (min-width: 960px) and (prefers-reduced-motion: no-preference) {
+  .hero-editorial {
+    --gate-top: 20%;
+    --gate-bottom: 20%;
   }
 }
 
