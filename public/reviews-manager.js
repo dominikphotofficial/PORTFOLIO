@@ -252,24 +252,24 @@ export function subscribeReviewsVisibility(callback, type) {
             callback(data.visible!==false && data[type+'Visible']!==false);
         },()=>{revision++;callback(false);});
     }
-    let receivedSnapshot = false;
-    getReviewsVisibility().then(visible => {
-        if (!receivedSnapshot) callback(visible);
-    });
-
-    try {
-        return onSnapshot(doc(db, "settings", "reviews"), (docSnap) => {
-            if (docSnap.exists()) {
-                receivedSnapshot = true;
-                const data = docSnap.data();
-                callback(data.visible !== false);
-            }
-        }, (err) => {
-            console.warn("Firestore visibility listener fallback:", err);
+    // The callback also receives per-type flags, so mixed lists can hide only one category.
+    // Nothing is reported before the setting is known: hidden reviews must not flash on load.
+    const allTypes = { service: true, tfp: true };
+    const useFallback = () => getReviewsVisibility().then(visible => callback(visible, allTypes));
+    return onSnapshot(doc(db, "settings", "reviews"), (docSnap) => {
+        if (!docSnap.exists()) {
+            useFallback();
+            return;
+        }
+        const data = docSnap.data();
+        callback(data.visible !== false, {
+            service: data.serviceVisible !== false,
+            tfp: data.tfpVisible !== false
         });
-    } catch (e) {
-        console.warn("Firestore visibility subscribe error:", e);
-    }
+    }, (err) => {
+        console.warn("Firestore visibility listener fallback:", err);
+        useFallback();
+    });
 }
 
 // 2. Reviews Data
@@ -295,6 +295,7 @@ export async function createNewReview(reviewData, explicitId) {
         visible: reviewData.visible !== false,
         featured: Boolean(reviewData.featured),
         status: reviewData.visible !== false ? 'published' : 'hidden',
+        publicationStatus: reviewData.visible !== false ? 'published' : 'unpublished',
         photos: cleanPhotos
     };
     let fileResult = null;
@@ -317,6 +318,7 @@ export async function createNewReview(reviewData, explicitId) {
     try {
         await setDoc(docRef, {
             ...payload,
+            ...(payload.visible ? { approvedAt: serverTimestamp() } : {}),
             createdAt: serverTimestamp(),
             updatedAt: serverTimestamp()
         });
@@ -333,7 +335,8 @@ export async function createNewReview(reviewData, explicitId) {
     return fileResult || (savedToDb ? { id: docRef.id, ...payload } : null);
 }
 
-export async function toggleReviewItem(id, nextVisible) {
+// verificationStatus is passed when a rejected review is published again and its verification has to be restored.
+export async function toggleReviewItem(id, nextVisible, verificationStatus = '') {
     const headers = await getAdminAuthHeaders();
     let apiOk = false;
     const nextStatus = nextVisible ? 'published' : 'hidden';
@@ -342,7 +345,7 @@ export async function toggleReviewItem(id, nextVisible) {
         const res = await fetch(`/api/reviews/${encodeURIComponent(id)}`, {
             method: 'PATCH',
             headers,
-            body: JSON.stringify({ visible: Boolean(nextVisible), status: nextStatus, publicationStatus: nextPub })
+            body: JSON.stringify({ visible: Boolean(nextVisible), status: nextStatus, publicationStatus: nextPub, ...(verificationStatus ? { verificationStatus } : {}) })
         });
         if (res.ok) apiOk = true;
     } catch (e) {
@@ -356,6 +359,7 @@ export async function toggleReviewItem(id, nextVisible) {
             status: nextStatus,
             publicationStatus: nextPub,
             updatedAt: serverTimestamp(),
+            ...(verificationStatus ? { verificationStatus } : {}),
             ...(nextVisible ? { approvedAt: serverTimestamp(), token: deleteField(), orderId: deleteField() } : {})
         });
     } catch (dbErr) {
@@ -514,9 +518,17 @@ export async function deleteReviewItem(id) {
 export async function setReviewType(id,type) {
     if (!['tfp','service'].includes(type)) throw Error('Neteisingas tipas.');
     const headers=await getAdminAuthHeaders();
-    const response=await fetch('/api/reviews/'+encodeURIComponent(id),{method:'PATCH',headers,body:JSON.stringify({type})});
-    if(!response.ok && response.status!==404)throw Error('Nepavyko išsaugoti tipo.');
-    try {await updateDoc(doc(db,'reviews',id),{type, updatedAt: serverTimestamp()});}
-    catch(e){if(!response.ok || e.code!=='not-found')throw e;}
+    let apiOk = false;
+    try {
+        const response = await fetch('/api/reviews/' + encodeURIComponent(id), { method: 'PATCH', headers, body: JSON.stringify({ type }) });
+        apiOk = response.ok;
+    } catch (e) {
+        console.warn('API type update error:', e);
+    }
+    try {
+        await updateDoc(doc(db, 'reviews', id), { type, updatedAt: serverTimestamp() });
+    } catch (e) {
+        if (!apiOk || e.code !== 'not-found') throw e;
+    }
 }
 

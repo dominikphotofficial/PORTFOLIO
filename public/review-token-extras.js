@@ -1,5 +1,5 @@
 import { db, storage } from '/firebase-config.js';
-import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js';
+import { doc, getDoc, collection, writeBatch, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js';
 import { ref, uploadBytes, getDownloadURL, deleteObject } from 'https://www.gstatic.com/firebasejs/10.11.1/firebase-storage.js';
 
 const MAX_CLIENT_PHOTOS = 3;
@@ -27,6 +27,7 @@ const SOCIAL_LABELS = {
 
 const COPY = {
   lt: {
+    photosNotSaved: 'Atsiliepimas išsaugotas, bet nuotraukų pridėti nepavyko. Atsiųskite jas man asmenine žinute.',
     expiredTitle: 'Nuoroda nebegalioja',
     expiredBody: 'Šios atsiliepimo nuorodos galiojimo laikas baigėsi. Jei norite palikti atsiliepimą, parašykite – atsiųsiu naują nuorodą.',
     noteLabel: 'Žinutė nuo fotografo',
@@ -53,6 +54,7 @@ const COPY = {
     photosPermissionErr: 'Saugykla laikinai nepriėmė nuotraukos. Pabandykite dar kartą arba siųskite atsiliepimą be nuotraukų.'
   },
   en: {
+    photosNotSaved: 'Your review is saved, but the photos could not be attached. Please send them to me in a private message.',
     expiredTitle: 'Link expired',
     expiredBody: 'This review invitation link has expired. Feel free to reach out if you would like a fresh link.',
     noteLabel: 'Note from photographer',
@@ -79,6 +81,7 @@ const COPY = {
     photosPermissionErr: 'Storage rejected the photo upload temporarily. Please try again or submit without photos.'
   },
   pl: {
+    photosNotSaved: 'Opinia została zapisana, ale nie udało się dołączyć zdjęć. Wyślij mi je w wiadomości prywatnej.',
     expiredTitle: 'Link wygasł',
     expiredBody: 'Ten link do wystawienia opinii stracił ważność. Napisz do mnie, jeśli chcesz otrzymać nowy.',
     noteLabel: 'Wiadomość od fotografa',
@@ -105,6 +108,7 @@ const COPY = {
     photosPermissionErr: 'Błąd uprawnień magazynu. Spróbuj ponownie lub wyślij bez zdjęć.'
   },
   ru: {
+    photosNotSaved: 'Отзыв сохранён, но фотографии прикрепить не удалось. Пришлите их мне личным сообщением.',
     expiredTitle: 'Срок действия ссылки истёк',
     expiredBody: 'Эта ссылка для отзыва больше не действительна. Напишите мне, если нужна новая ссылка.',
     noteLabel: 'Сообщение от фотографа',
@@ -131,6 +135,7 @@ const COPY = {
     photosPermissionErr: 'Хранилище отклонило загрузку. Попробуйте ещё раз или отправьте отзыв без фото.'
   },
   kr: {
+    photosNotSaved: '후기는 저장되었지만 사진을 첨부하지 못했습니다. 사진은 개인 메시지로 보내 주세요.',
     expiredTitle: '링크가 만료되었습니다',
     expiredBody: '이 후기 초대 링크의 유효기간이 지났습니다. 새 링크가 필요하면 연락해 주세요.',
     noteLabel: '작가의 메시지',
@@ -159,7 +164,8 @@ const COPY = {
 };
 
 let currentLang = 'lt';
-let currentSocialNetwork = 'facebook';
+let currentSocialNetwork = 'instagram';
+let draftKey = '';
 let allowPhotosFlag = true;
 let selectedFiles = [];
 let previewUrls = [];
@@ -229,6 +235,70 @@ export function normalizeReviewSocialUrl(raw, socialNetwork = 'instagram') {
   return '';
 }
 
+// The network follows the link the client actually entered, not only what the invitation says
+export function detectSocialNetwork(raw, fallback = 'instagram') {
+  const s = String(raw || '').trim().toLowerCase();
+  if (!s || s.startsWith('@')) return fallback;
+  if (/(^|[/.])(instagram\.com|instagr\.am)(\/|$)/.test(s)) return 'instagram';
+  if (/(^|[/.])(facebook\.com|fb\.com|fb\.me)(\/|$)/.test(s)) return 'facebook';
+  if (/(^|[/.])tiktok\.com(\/|$)/.test(s)) return 'tiktok';
+  return /^https?:\/\/|^[a-z0-9.-]+\.[a-z]{2,}\//.test(s) ? 'other' : fallback;
+}
+
+function readDraft() {
+  try { return draftKey ? (localStorage.getItem(draftKey) || '') : ''; } catch (_) { return ''; }
+}
+
+function writeDraft(text) {
+  try {
+    if (!draftKey) return;
+    if (text) localStorage.setItem(draftKey, text);
+    else localStorage.removeItem(draftKey);
+  } catch (_) {}
+}
+
+// Comment field: visible length limit, and the text survives a reload or a lost connection
+function enhanceCommentField(token) {
+  const field = document.getElementById('rev-comment');
+  if (!field) return;
+  draftKey = token ? `dp_review_draft_${token}` : '';
+  field.maxLength = 2000;
+  if (!field.value) field.value = readDraft();
+  let counter = document.getElementById('dp-rt-char-count');
+  if (!counter) {
+    counter = document.createElement('div');
+    counter.id = 'dp-rt-char-count';
+    counter.className = 'dp-rt-char-count';
+    field.insertAdjacentElement('afterend', counter);
+    field.addEventListener('input', () => {
+      counter.textContent = `${field.value.length} / 2000`;
+      writeDraft(field.value);
+    });
+  }
+  counter.textContent = `${field.value.length} / 2000`;
+}
+
+// Star rating: each star is announced, and arrow keys change the rating
+function enhanceStarPicker() {
+  const stars = Array.from(document.querySelectorAll('#star-picker .star-item'));
+  if (!stars.length || stars[0].dataset.enhanced) return;
+  const syncTabStops = () => stars.forEach((s) => { s.tabIndex = s.getAttribute('aria-checked') === 'true' ? 0 : -1; });
+  stars.forEach((star, idx) => {
+    star.dataset.enhanced = '1';
+    star.setAttribute('aria-label', `${idx + 1} / 5`);
+    star.addEventListener('click', syncTabStops);
+    star.addEventListener('keydown', (e) => {
+      const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      const next = stars[Math.max(0, Math.min(stars.length - 1, idx + step))];
+      next.click();
+      next.focus();
+    });
+  });
+  syncTabStops();
+}
+
 export function detectReviewLang() {
   const m = window.location.pathname.match(/^\/(en|pl|ru|kr)\/(?:review|reviews)(?:\/|$)/i);
   return m ? m[1].toLowerCase() : 'lt';
@@ -257,6 +327,14 @@ function injectExtrasStyles() {
   const style = document.createElement('style');
   style.id = 'dp-review-token-extras-css';
   style.textContent = `
+    .dp-rt-char-count {
+      margin-top: 6px;
+      font-size: 0.76rem;
+      text-align: right;
+      color: var(--text-muted, #5b6663);
+      font-variant-numeric: tabular-nums;
+    }
+    #star-picker .star-item:focus-visible { outline: 2px solid var(--accent, #113939); outline-offset: 2px; }
     .dp-rt-meta-row {
       display: flex;
       flex-wrap: wrap;
@@ -313,6 +391,7 @@ function injectExtrasStyles() {
       border-radius: var(--radius, 2px);
       background: #ffffff;
       color: var(--accent, #113939);
+      font-family: inherit;
       font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
@@ -617,7 +696,7 @@ export function applyReviewTokenExtras(data, langOverride, options = {}) {
 
   currentSocialNetwork = ['facebook', 'instagram', 'tiktok', 'other'].includes(data?.socialNetwork)
     ? data.socialNetwork
-    : 'facebook';
+    : 'instagram';
   allowPhotosFlag = data?.allowClientPhotos !== false;
 
   const linkInput = options.linkInputEl || document.getElementById('rev-link');
@@ -638,6 +717,8 @@ export function applyReviewTokenExtras(data, langOverride, options = {}) {
     }
   }
 
+  enhanceCommentField(data?.token);
+  enhanceStarPicker();
   injectLocationField(data, c, options);
   injectPhotoUploader(c, options);
 
@@ -753,6 +834,7 @@ export function getClientReviewExtrasState() {
   const c = COPY[currentLang] || COPY.lt;
   const locationEl = document.getElementById('rev-location') || document.getElementById('rv-location');
   const location = (locationEl?.value || '').trim().slice(0, 150);
+  const socialNetwork = detectSocialNetwork(document.getElementById('rev-link')?.value, currentSocialNetwork);
   const consentChecked = Boolean(document.getElementById('dp-rt-photo-consent')?.checked);
   const hasPhotos = allowPhotosFlag && selectedFiles.length > 0;
 
@@ -763,7 +845,7 @@ export function getClientReviewExtrasState() {
       ok: false,
       error: c.photosConsentErr,
       location,
-      socialNetwork: currentSocialNetwork,
+      socialNetwork,
       photoConsent: false,
       photoCount: selectedFiles.length,
       targetMaxMB: targetMaxPhotoMB
@@ -775,7 +857,7 @@ export function getClientReviewExtrasState() {
     ok: true,
     error: '',
     location,
-    socialNetwork: currentSocialNetwork,
+    socialNetwork,
     photoConsent: hasPhotos ? consentChecked : false,
     photoCount: hasPhotos ? selectedFiles.length : 0,
     targetMaxMB: targetMaxPhotoMB
@@ -949,7 +1031,30 @@ export async function uploadClientReviewPhotos(token, onProgress) {
   }
 }
 
+// Saves the review and redeems the invitation in one step. If the database refuses the photos,
+// the text is still saved: a client should not lose a written review because of an attachment.
+export async function commitInvitedReview(tokenId, payload) {
+  const reviewRef = doc(collection(db, 'reviews'));
+  const commit = (data) => {
+    const batch = writeBatch(db);
+    batch.set(reviewRef, data);
+    batch.update(doc(db, 'review_tokens', tokenId), { used: true, usedAt: serverTimestamp(), reviewId: reviewRef.id });
+    return batch.commit();
+  };
+  let warning = '';
+  try {
+    await commit(payload);
+  } catch (err) {
+    if (err?.code !== 'permission-denied' || !payload.photos?.length) throw err;
+    const { photos, photoConsent, ...textOnly } = payload;
+    await commit(textOnly);
+    warning = (COPY[currentLang] || COPY.lt).photosNotSaved;
+  }
+  return { id: reviewRef.id, warning };
+}
+
 export function resetClientReviewPhotos() {
+  writeDraft('');
   selectedFiles = [];
   revokePreviews();
   renderPhotoPreviews();

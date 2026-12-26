@@ -974,6 +974,12 @@
         .sheets-status-badge.connected { background: var(--adm-ok-bg); color: var(--adm-ok-text); border-color: var(--adm-ok-border); }
         .sheets-status-badge.disconnected { background: var(--adm-warn-bg); color: var(--adm-warn-text); border-color: var(--adm-warn-border); }
 
+        /* Atsiliepimai */
+        #reviews-tab [data-rev-panel][hidden] { display: none !important; }
+        .rev-views { margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--adm-border); }
+        .rev-more-panel { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 12px; border-top: 1px solid var(--adm-border); }
+        .rev-more-panel[hidden] { display: none; }
+
         /* A4 Document Preview & Print — Drafting Desk & Editorial White Paper */
         .doc-preview-modal-content { background: var(--adm-surface); max-width: 1020px; width: 96vw; max-height: 94vh; display: flex; flex-direction: column; padding: 0; overflow: hidden; border-radius: var(--radius); border: 1px solid var(--adm-border-strong); }
         .doc-preview-header { background: var(--adm-accent); color: #ffffff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
@@ -1394,7 +1400,7 @@
             </div>
             <div class="tab-group" role="group" aria-label="Svetainė">
                 <span class="tab-group-label" aria-hidden="true">Svetainė</span>
-                <button type="button" class="tab-btn" id="tab-btn-reviews" data-tab="reviews" onclick="switchTab('reviews')">Atsiliepimai</button>
+                <button type="button" class="tab-btn" id="tab-btn-reviews" data-tab="reviews" onclick="switchTab('reviews')">Atsiliepimai <span id="badge-reviews" class="tab-count">0</span></button>
             </div>
             <div class="tab-group" role="group" aria-label="Finansai">
                 <span class="tab-group-label" aria-hidden="true">Finansai</span>
@@ -1498,6 +1504,14 @@
         </div>
 
         <div id="reviews-tab" class="tab-content">
+            <div class="filter-pills rev-views" id="reviews-view-nav" role="group" aria-label="Atsiliepimų skyriai">
+                <button type="button" class="filter-pill active" data-rev-view="list" aria-pressed="true">Atsiliepimai</button>
+                <button type="button" class="filter-pill" data-rev-view="links" aria-pressed="false">Nuorodos klientams</button>
+                <button type="button" class="filter-pill" data-rev-view="add" aria-pressed="false">Pridėti ranka</button>
+                <button type="button" class="filter-pill" data-rev-view="settings" aria-pressed="false">Rodymas svetainėje</button>
+            </div>
+
+            <div data-rev-panel="list">
             <div style="margin: 0 0 12px;">
                 <div class="adm-row-between" style="flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
                     <div>
@@ -1512,31 +1526,32 @@
                     </div>
                 </div>
                 <div class="filter-pills" id="reviews-filter-pills" style="flex-wrap: wrap;">
-                    <button type="button" class="filter-pill active" data-rev-filter="all">Visi</button>
-                    <button type="button" class="filter-pill" data-rev-filter="pending">Laukia peržiūros</button>
-                    <button type="button" class="filter-pill" data-rev-filter="published">Paskelbti</button>
-                    <button type="button" class="filter-pill" data-rev-filter="verified">Patvirtinti klientai</button>
-                    <button type="button" class="filter-pill" data-rev-filter="unverified">Nepatvirtinti</button>
-                    <button type="button" class="filter-pill" data-rev-filter="rejected">Atmesti</button>
+                    <button type="button" class="filter-pill active" data-rev-filter="all">Visi <span data-rev-count="all"></span></button>
+                    <button type="button" class="filter-pill" data-rev-filter="pending">Laukia peržiūros <span data-rev-count="pending"></span></button>
+                    <button type="button" class="filter-pill" data-rev-filter="published">Paskelbti <span data-rev-count="published"></span></button>
+                    <button type="button" class="filter-pill" data-rev-filter="hidden">Paslėpti <span data-rev-count="hidden"></span></button>
+                    <button type="button" class="filter-pill" data-rev-filter="unverified">Nepatvirtinti <span data-rev-count="unverified"></span></button>
+                    <button type="button" class="filter-pill" data-rev-filter="rejected">Atmesti <span data-rev-count="rejected"></span></button>
                 </div>
             </div>
 
             <div id="reviews-list">Kraunama...</div>
+            </div>
 
-            <div id="review-links-manager"></div>
+            <div id="review-links-manager" data-rev-panel="links" hidden></div>
 
-            <div class="request-card">
+            <div class="request-card" data-rev-panel="add" hidden>
                 <div class="adm-row-between" style="flex-wrap: wrap; gap: 8px; margin-bottom: 14px;">
                     <h3 class="adm-section-title" style="margin: 0;">Pridėti atsiliepimą</h3>
-                    <button type="button" class="admin-btn-outline" style="font-size: 0.74rem; padding: 6px 12px;" onclick="document.getElementById('review-links-manager')?.scrollIntoView({ behavior: 'smooth', block: 'start' });">
-                        Sukurti nuorodą klientui &uarr;
+                    <button type="button" class="admin-btn-outline" style="font-size: 0.74rem; padding: 6px 12px;" onclick="showReviewsView('links')">
+                        Sukurti nuorodą klientui
                     </button>
                 </div>
 
                 <div class="adm-grid-2" style="margin-bottom: 14px;">
                     <div>
                         <label class="field-label" for="new-rev-name">Vardas *</label>
-                        <input type="text" id="new-rev-name" class="admin-select" placeholder="Pvz.: Laura V.">
+                        <input type="text" id="new-rev-name" class="admin-select" maxlength="100" placeholder="Pvz.: Laura V.">
                     </div>
                     <div>
                         <label class="field-label" for="new-rev-type">Tipas *</label>
@@ -1547,7 +1562,7 @@
                     </div>
                     <div>
                         <label class="field-label" for="new-rev-tag">Tema (nebūtina)</label>
-                        <input type="text" id="new-rev-tag" class="admin-select" placeholder="Pvz.: Portretinė fotosesija Kaune">
+                        <input type="text" id="new-rev-tag" class="admin-select" maxlength="150" placeholder="Pvz.: Portretinė fotosesija Kaune">
                     </div>
                     <div>
                         <label class="field-label" for="new-rev-rating">Įvertinimas</label>
@@ -1555,7 +1570,17 @@
                             <option value="5" selected>5 iš 5</option>
                             <option value="4">4 iš 5</option>
                             <option value="3">3 iš 5</option>
+                            <option value="2">2 iš 5</option>
+                            <option value="1">1 iš 5</option>
                         </select>
+                    </div>
+                    <div>
+                        <label class="field-label" for="new-rev-location">Vieta (nebūtina)</label>
+                        <input type="text" id="new-rev-location" class="admin-select" maxlength="150" placeholder="Pvz.: Kaunas">
+                    </div>
+                    <div>
+                        <label class="field-label" for="new-rev-date">Fotosesijos data</label>
+                        <input type="date" id="new-rev-date" class="admin-select">
                     </div>
                 </div>
 
@@ -1566,7 +1591,7 @@
 
                 <div style="margin-bottom: 14px;">
                     <label class="field-label" for="new-rev-text">Atsiliepimas *</label>
-                    <textarea id="new-rev-text" class="admin-select" style="height: 88px; line-height: 1.55;" placeholder="Kliento tekstas..."></textarea>
+                    <textarea id="new-rev-text" class="admin-select" maxlength="2000" style="height: 88px; line-height: 1.55;" placeholder="Kliento tekstas..."></textarea>
                 </div>
 
                 <div style="margin-bottom: 16px;">
@@ -1592,7 +1617,7 @@
                 </div>
             </div>
 
-            <div class="request-card" style="padding: 16px 20px;">
+            <div class="request-card" style="padding: 16px 20px;" data-rev-panel="settings" hidden>
                 <div class="adm-row-between" style="flex-wrap: wrap; gap: 14px;">
                     <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px;">
                         <strong style="font-size: 0.92rem;">Rodymas svetainėje</strong>
@@ -5851,7 +5876,7 @@
             const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-';
             const randBytes = new Uint8Array(28);
             crypto.getRandomValues(randBytes);
-            const token = Array.from(randBytes, b => alphabet[b % alphabet.length]).join('');
+            const newToken = Array.from(randBytes, b => alphabet[b % alphabet.length]).join('');
 
             const safeClientName = (String(clientName || 'Klientas').trim() || 'Klientas').slice(0, 100);
             const safeSessionTag = String(sessionTag || '').trim().slice(0, 150);
@@ -5862,7 +5887,12 @@
             const safeGalleryUrl = /^https?:\/\//i.test(rawGalleryUrl) ? rawGalleryUrl.slice(0, 500) : '';
 
             try {
-                const tokenPayload = {
+                // Jei šiam užsakymui jau yra nepanaudota galiojanti nuoroda, naudojame ją, o ne kuriame dar vieną
+                const existingSnap = await getDocs(query(collection(db, 'review_tokens'), where('orderId', '==', String(orderId).slice(0, 128))));
+                const reusable = existingSnap.docs.map(d => d.data()).find(d =>
+                    d.used !== true && d.orderCollection === collectionName && !(d.expiresAt?.toMillis && d.expiresAt.toMillis() <= Date.now()));
+                const token = reusable?.token || newToken;
+                const tokenPayload = reusable || {
                     token,
                     type: isTfp ? 'tfp' : 'service',
                     orderId: String(orderId).slice(0, 128),
@@ -5877,9 +5907,10 @@
                     updatedAt: serverTimestamp()
                 };
 
-                await setDoc(doc(db, 'review_tokens', token), tokenPayload);
+                if (!reusable) await setDoc(doc(db, 'review_tokens', token), tokenPayload);
 
-                const reviewLangPrefix = ['en', 'pl', 'ru', 'kr'].includes(safeLanguage) ? `/${safeLanguage}` : '';
+                const linkLanguage = tokenPayload.language || safeLanguage;
+                const reviewLangPrefix = ['en', 'pl', 'ru', 'kr'].includes(linkLanguage) ? `/${linkLanguage}` : '';
                 const reviewUrl = `https://dominikphotofficial.lt${reviewLangPrefix}/review/?token=${encodeURIComponent(token)}`;
 
                 const launchEmailModal = () => {
@@ -5971,12 +6002,12 @@
                     launchEmailModal();
                 }
 
-                logAdminAction('review_token_created', `Sugeneruotas atsiliepimo kvietimo raktas klientui ${clientName}`, {
+                if (!reusable) logAdminAction('review_token_created', `Sugeneruotas atsiliepimo kvietimo raktas klientui ${clientName}`, {
                     orderId,
                     collection: collectionName,
                     token
                 });
-                showToast('Sukurta atsiliepimo nuoroda – gali kopijuoti arba siųsti!');
+                showToast(reusable ? 'Šis užsakymas jau turi atsiliepimo nuorodą – gali ją siųsti dar kartą.' : 'Sukurta atsiliepimo nuoroda – gali kopijuoti arba siųsti!');
             } catch (err) {
                 console.error('Review token creation error:', err);
                 showToast('Nepavyko sugeneruoti atsiliepimo nuorodos: ' + (err.message || err), 'error');
@@ -6546,7 +6577,8 @@
             onSnapshot(doc(db,'settings','reviews'),snap=>{input.checked=snap.data()?.[type+'Visible']!==false;input.disabled=false;});
             input.onchange=async()=>{input.disabled=true;try{
                 await setDoc(doc(db,'settings','reviews'),{[type+'Visible']:input.checked,updatedAt:serverTimestamp()},{merge:true});
-            }catch(e){alert('Nepavyko išsaugoti: '+e.message);}finally{input.disabled=false;}};
+            showToast('Rodymo nustatymas išsaugotas.', 'success');
+            }catch(e){input.checked=!input.checked;showToast('Nepavyko išsaugoti: '+(e.message||e),'error');}finally{input.disabled=false;}};
         }
         // Google Business Profile review link setting
         const googleRevInput = document.getElementById('google-review-url-input');
@@ -6706,6 +6738,40 @@
         let allLoadedReviews = [];
         let activeAdminReviewFilter = 'all';
         let reviewVerificationsMap = {};
+        const openReviewMenus = new Set();
+
+        window.showReviewsView = (view) => {
+            document.querySelectorAll('#reviews-tab [data-rev-panel]').forEach(panel => { panel.hidden = panel.dataset.revPanel !== view; });
+            document.querySelectorAll('#reviews-view-nav [data-rev-view]').forEach(btn => {
+                const active = btn.dataset.revView === view;
+                btn.classList.toggle('active', active);
+                btn.setAttribute('aria-pressed', String(active));
+            });
+        };
+        document.querySelectorAll('#reviews-view-nav [data-rev-view]').forEach(btn => {
+            btn.addEventListener('click', () => window.showReviewsView(btn.dataset.revView));
+        });
+
+        // Viena būsena kiekvienam atsiliepimui: skaitikliai, filtrai ir kortelės naudoja tą pačią
+        function getReviewState(r) {
+            if (r.visible === true) return 'published';
+            if (r.status === 'rejected' || r.publicationStatus === 'rejected') return 'rejected';
+            if (r.status === 'hidden' || r.publicationStatus === 'unpublished') return 'hidden';
+            return 'pending';
+        }
+
+        function matchesReviewFilter(r, filter) {
+            if (filter === 'all') return true;
+            if (filter === 'unverified') return r.verificationStatus !== 'verified' && getReviewState(r) !== 'rejected';
+            return getReviewState(r) === filter;
+        }
+
+        function getReviewTime(r) {
+            const raw = r.createdAt;
+            if (raw?.toMillis) return raw.toMillis();
+            const parsed = Date.parse(raw || r.date || '');
+            return Number.isFinite(parsed) ? parsed : 0;
+        }
 
         document.querySelectorAll('#reviews-filter-pills .filter-pill').forEach(pill => {
             pill.addEventListener('click', () => {
@@ -6716,7 +6782,9 @@
         });
 
         function renderReviewsListInAdmin(reviewsArray) {
-            allLoadedReviews = Array.isArray(reviewsArray) ? reviewsArray : [];
+            // Laukiantys peržiūros – viršuje, toliau pagal datą
+            allLoadedReviews = (Array.isArray(reviewsArray) ? [...reviewsArray] : []).sort((a, b) =>
+                (getReviewState(b) === 'pending') - (getReviewState(a) === 'pending') || getReviewTime(b) - getReviewTime(a));
             const list = document.getElementById('reviews-list');
             if (!list) return;
             list.innerHTML = '';
@@ -6726,7 +6794,7 @@
 
             // Update moderation KPI strip
             const publishedList = allLoadedReviews.filter(r => r.visible === true);
-            const pendingList = allLoadedReviews.filter(r => !r.visible && r.status !== 'rejected' && r.publicationStatus !== 'rejected');
+            const pendingList = allLoadedReviews.filter(r => getReviewState(r) === 'pending');
             const verifiedList = allLoadedReviews.filter(r => r.verificationStatus === 'verified');
             const avgRating = publishedList.length
                 ? (publishedList.reduce((acc, r) => acc + Math.max(1, Math.min(5, Number(r.rating) || 5)), 0) / publishedList.length).toFixed(1)
@@ -6740,14 +6808,17 @@
             if (kPend) kPend.textContent = String(pendingList.length);
             if (kVer) kVer.textContent = String(verifiedList.length);
 
-            const filtered = allLoadedReviews.filter(r => {
-                if (activeAdminReviewFilter === 'pending') return !r.visible && r.status !== 'rejected' && r.publicationStatus !== 'rejected';
-                if (activeAdminReviewFilter === 'published') return r.visible === true;
-                if (activeAdminReviewFilter === 'verified') return r.verificationStatus === 'verified';
-                if (activeAdminReviewFilter === 'unverified') return r.verificationStatus !== 'verified' && r.status !== 'rejected' && r.publicationStatus !== 'rejected';
-                if (activeAdminReviewFilter === 'rejected') return r.status === 'rejected' || r.publicationStatus === 'rejected';
-                return true;
+            document.querySelectorAll('[data-rev-count]').forEach(el => {
+                el.textContent = String(allLoadedReviews.filter(r => matchesReviewFilter(r, el.dataset.revCount)).length);
             });
+            const tabBadge = document.getElementById('badge-reviews');
+            if (tabBadge) {
+                tabBadge.textContent = String(pendingList.length);
+                tabBadge.style.display = pendingList.length ? 'inline-block' : 'none';
+                tabBadge.setAttribute('aria-label', `Laukia peržiūros: ${pendingList.length}`);
+            }
+
+            const filtered = allLoadedReviews.filter(r => matchesReviewFilter(r, activeAdminReviewFilter));
 
             if (filtered.length === 0) {
                 list.innerHTML = '<div class="request-card adm-empty">Pagal pasirinktą filtrą atsiliepimų nėra.</div>';
@@ -6768,7 +6839,8 @@
                 const isTfp = (data.type === 'tfp');
                 const badgeText = isTfp ? 'TFP' : 'Paslauga';
                 const isVisible = data.visible === true;
-                const isRejected = data.status === 'rejected' || data.publicationStatus === 'rejected';
+                const reviewState = getReviewState(data);
+                const isRejected = reviewState === 'rejected';
                 const isFeatured = Boolean(data.featured);
                 const photos = sanitizeReviewPhotosList(data.photos);
                 const starsCount = Math.max(1, Math.min(5, parseInt(data.rating, 10) || 5));
@@ -6807,8 +6879,8 @@
                 }
 
                 const pubBadgeClass = isVisible ? 'badge-ok' : (isRejected ? 'badge-err' : '');
-                const pubBadgeStyle = (!isVisible && !isRejected) ? 'background:#fff7ed; color:#9a3412; border-color:#fdba74;' : '';
-                const pubBadgeText = isVisible ? `${window.admIcon('check', 'adm-icon-sm')} Paskelbtas` : (isRejected ? `${window.admIcon('x', 'adm-icon-sm')} Atmestas` : 'Laukia peržiūros');
+                const pubBadgeStyle = reviewState === 'hidden' ? 'background:#f3f4f6; color:#4b5563; border-color:#d1d5db;' : reviewState === 'pending' ? 'background:#fff7ed; color:#9a3412; border-color:#fdba74;' : '';
+                const pubBadgeText = isVisible ? `${window.admIcon('check', 'adm-icon-sm')} Paskelbtas` : (isRejected ? `${window.admIcon('x', 'adm-icon-sm')} Atmestas` : (reviewState === 'hidden' ? 'Paslėptas' : 'Laukia peržiūros'));
 
                 card.innerHTML = `
                     <div class="req-header" style="flex-wrap: wrap; gap: 8px;">
@@ -6831,21 +6903,38 @@
                         </div>
                     </div>
                     <div class="req-actions" style="flex-wrap: wrap; gap: 8px;">
-                        <select class="review-kind admin-select" style="width: auto; min-width: 145px; padding: 6px 10px;" aria-label="Tipas"><option value="" disabled>Tipas</option><option value="service">Paslauga</option><option value="tfp">TFP</option></select>
-                        <button type="button" class="admin-btn-outline review-add-photos" ${photos.length >= 4 ? 'disabled' : ''}>+ Nuotraukos (${photos.length}/4)</button>
-                        ${vStatus !== 'verified' && !isRejected ? `<button type="button" class="admin-btn-outline review-verify-btn">Žymėti patvirtintu</button>` : ''}
-                        ${verif?.email && vStatus !== 'verified' && !isRejected ? `<button type="button" class="admin-btn-outline review-send-verify-mail">Siųsti el. laišką</button>` : ''}
                         <button type="button" class="${isVisible ? 'admin-btn-outline' : 'admin-btn'} review-toggle">
-                            ${isVisible ? 'Paslėpti' : 'Patvirtinti ir publikuoti'}
+                            ${isVisible ? 'Paslėpti' : (reviewState === 'pending' ? 'Patvirtinti ir publikuoti' : 'Rodyti svetainėje')}
                         </button>
-                        ${!isRejected ? `<button type="button" class="admin-btn-outline review-reject-btn" style="color:#991b1b; border-color:#fca5a5;">Atmesti</button>` : ''}
-                        <button type="button" class="${isFeatured ? 'admin-btn' : 'admin-btn-outline'} review-featured-toggle" style="${isFeatured ? 'background:#113939; border-color:#113939; color:#fff;' : ''}">
+                        ${reviewState === 'pending' ? `<button type="button" class="admin-btn-outline review-reject-btn" style="color:#991b1b; border-color:#fca5a5;">Atmesti</button>` : ''}
+                        ${isVisible || isFeatured ? `<button type="button" class="admin-btn-outline review-featured-toggle">
                             ${isFeatured ? 'Nuimti iš pradžios' : 'Rodyti pradžioje'}
-                        </button>
-                        ${isVisible ? `<button type="button" class="admin-btn-outline review-copy-public">Vieša nuoroda</button>` : ''}
-                        <button type="button" class="admin-btn-delete review-delete">Ištrinti</button>
+                        </button>` : ''}
+                        ${isVisible ? `<button type="button" class="admin-btn-outline review-copy-public">Kopijuoti nuorodą</button>` : ''}
+                        <button type="button" class="admin-btn-outline review-more-toggle" aria-expanded="false">Daugiau</button>
+                        <div class="rev-more-panel" hidden>
+                            <select class="review-kind admin-select" style="width: auto; min-width: 145px; padding: 6px 10px;" aria-label="Tipas"><option value="" disabled>Tipas</option><option value="service">Paslauga</option><option value="tfp">TFP</option></select>
+                            <button type="button" class="admin-btn-outline review-add-photos" ${photos.length >= 4 ? 'disabled' : ''}>+ Nuotraukos (${photos.length}/4)</button>
+                            ${vStatus !== 'verified' && !isRejected ? `<button type="button" class="admin-btn-outline review-verify-btn">Žymėti patvirtintu</button>` : ''}
+                            ${verif?.email && vStatus !== 'verified' && !isRejected ? `<button type="button" class="admin-btn-outline review-send-verify-mail">Siųsti patvirtinimo laišką</button>` : ''}
+                            <button type="button" class="admin-btn-delete review-delete">Ištrinti</button>
+                        </div>
                     </div>
                 `;
+
+                const moreBtn = card.querySelector('.review-more-toggle');
+                const morePanel = card.querySelector('.rev-more-panel');
+                const syncMenu = () => {
+                    const open = openReviewMenus.has(data.id);
+                    morePanel.hidden = !open;
+                    moreBtn.setAttribute('aria-expanded', String(open));
+                    moreBtn.textContent = open ? 'Mažiau' : 'Daugiau';
+                };
+                moreBtn.addEventListener('click', () => {
+                    if (!openReviewMenus.delete(data.id)) openReviewMenus.add(data.id);
+                    syncMenu();
+                });
+                syncMenu();
 
                 const photoGrid = card.querySelector('.rev-photos-admin-grid');
                 if (photoGrid && photos.length > 0) {
@@ -6930,28 +7019,29 @@
                 }
                 const sendMailBtn = card.querySelector('.review-send-verify-mail');
                 if (sendMailBtn && verif?.email) {
-                    sendMailBtn.addEventListener('click', () => window.handleSendReviewVerificationMail(data.id, data.clientName, verif.email));
+                    sendMailBtn.addEventListener('click', () => window.handleSendReviewVerificationMail(data.id, data.clientName, verif.email, verif.language));
                 }
                 const rejectBtn = card.querySelector('.review-reject-btn');
                 if (rejectBtn) {
                     rejectBtn.addEventListener('click', () => window.handleRejectReview(data.id, data.clientName));
                 }
 
-                card.querySelector('.review-toggle').addEventListener('click', () => window.toggleReviewVisibility(data.id, isVisible, data.clientName));
-                card.querySelector('.review-featured-toggle').addEventListener('click', () => window.toggleReviewFeaturedStatus(data.id, isFeatured, isVisible));
+                card.querySelector('.review-toggle').addEventListener('click', () => window.toggleReviewVisibility(data.id, isVisible, data.clientName,
+                    data.verificationStatus === 'rejected' ? (vMethod === 'invitation_token' ? 'verified' : 'unverified') : ''));
+                card.querySelector('.review-featured-toggle')?.addEventListener('click', () => window.toggleReviewFeaturedStatus(data.id, isFeatured, isVisible));
                 const copyPublicBtn = card.querySelector('.review-copy-public');
                 if (copyPublicBtn) {
                     copyPublicBtn.addEventListener('click', async () => {
-                        const shareUrl = `https://dominikphotofficial.lt/reviews/`;
+                        const shareUrl = `https://dominikphotofficial.lt/reviews/?review=${encodeURIComponent(data.id)}`;
                         try {
                             await navigator.clipboard.writeText(shareUrl);
-                            showToast('Vieša atsiliepimų puslapio nuoroda nukopijuota!', 'success');
+                            showToast('Nuoroda į šį atsiliepimą nukopijuota!', 'success');
                         } catch {
                             showToast(shareUrl, 'info');
                         }
                     });
                 }
-                card.querySelector('.review-delete').addEventListener('click', () => window.handleDeleteReview(data.id, data.clientName));
+                card.querySelector('.review-delete').addEventListener('click', () => window.handleDeleteReview(data.id, data.clientName, photos));
                 list.appendChild(card);
             });
         }
@@ -6976,7 +7066,8 @@
             }
 
             try {
-                const q = query(collection(db, "reviews"), orderBy("createdAt", "desc"));
+                // Be orderBy: kitaip Firestore praleistų įrašus, kurie neturi createdAt lauko
+                const q = collection(db, "reviews");
                 const unsub = onSnapshot(q, (snapshot) => {
                     if (!snapshot.empty) {
                         const loaded = [];
@@ -7019,14 +7110,17 @@
             }
         };
 
-        window.handleSendReviewVerificationMail = async (id, clientName, email) => {
+        window.handleSendReviewVerificationMail = async (id, clientName, email, language = 'lt') => {
             if (!requireVerifiedAdminAuth('patvirtinimo laiško siuntimą')) return;
             try {
                 await addDoc(collection(db, 'mail'), {
                     to: email,
                     from: 'info@dominikphotofficial.lt',
                     replyTo: 'info@dominikphotofficial.lt',
-                    message: {
+                    message: language === 'en' ? {
+                        subject: 'Please confirm your review – DP.PORTFOLIO',
+                        text: `Hello, ${clientName || ''}!\n\nWe received your review on dominikphotofficial.lt. To confirm that you wrote it after a real session with Dominik Šuškevič Photography, simply reply to this email with “I confirm”.\n\nThank you,\nDominik Šuškevič\nDP.PORTFOLIO`
+                    } : {
                         subject: 'Atsiliepimo patvirtinimas – DP.PORTFOLIO',
                         text: `Sveiki, ${clientName || ''}!\n\nGavome Jūsų atsiliepimą svetainėje dominikphotofficial.lt. Norėdami patvirtinti, kad atsiliepimą pateikėte po tikros fotosesijos su Dominik Šuškevič Photography, tiesiog atsakykite į šį laišką „Patvirtinu“.\n\nAčiū,\nDominik Šuškevič\nDP.PORTFOLIO`
                     },
@@ -7046,8 +7140,7 @@
                 await updateReviewModeration(id, {
                     visible: false,
                     status: 'rejected',
-                    publicationStatus: 'rejected',
-                    verificationStatus: 'rejected'
+                    publicationStatus: 'rejected'
                 });
                 window.logAdminAction?.('review_rejected', `Atsiliepimas atmestas (${clientName || id})`, { reviewId: id });
                 showToast('Atsiliepimas atmestas.', 'success');
@@ -7056,10 +7149,10 @@
             }
         };
 
-        window.toggleReviewVisibility = async (id, currentVisible, clientName = '') => {
+        window.toggleReviewVisibility = async (id, currentVisible, clientName = '', restoredVerification = '') => {
             if (!requireVerifiedAdminAuth('atsiliepimo matomumo keitimą')) return;
             try {
-                await toggleReviewItem(id, !currentVisible);
+                await toggleReviewItem(id, !currentVisible, currentVisible ? '' : restoredVerification);
                 window.logAdminAction?.(!currentVisible ? 'review_published' : 'review_unpublished', !currentVisible ? `Atsiliepimas paskelbtas (${clientName || id})` : `Atsiliepimas paslėptas (${clientName || id})`, { reviewId: id });
                 showToast(!currentVisible ? 'Atsiliepimas patvirtintas ir matomas svetainėje.' : 'Atsiliepimas paslėptas.', 'success');
             } catch (err) {
@@ -7081,11 +7174,12 @@
             }
         };
 
-        window.handleDeleteReview = async (id, clientName = '') => {
+        window.handleDeleteReview = async (id, clientName = '', photos = []) => {
             if (!requireVerifiedAdminAuth('atsiliepimo ištrynimą')) return;
             if (confirm("Ar tikrai norite visam laikui ištrinti šį atsiliepimą?")) {
                 try {
                     await deleteReviewItem(id);
+                    await Promise.all(photos.map(deleteReviewPhotoFromStorage));
                     window.logAdminAction?.('review_deleted', `Atsiliepimas ištrintas (${clientName || id})`, { reviewId: id });
                     showToast('Atsiliepimas ištrintas.', 'success');
                 } catch (err) {
@@ -7102,13 +7196,21 @@
                 const type = document.getElementById('new-rev-type').value;
                 const tag = document.getElementById('new-rev-tag').value.trim();
                 const rating = parseInt(document.getElementById('new-rev-rating').value, 10) || 5;
-                const link = document.getElementById('new-rev-link').value.trim();
+                const rawLink = document.getElementById('new-rev-link').value.trim();
+                const link = safeReviewLink(rawLink) || (/^[a-z0-9.-]+\.[a-z]{2,}(\/|$)/i.test(rawLink) ? safeReviewLink(`https://${rawLink}`) : '');
+                const location = document.getElementById('new-rev-location').value.trim();
+                const date = document.getElementById('new-rev-date').value || new Date().toISOString().slice(0, 10);
                 const text = document.getElementById('new-rev-text').value.trim();
                 const visible = document.getElementById('new-rev-visible').checked;
                 const featured = Boolean(document.getElementById('new-rev-featured')?.checked);
 
                 if (!name || !text) {
                     showToast("Prašome įvesti kliento vardą ir atsiliepimo tekstą.", 'error');
+                    return;
+                }
+
+                if (rawLink && !link) {
+                    showToast('Patikrinkite nuorodą: tinka https://..., instagram.com/vardas arba @vardas.', 'error');
                     return;
                 }
 
@@ -7134,13 +7236,17 @@
                         visible: visible,
                         featured: featured,
                         photos: uploadedPhotos,
-                        date: new Date().toISOString().slice(0, 10)
+                        location,
+                        date
                     }, reviewId);
                     showToast(visible ? "Atsiliepimas išsaugotas ir matomas svetainėje!" : "Atsiliepimas išsaugotas kaip paslėptas.", 'success');
                     document.getElementById('new-rev-name').value = '';
                     document.getElementById('new-rev-tag').value = '';
                     document.getElementById('new-rev-link').value = '';
                     document.getElementById('new-rev-text').value = '';
+                    document.getElementById('new-rev-location').value = '';
+                    document.getElementById('new-rev-date').value = '';
+                    window.showReviewsView('list');
                     if (document.getElementById('new-rev-featured')) document.getElementById('new-rev-featured').checked = false;
                     pendingNewReviewFiles = [];
                     renderNewReviewPhotosPreview();
