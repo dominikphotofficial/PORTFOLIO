@@ -266,6 +266,7 @@ Every album page applies two classes to `<body>`: `has-hero` plus one of four `.
 - **Lazy Images (`img.dp-lazy`)**: `opacity: 0 -> 1` over `500ms var(--ease)` on image load (handled cleanly with cached-image bypass).
 - **Hover Transitions**: Links/buttons `250ms–300ms var(--ease)`; card/gallery/board cover zoom (`scale(1.03–1.04)`) `900ms var(--ease)`.
 - **Hero Slideshow**: `6000ms` interval, `1200ms` opacity crossfade, `6000ms linear` subtle `scale(1) -> scale(1.05)`.
+- **Home Hero Entrance ("film to photo")**: On load the first slide opens from a defocused 2.39:1 strip (`--gate-top` / `--gate-bottom`) to the full photo (`1100ms`), focus lands with it, copy rises in sequence; done in about `1.7s`. CSS only; `script.js` adds `.is-photo-pending` just to hold the opening pose on slow networks. Off under reduced motion.
 - **Page Navigation Fade**: Internal same-origin `.html` link clicks apply `body.page-leaving { opacity: 0; }` (`200ms var(--ease)`) before navigating, cleared on `pageshow`.
 - **Reduced Motion (`@media (prefers-reduced-motion: reduce)`)**:
   - Collapses animation and transition durations to `0.01ms`, disables smooth scroll, removes `.hero-slide.active` zoom (`transform: none`), forces `.fade-in-up`, `.reveal`, `img.dp-lazy`, and `.mobile-nav .nav-link` to full `opacity: 1` with zero offset, and prevents JS slideshow auto-advance or page-fade delays.
