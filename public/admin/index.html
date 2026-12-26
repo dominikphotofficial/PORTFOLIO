@@ -2672,6 +2672,7 @@
         import { collection, query, orderBy, onSnapshot, doc, getDoc, getDocFromServer, getDocs, where, updateDoc, deleteDoc, addDoc, setDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
         import { signInWithPopup, signInWithRedirect, getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signOut, onAuthStateChanged, sendPasswordResetEmail, GoogleAuthProvider, updatePassword, updateEmail, verifyBeforeUpdateEmail, reauthenticateWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-auth.js";
         import { ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-storage.js";
+        import { compressPhoto, PHOTO_PRESETS } from '/photo-compress.js';
         import { getDefaultContent, getGalleryHtml, getReceiptHtml, buildFinalHtml, htmlToPlainText, EMAIL_CONFIG, buildInvitationEmail, buildPasswordResetInstructionEmail, buildReviewInvitationEmail, escapeEmailHtml } from '/email-templates.js';
         import {
             authenticateGoogleSheets,
@@ -6331,9 +6332,24 @@
             renderAttachedFilesBadge();
         };
 
-        document.getElementById('modal-receipt-file')?.addEventListener('change', (e) => {
-            const selectedFiles = Array.from(e.target.files || []);
-            if (!selectedFiles.length) return;
+        document.getElementById('modal-receipt-file')?.addEventListener('change', async (e) => {
+            const pickedFiles = Array.from(e.target.files || []);
+            e.target.value = '';
+            if (!pickedFiles.length) return;
+
+            // Photos share the inline attachment budget of one e-mail; sending waits until they are ready.
+            const sendBtn = document.getElementById('modal-send-btn');
+            const photoCount = pickedFiles.filter(f => f.type.startsWith('image/')).length;
+            const photoBytes = Math.max(120 * 1024, PHOTO_PRESETS.email.maxBytes / Math.max(1, photoCount));
+            const selectedFiles = [];
+            if (photoCount) sendBtn.disabled = true;
+            try {
+                for (const file of pickedFiles) {
+                    selectedFiles.push(file.type.startsWith('image/') ? await compressPhoto(file, PHOTO_PRESETS.email, photoBytes) : file);
+                }
+            } finally {
+                if (photoCount) sendBtn.disabled = false;
+            }
 
             selectedFiles.forEach(file => {
                 const reader = new FileReader();
@@ -6354,7 +6370,6 @@
             });
 
             showToast(`Pridėta failų: ${selectedFiles.length}`);
-            e.target.value = '';
         });
 
         window.removeAttachedPdf = () => {

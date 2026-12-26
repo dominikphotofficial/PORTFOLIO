@@ -984,6 +984,7 @@
         import { escapeReviewText as esc, safeReviewLink } from '/review-render-utils.js';
         import { collection, setDoc, serverTimestamp, query, where, onSnapshot, doc } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
         import { ref, uploadBytes } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-storage.js";
+        import { compressPhoto, PHOTO_PRESETS } from '/photo-compress.js';
 
         // TFP Reviews Loader (strictly from real Firestore / server records)
         function getInitials(name) {
@@ -1111,8 +1112,8 @@
             const files = Array.from(e.target.files);
             if(selectedFiles.length+files.length>10){showTfpAlert('You can attach up to 10 photos.');photoInput.value='';return;}
             files.forEach(file => {
-                if (file.size > 10 * 1024 * 1024) {
-                    showTfpAlert(`File ${file.name} exceeds the 10 MB limit.`);
+                if (file.size > 25 * 1024 * 1024) {
+                    showTfpAlert(`File ${file.name} exceeds the 25 MB limit.`);
                     return;
                 }
                 selectedFiles.push(file);
@@ -1235,9 +1236,10 @@
                     for(const file of selectedFiles){
                         if(!uploadedFiles.has(file)){
                             submitBtn.textContent='Uploading photos…';
-                            const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+                            const photo=await compressPhoto(file,PHOTO_PRESETS.reference);
+                            const safeName=photo.name.replace(/[^a-zA-Z0-9._-]/g,'_');
                             const target=ref(storage,`tfp_references/${crypto.randomUUID()}_${safeName}`);
-                            await uploadBytes(target,file);
+                            await uploadBytes(target,photo);
                             uploadedFiles.set(file,target.fullPath);
                         }
                         requestData.reference_photos.push(uploadedFiles.get(file));
