@@ -689,8 +689,8 @@ export function applyStructuralLocalization($, route, targetLang, glossary, exis
             for (const key of ['@id', 'url', 'item']) {
                 if (typeof node[key] !== 'string') continue;
                 const val = node[key];
-                // Keep global root IDs #website and #organization canonical at root
-                if (val === `${domain}/#website` || val === `${domain}/#organization`) continue;
+                // Keep global IDs (#website, #organization, the author) identical in every language
+                if ([`${domain}/#website`, `${domain}/#organization`, `${domain}/biography/#dominik`].includes(val)) continue;
                 if (val.startsWith(domain)) {
                     node[key] = rewriteUrlForLang(val, targetLang, glossary);
                 }

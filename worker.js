@@ -34,7 +34,7 @@ function mapLegacyAlias(pathname) {
     return null;
 }
 
-export default {
+const site = {
     async fetch(request, env) {
         const url = new URL(request.url);
         const host = url.hostname.toLowerCase();
@@ -114,6 +114,11 @@ export default {
 
         // 8. Delegate to Cloudflare Static Assets (handles /<page>/ -> /<page>/index.html cleanly)
         const assetRes = await env.ASSETS.fetch(request);
+        if (assetRes.status === 307 && assetRes.headers.has('location')) {
+            // Static Assets adds the trailing slash with a temporary 307; make it permanent for search engines
+            const target = new URL(assetRes.headers.get('location'), url);
+            if (target.origin === url.origin) return Response.redirect(target.href, 301);
+        }
         if (assetRes.status !== 404) {
             const isPrivateUtility = /^\/(?:admin|client-gallery|form)(?:\/|$)/i.test(pathname)
                 || /^\/(?:(?:en|pl|ru|kr)\/)?review(?:\/|$)/i.test(pathname);
@@ -148,5 +153,18 @@ export default {
                 'X-Robots-Tag': 'noindex, nofollow'
             }
         });
+    }
+};
+
+// Copies of the site on other hosts (*.workers.dev, preview URLs) stay usable, but only
+// https://dominikphotofficial.lt may appear in search results.
+export default {
+    async fetch(request, env) {
+        const response = await site.fetch(request, env);
+        const isRedirect = response.status >= 300 && response.status < 400;
+        if (isRedirect || new URL(request.url).hostname.toLowerCase() === CANONICAL_HOST) return response;
+        const headers = new Headers(response.headers);
+        headers.set('X-Robots-Tag', 'noindex, nofollow');
+        return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
     }
 };
