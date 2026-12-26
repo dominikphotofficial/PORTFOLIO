@@ -756,7 +756,7 @@
           <input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,.heic,.heif" multiple class="hidden" />
           <div id="dropzone" class="dropzone" role="button" tabindex="0">
             <div class="dropzone-title" id="dropTitle">Paspausk arba tempk nuotraukas čia</div>
-            <div class="dropzone-sub" id="dropSub">Iki 10 nuotraukų • JPG, PNG, WEBP, GIF, HEIC • iki 15 MB kiekviena</div>
+            <div class="dropzone-sub" id="dropSub">Iki 10 nuotraukų • JPG, PNG, WEBP, GIF, HEIC • iki 25 MB kiekviena</div>
           </div>
           <div id="photoErrors" class="alert alert-error hidden"></div>
           <div id="previewGrid" class="preview-grid"></div>
@@ -812,6 +812,8 @@
       getDownloadURL
     } from 'https://www.gstatic.com/firebasejs/10.11.1/firebase-storage.js';
 
+    import { compressPhoto, PHOTO_PRESETS } from '/photo-compress.js';
+
     const OWNER_EMAILS = new Set([
       'dominikphotofficial.lt@gmail.com',
       'dominik.suskevic@gmail.com',
@@ -819,7 +821,7 @@
     ]);
 
     const MAX_FILES = 10;
-    const MAX_FILE_SIZE = 15 * 1024 * 1024;
+    const MAX_FILE_SIZE = 25 * 1024 * 1024;
     const ALLOWED_TYPES = new Set([
       'image/jpeg',
       'image/png',
@@ -895,7 +897,7 @@
         lblModelRelease: 'Patvirtinu TFP mainų sąlygas (nuotraukos be mokesčio mainais už kūrybinį bendradarbiavimą ir autoriaus žymėjimą)',
         secPhotos: 'Pavyzdinės / referencinės nuotraukos',
         dropTitle: 'Paspausk arba tempk nuotraukas čia',
-        dropSub: 'Iki 10 nuotraukų • JPG, PNG, WEBP, GIF, HEIC • iki 15 MB kiekviena',
+        dropSub: 'Iki 10 nuotraukų • JPG, PNG, WEBP, GIF, HEIC • iki 25 MB kiekviena',
         lblExtra: 'Papildomos pastabos',
         lblAdminNotes: 'Administratoriaus vidinė pastaba',
         lblTerms: 'Susipažinau su paslaugų / TFP sąlygomis ir',
@@ -911,7 +913,7 @@
         errTerms: 'Pažymėk sutikimą su sąlygomis ir privatumo politika.',
         errTooMany: 'Galima prisegti daugiausiai 10 nuotraukų.',
         errBadType: 'Nepalaikomas failo formatas. Leistos tik JPG, PNG, WEBP, GIF, HEIC nuotraukos.',
-        errTooBig: 'Failas per didelis (maksimalus dydis – 15 MB).',
+        errTooBig: 'Failas per didelis (maksimalus dydis – 25 MB).',
         errUpload: 'Nepavyko įkelti nuotraukos į saugyklą. Patikrink failus arba mėgink vėliau.',
         errSave: 'Nepavyko išsaugoti anketos. Mėgink dar kartą.'
       },
@@ -970,7 +972,7 @@
         lblModelRelease: 'I confirm TFP exchange terms (unpaid collaboration with proper credit)',
         secPhotos: 'Reference photos',
         dropTitle: 'Click or drag photos here',
-        dropSub: 'Up to 10 images • JPG, PNG, WEBP, GIF, HEIC • max 15 MB each',
+        dropSub: 'Up to 10 images • JPG, PNG, WEBP, GIF, HEIC • max 25 MB each',
         lblExtra: 'Additional notes',
         lblAdminNotes: 'Internal admin note',
         lblTerms: 'I have read the terms and',
@@ -986,7 +988,7 @@
         errTerms: 'Please accept the terms and privacy policy.',
         errTooMany: 'You can attach up to 10 photos.',
         errBadType: 'Unsupported file format. Only JPG, PNG, WEBP, GIF, and HEIC images are allowed.',
-        errTooBig: 'File is too large (max 15 MB).',
+        errTooBig: 'File is too large (max 25 MB).',
         errUpload: 'Could not upload photo to storage. Check your files or try again later.',
         errSave: 'Could not save the form. Please try again.'
       },
@@ -1045,7 +1047,7 @@
         lblModelRelease: 'Akceptuję zasady TFP (współpraca bezpłatna z oznaczeniem autora)',
         secPhotos: 'Zdjęcia referencyjne',
         dropTitle: 'Kliknij lub przeciągnij zdjęcia tutaj',
-        dropSub: 'Maks. 10 zdjęć • JPG, PNG, WEBP, GIF, HEIC • do 15 MB każde',
+        dropSub: 'Maks. 10 zdjęć • JPG, PNG, WEBP, GIF, HEIC • do 25 MB każde',
         lblExtra: 'Dodatkowe uwagi',
         lblAdminNotes: 'Notatka wewnętrzna administratora',
         lblTerms: 'Zapoznałem(-am) się z warunkami i',
@@ -1061,7 +1063,7 @@
         errTerms: 'Zaznacz akceptację warunków i polityki prywatności.',
         errTooMany: 'Możesz dodać maksymalnie 10 zdjęć.',
         errBadType: 'Nieobsługiwany format pliku. Dozwolone: JPG, PNG, WEBP, GIF, HEIC.',
-        errTooBig: 'Plik jest za duży (maks. 15 MB).',
+        errTooBig: 'Plik jest za duży (maks. 25 MB).',
         errUpload: 'Nie udało się przesłać zdjęcia. Sprawdź pliki lub spróbuj później.',
         errSave: 'Nie udało się zapisać formularza. Spróbuj ponownie.'
       },
@@ -1120,7 +1122,7 @@
         lblModelRelease: 'Подтверждаю условия TFP (без оплаты, с указанием автора)',
         secPhotos: 'Референсные фотографии',
         dropTitle: 'Нажмите или перетащите фото сюда',
-        dropSub: 'До 10 фото • JPG, PNG, WEBP, GIF, HEIC • до 15 МБ каждое',
+        dropSub: 'До 10 фото • JPG, PNG, WEBP, GIF, HEIC • до 25 МБ каждое',
         lblExtra: 'Дополнительные заметки',
         lblAdminNotes: 'Внутренняя заметка администратора',
         lblTerms: 'Я ознакомился(лась) с условиями и',
@@ -1136,7 +1138,7 @@
         errTerms: 'Подтвердите согласие с условиями и политикой конфиденциальности.',
         errTooMany: 'Можно прикрепить не более 10 фотографий.',
         errBadType: 'Неподдерживаемый формат. Разрешены JPG, PNG, WEBP, GIF, HEIC.',
-        errTooBig: 'Файл слишком большой (макс. 15 МБ).',
+        errTooBig: 'Файл слишком большой (макс. 25 МБ).',
         errUpload: 'Не удалось загрузить фото. Проверьте файлы или попробуйте позже.',
         errSave: 'Не удалось сохранить анкету. Попробуйте ещё раз.'
       },
@@ -1195,7 +1197,7 @@
         lblModelRelease: 'TFP 협업 조건(무상 촬영 및 출처 표기)을 확인합니다',
         secPhotos: '참고 사진 첨부',
         dropTitle: '여기를 클릭하거나 사진을 끌어다 놓으세요',
-        dropSub: '최대 10장 • JPG, PNG, WEBP, GIF, HEIC • 파일당 최대 15MB',
+        dropSub: '최대 10장 • JPG, PNG, WEBP, GIF, HEIC • 파일당 최대 25MB',
         lblExtra: '추가 메모',
         lblAdminNotes: '관리자 내부 메모',
         lblTerms: '이용 조건 및 다음에 동의합니다:',
@@ -1211,7 +1213,7 @@
         errTerms: '이용 조건 및 개인정보 처리방침에 동의해 주세요.',
         errTooMany: '최대 10장까지 첨부할 수 있습니다.',
         errBadType: '지원하지 않는 형식입니다. JPG, PNG, WEBP, GIF, HEIC만 가능합니다.',
-        errTooBig: '파일 크기가 너무 큽니다(최대 15MB).',
+        errTooBig: '파일 크기가 너무 큽니다(최대 25MB).',
         errUpload: '사진 업로드에 실패했습니다. 파일을 확인하거나 나중에 다시 시도해 주세요.',
         errSave: '신청서 저장에 실패했습니다. 다시 시도해 주세요.'
       }
@@ -1555,16 +1557,18 @@
         for (let i = 0; i < state.files.length; i++) {
           const item = state.files[i];
           $('uploadStatusText').textContent = `${t('uploadingPhoto')} ${i + 1}/${state.files.length}: ${item.file.name}`;
-          const storagePath = `client_form_uploads/${state.token}/${Date.now()}_${i}_${safeFileName(item.file.name)}`;
+          const photo = await compressPhoto(item.file, PHOTO_PRESETS.reference);
+          const contentType = photo === item.file ? item.mime : photo.type;
+          const storagePath = `client_form_uploads/${state.token}/${Date.now()}_${i}_${safeFileName(photo.name)}`;
           const storageRef = ref(storage, storagePath);
-          await uploadBytes(storageRef, item.file, { contentType: item.mime });
+          await uploadBytes(storageRef, photo, { contentType });
           const downloadUrl = await getDownloadURL(storageRef);
           attachments.push({
-            name: item.file.name.slice(0, 200),
+            name: photo.name.slice(0, 200),
             path: storagePath,
             url: downloadUrl,
-            contentType: item.mime,
-            size: item.file.size
+            contentType,
+            size: photo.size
           });
           $('progressFill').style.width = `${Math.round(((i + 1) / Math.max(1, state.files.length)) * 80)}%`;
         }

@@ -98,6 +98,7 @@ async function compressImageForReview(file, targetMB = DEFAULT_TARGET_MAX_MB) {
             canvas.width = Math.max(1, Math.round(decoded.width * scale));
             canvas.height = Math.max(1, Math.round(decoded.height * scale));
             ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.imageSmoothingQuality = 'high';
             ctx.drawImage(decoded.source, 0, 0, canvas.width, canvas.height);
 
             let blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', pass.quality));

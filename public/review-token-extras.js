@@ -859,6 +859,7 @@ export async function optimizePhotoToTargetMB(file, targetMB = DEFAULT_TARGET_MA
       canvas.width = width;
       canvas.height = height;
       ctx.clearRect(0, 0, width, height);
+      ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(decoded.source, 0, 0, width, height);
 
       // Prefer WebP for optimal quality/MB ratio; fallback to JPEG if smaller or WebP unsupported
