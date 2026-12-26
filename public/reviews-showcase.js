@@ -11,6 +11,7 @@ const QUOTE_PREVIEW_LIMIT = 260;
 
 const LOCALE_COPY = {
     lt: {
+        photoCount: (n) => n === 1 ? '1 nuotrauka' : `${n} nuotraukos`,
         sectionTitle: 'Klientų atsiliepimai',
         filterAll: 'Visi',
         filterService: 'Paslaugos',
@@ -35,6 +36,7 @@ const LOCALE_COPY = {
         intlLocale: 'lt-LT'
     },
     en: {
+        photoCount: (n) => n === 1 ? '1 photo' : `${n} photos`,
         sectionTitle: 'Client reviews',
         filterAll: 'All',
         filterService: 'Services',
@@ -59,6 +61,7 @@ const LOCALE_COPY = {
         intlLocale: 'en-GB'
     },
     pl: {
+        photoCount: (n) => n === 1 ? '1 zdjęcie' : `${n} zdjęcia`,
         sectionTitle: 'Opinie klientów',
         filterAll: 'Wszystkie',
         filterService: 'Usługi',
@@ -83,6 +86,7 @@ const LOCALE_COPY = {
         intlLocale: 'pl-PL'
     },
     ru: {
+        photoCount: (n) => `${n} фото`,
         sectionTitle: 'Отзывы клиентов',
         filterAll: 'Все',
         filterService: 'Услуги',
@@ -107,6 +111,7 @@ const LOCALE_COPY = {
         intlLocale: 'ru-RU'
     },
     kr: {
+        photoCount: (n) => `사진 ${n}장`,
         sectionTitle: '고객 후기',
         filterAll: '전체',
         filterService: '유료 촬영',
@@ -522,15 +527,12 @@ function injectStyles() {
             max-height: 340px;
             width: 100%;
         }
-        .dp-rev-gallery[data-count="3"] .dp-rev-photo-tile:not(:first-child),
         .dp-rev-gallery[data-count="4"] .dp-rev-photo-tile {
             aspect-ratio: 4 / 3;
         }
-        .dp-rev-gallery[data-count="3"] .dp-rev-photo-tile:first-child {
-            aspect-ratio: auto;
-            height: 100%;
-            min-height: 235px;
-        }
+        .dp-rev-gallery[data-count="3"] { aspect-ratio: 4 / 3; }
+        .dp-rev-gallery[data-count="3"] .dp-rev-photo-tile { aspect-ratio: auto; min-height: 0; }
+        .dp-rev-gallery[data-count="3"] img { position: absolute; inset: 0; }
         .dp-rev-photo-tile img,
         .dp-rev-photo-btn img {
             width: 100%;
@@ -622,10 +624,10 @@ function injectStyles() {
         }
         .dp-rev-photos-strip[data-count="3"] .dp-rev-photo-btn:first-child {
             grid-row: 1 / span 2;
-            aspect-ratio: auto;
-            height: 100%;
-            min-height: 164px;
         }
+        .dp-rev-photos-strip[data-count="3"] { aspect-ratio: 3 / 2; }
+        .dp-rev-photos-strip[data-count="3"] .dp-rev-photo-btn { aspect-ratio: auto; min-height: 0; }
+        .dp-rev-photos-strip[data-count="3"] img { position: absolute; inset: 0; }
         .dp-rev-photos-strip[data-count="4"] {
             grid-template-columns: 1fr 1fr;
         }
@@ -669,6 +671,12 @@ function injectStyles() {
         .dp-rev-card-media-open:hover { border-bottom-color: var(--accent, #113939); }
 
         .review-session-note.is-redundant { display: none; }
+
+        .dp-rev-carousel button,
+        .dp-rev-card-media button,
+        .dp-story-modal button { font-family: inherit; }
+        .reviews-grid { align-items: start; }
+        .reviews-section.is-covered-by-carousel { display: none !important; }
 
         /* Focus styles */
         .dp-rev-tab:focus-visible,
@@ -951,7 +959,6 @@ function injectStyles() {
                 grid-template-columns: 1fr;
                 gap: 20px;
             }
-            .dp-rev-gallery[data-count="3"] .dp-rev-photo-tile:first-child { min-height: 180px; }
             .dp-story-shell {
                 grid-template-columns: 1fr;
                 max-height: 94vh;
@@ -981,6 +988,7 @@ function starsSvgMarkup(count) {
 
 // Fullscreen DP.PORTFOLIO Review Story & Photo Gallery Viewer
 let storyModalEl = null;
+let storyReturnFocus = null;
 let storyState = { review: null, photos: [], index: 0, copy: LOCALE_COPY.lt };
 
 function ensureStoryModal() {
@@ -997,6 +1005,14 @@ function ensureStoryModal() {
     document.addEventListener('keydown', (e) => {
         if (!el.classList.contains('is-open')) return;
         if (e.key === 'Escape') closeStoryModal();
+        if (e.key === 'Tab') {
+            const items = Array.from(el.querySelectorAll('button, a[href]'));
+            const edge = e.shiftKey ? items[0] : items[items.length - 1];
+            if (items.length && (document.activeElement === edge || !el.contains(document.activeElement))) {
+                e.preventDefault();
+                (e.shiftKey ? items[items.length - 1] : items[0]).focus();
+            }
+        }
         if (e.key === 'ArrowLeft' && storyState.photos.length > 1) stepStoryPhoto(-1);
         if (e.key === 'ArrowRight' && storyState.photos.length > 1) stepStoryPhoto(1);
     });
@@ -1009,6 +1025,8 @@ function closeStoryModal() {
     if (!storyModalEl) return;
     storyModalEl.classList.remove('is-open');
     document.body.style.overflow = '';
+    storyReturnFocus?.focus?.({ preventScroll: true });
+    storyReturnFocus = null;
     try {
         const url = new URL(window.location.href);
         if (url.searchParams.has('review')) {
@@ -1051,6 +1069,8 @@ function openStoryModal(rev, startIndex, copy) {
     };
 
     const el = ensureStoryModal();
+    el.setAttribute('aria-label', copy.sectionTitle);
+    storyReturnFocus = document.activeElement;
     const name = String(rev.clientName || '').trim() || 'DP';
     const initial = name.charAt(0).toUpperCase();
     const typeLabel = rev.type === 'tfp' ? copy.tfp : copy.service;
@@ -1156,6 +1176,7 @@ function openStoryModal(rev, startIndex, copy) {
     }
 
     el.classList.add('is-open');
+    el.querySelector('.dp-story-close')?.focus({ preventScroll: true });
     document.body.style.overflow = 'hidden';
 }
 
@@ -1171,7 +1192,8 @@ function initShowcase() {
     if (!isHome && !isServices && !isTfp) return;
 
     let reviews = [];
-    let visibleFlag = true;
+    let visibleFlag = false;
+    let typeFlags = { service: true, tfp: true };
     let snapshotReceived = false;
     let activeFilter = 'all';
     let activeSlide = 0;
@@ -1183,8 +1205,17 @@ function initShowcase() {
     let deepLinkHandled = false;
     const expandedSet = new Set();
 
+    function getApproved() {
+        return reviews.filter(r => r && r.visible === true && typeFlags[r.type === 'tfp' ? 'tfp' : 'service']);
+    }
+
+    // The section lower on the home page only repeats the carousel while everything fits into it
+    function syncLowerSection(covered) {
+        document.getElementById('reviews')?.classList.toggle('is-covered-by-carousel', covered);
+    }
+
     function getFeaturedPool() {
-        const approved = reviews.filter(r => r && r.visible === true);
+        const approved = getApproved();
         if (!approved.length) return [];
         const pinned = approved.filter(r => r.featured === true);
         const base = pinned.length > 0 ? pinned : approved;
@@ -1247,11 +1278,19 @@ function initShowcase() {
         }, AUTOPLAY_MS);
     }
 
+    // Off-screen slides must not take keyboard focus: that would scroll the track out of place
+    function syncSlideAccess() {
+        featuredEl?.querySelectorAll('.dp-rev-slide').forEach((slide, idx) => {
+            slide.inert = idx !== activeSlide;
+        });
+    }
+
     function goToSlide(nextIndex) {
         if (!featuredEl || currentSlides.length === 0) return;
         activeSlide = (nextIndex + currentSlides.length) % currentSlides.length;
         const track = featuredEl.querySelector('.dp-rev-track');
         if (track) track.style.transform = `translate3d(-${activeSlide * 100}%, 0, 0)`;
+        syncSlideAccess();
         featuredEl.querySelectorAll('.dp-rev-dot').forEach((dot, idx) => {
             dot.classList.toggle('is-active', idx === activeSlide);
             dot.setAttribute('aria-selected', idx === activeSlide ? 'true' : 'false');
@@ -1266,6 +1305,10 @@ function initShowcase() {
 
         stopAutoplay();
         const pool = getFeaturedPool();
+
+        const covered = visibleFlag && pool.length > 0 && pool.length === getApproved().length;
+        syncLowerSection(covered);
+        const allReviewsHref = lang === 'lt' ? '/reviews/' : (lang === 'en' ? '/en/reviews/' : (covered ? '' : '#reviews'));
 
         if (!visibleFlag || pool.length === 0) {
             featuredEl.hidden = true;
@@ -1377,16 +1420,17 @@ function initShowcase() {
             `;
         }).join('');
 
-        const footerNavHtml = multi ? `
+        const showAllLink = Boolean(allReviewsHref) && (multi || !covered);
+        const footerNavHtml = multi || showAllLink ? `
             <div class="dp-rev-footer-nav">
                 <div class="dp-rev-dots" role="tablist" aria-label="${escapeReviewText(copy.sectionTitle)}">
-                    ${currentSlides.map((_, idx) => `
+                    ${(multi ? currentSlides : []).map((_, idx) => `
                         <button type="button" class="dp-rev-dot ${idx === activeSlide ? 'is-active' : ''}" data-feat-dot="${idx}" role="tab" aria-selected="${idx === activeSlide}" aria-label="${idx + 1}"></button>
                     `).join('')}
                 </div>
-                <a href="#reviews" class="dp-rev-link">${escapeReviewText(copy.allReviews)} &rarr;</a>
+                ${showAllLink ? `<a href="${allReviewsHref}" class="dp-rev-link">${escapeReviewText(copy.allReviews)} &rarr;</a>` : ''}
             </div>
-            <div class="dp-rev-progress" aria-hidden="true"><div class="dp-rev-progress-fill"></div></div>
+            ${multi ? '<div class="dp-rev-progress" aria-hidden="true"><div class="dp-rev-progress-fill"></div></div>' : ''}
         ` : '';
 
         featuredEl.hidden = false;
@@ -1408,6 +1452,7 @@ function initShowcase() {
             </div>
             ${footerNavHtml}
         `;
+        syncSlideAccess();
 
         featuredEl.querySelectorAll('[data-rev-tab]').forEach(tab => {
             tab.addEventListener('click', () => {
@@ -1576,7 +1621,7 @@ function initShowcase() {
                     `).join('')}
                 </div>
                 <div class="dp-rev-card-media-bar">
-                    <span>${match.photos.length} ${match.photos.length === 1 ? 'foto' : 'foto'}</span>
+                    <span>${escapeReviewText(copy.photoCount(match.photos.length))}</span>
                     <button type="button" class="dp-rev-card-media-open">${escapeReviewText(copy.viewGallery)} &rarr;</button>
                 </div>
             `;
@@ -1648,8 +1693,9 @@ function initShowcase() {
     });
 
     const visScope = isServices ? 'service' : (isTfp ? 'tfp' : undefined);
-    subscribeReviewsVisibility((visible) => {
+    subscribeReviewsVisibility((visible, types) => {
         visibleFlag = visible !== false;
+        if (types) typeFlags = types;
         renderFeaturedTop();
         scheduleEnhance();
     }, visScope);

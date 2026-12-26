@@ -31,9 +31,9 @@ batch.update(doc(g,'review_tokens/'+token),{used:true,usedAt:serverTimestamp(),r
 await no(getDoc(doc(g,'reviews/review')));
 const path='tfp_references/fixture.jpg', upload=(c,path,type)=>uploadBytes(ref(c.storage(),path),new Uint8Array([1,2]),{contentType:type});
 await yes(upload(guest,path,'image/jpeg'));await no(getMetadata(ref(guest.storage(),path)));await yes(getMetadata(ref(owner.storage(),path)));await no(deleteObject(ref(other.storage(),path)));await yes(deleteObject(ref(owner.storage(),path)));
-await no(upload(guest,'client_delivery/test/0','image/jpeg'));
-await yes(upload(owner,'client_delivery/test/0','image/jpeg'));
-await no(getMetadata(ref(guest.storage(),'client_delivery/test/0')));
+await no(upload(guest,'client_delivery/00000000-0000-4000-8000-000000000001/0','image/jpeg'));
+await yes(upload(owner,'client_delivery/00000000-0000-4000-8000-000000000001/0','image/jpeg'));
+await no(getMetadata(ref(guest.storage(),'client_delivery/00000000-0000-4000-8000-000000000001/0')));
 await no(upload(other,'receipts/p.pdf','application/pdf'));await yes(upload(owner,'receipts/p.pdf','application/pdf'));await no(getMetadata(ref(guest.storage(),'receipts/p.pdf')));
 console.log('PASS consent, team access, contact, mail, invited review, private uploads and receipts');
 }finally{await e.cleanup();}

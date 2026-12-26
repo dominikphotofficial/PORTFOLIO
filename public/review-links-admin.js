@@ -261,7 +261,7 @@ function injectStyles() {
     @media (max-width: 600px) { .rl-link-row { grid-template-columns: 1fr; } }
     .rl-btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 9px 15px; border: 1px solid #113939; border-radius: 2px;
+      padding: 9px 15px; border: 1px solid #113939; border-radius: 2px; font-family: inherit;
       background: #113939; color: #fff; font-size: 0.78rem; font-weight: 600;
       letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; text-decoration: none;
     }
@@ -293,9 +293,12 @@ function injectStyles() {
       box-sizing: border-box;
     }
     .rl-share-channels { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .rl-btn-danger.admin-btn-delete { margin-left: 0; min-height: 0; padding: 5px 10px; }
     .rl-actions { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
     .rl-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
-    .rl-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .rl-filters { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .rl-filters input[type], .rl-filters select { width: auto; flex: 1 1 150px; min-width: 0; }
+    .rl-filters input[type] { flex-basis: 240px; }
     .rl-filters input, .rl-filters select {
       padding: 6px 10px; border: 1px solid #cfd8d6; border-radius: 2px; font-size: 0.82rem; background: #fff; color: #141918;
     }
@@ -711,7 +714,7 @@ function toTokenMs(val) {
 
 async function fetchTokens() {
   try {
-    const snap = await getDocs(query(collection(db, 'review_tokens'), limit(150)));
+    const snap = await getDocs(query(collection(db, 'review_tokens'), limit(1000)));
     tokensCache = snap.docs
       .map((d) => ({ id: d.id, ...d.data() }))
       .sort((a, b) => (toTokenMs(b.createdAt) || toTokenMs(b.updatedAt) || 0) - (toTokenMs(a.createdAt) || toTokenMs(a.updatedAt) || 0));

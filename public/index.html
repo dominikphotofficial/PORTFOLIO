@@ -1054,7 +1054,8 @@
         const reviewsContainer = document.getElementById('home-reviews-container');
         const filterButtons = document.querySelectorAll('[data-rev-filter]');
 
-        let showReviewsGlobal = true;
+        let showReviewsGlobal = false;
+        let reviewTypeFlags = { service: true, tfp: true };
         let currentCategoryFilter = 'all';
         let activeReviewsList = [];
         let reviewsSnapshotReceived = false;
@@ -1117,7 +1118,7 @@
             if (!reviewsSection || !reviewsContainer) return;
 
             const approved = activeReviewsList
-                .filter(r => r && r.visible === true)
+                .filter(r => r && r.visible === true && reviewTypeFlags[r.type === 'tfp' ? 'tfp' : 'service'])
                 .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
 
             if (!showReviewsGlobal || approved.length === 0) {
@@ -1180,8 +1181,9 @@
             });
         });
 
-        subscribeReviewsVisibility((visible) => {
+        subscribeReviewsVisibility((visible, types) => {
             showReviewsGlobal = visible !== false;
+            if (types) reviewTypeFlags = types;
             renderReviewsGrid();
         });
 

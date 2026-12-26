@@ -51,15 +51,14 @@ service cloud.firestore {
       );
     }
 
+    // Neaktyvus ar neegzistuojantis narys teisiu neturi (get() klaida reiskia atmetima)
     function hasPermission(perm) {
-      return isOwnerEmail() || (
-        isTeamMember() &&
-        exists(/databases/$(database)/documents/admin_team/$(request.auth.uid)) &&
-        (
-          ('all' in get(/databases/$(database)/documents/admin_team/$(request.auth.uid)).data.permissions) ||
-          (perm in get(/databases/$(database)/documents/admin_team/$(request.auth.uid)).data.permissions)
-        )
-      );
+      return isOwnerEmail() || (isVerifiedEmail() && memberHasPermission(
+        get(/databases/$(database)/documents/admin_team/$(request.auth.uid)).data, perm));
+    }
+
+    function memberHasPermission(member, perm) {
+      return member.active == true && ('all' in member.permissions || perm in member.permissions);
     }
 
     // ============================================================================
@@ -151,15 +150,22 @@ service cloud.firestore {
       return val is string && (val.size() == 0 || (val.size() <= 500 && val.matches('^https?://.*')));
     }
 
-    function isValidReviewPhotoUrl(val) {
-      return val is string && val.size() > 8 && val.size() <= 1500 && val.matches('^https?://.*');
+    // Nuotraukos tikrinamos viena israiska: Firestore leidzia daugiausiai 1000 israisku vienai uzklausai,
+    // o tikrinant kiekviena nuoroda atskirai kliento atsiliepimas su nuotraukomis si limita virsydavo.
+    function isValidReviewPhotos(photos) {
+      return photos is list && (photos.size() == 0 || (
+        photos.size() <= 4
+        && photos.join('|').size() <= 6010
+        && photos.join('|').matches('^https?://[^|]+([|]https?://[^|]+){0,3}$')
+      ));
     }
 
-    function isValidClientReviewPhotoUrl(val, token) {
-      return val is string
-        && val.size() > 20
-        && val.size() <= 1500
-        && val.matches('^https://firebasestorage\\.googleapis\\.com/v0/b/[^/]+/o/review_token_uploads%2F' + token + '%2F[^?]+\\?.*$');
+    function isValidClientReviewPhotos(photos, token) {
+      return photos is list && (photos.size() == 0 || (
+        photos.size() <= 3
+        && photos.join('|').size() <= 4510
+        && photos.join('|').matches('^(https://firebasestorage\\.googleapis\\.com/v0/b/[^/|]+/o/review_token_uploads%2F' + token + '%2F[^?|]+\\?[^|]*([|]|$)){1,3}$')
+      ));
     }
 
     function isValidReview(data) {
@@ -174,35 +180,28 @@ service cloud.firestore {
         && data.clientName is string && data.clientName.size() > 0 && data.clientName.size() <= 100
         && data.comment is string && data.comment.size() > 0 && data.comment.size() <= 2000
         && data.visible is bool
-        && (!('type' in data) || (data.type is string && data.type in ['service', 'tfp']))
-        && (!('sessionTag' in data) || (data.sessionTag is string && data.sessionTag.size() <= 150))
-        && (!('location' in data) || (data.location is string && data.location.size() <= 150))
-        && (!('socialNetwork' in data) || (data.socialNetwork is string && data.socialNetwork in ['facebook', 'instagram', 'tiktok', 'other']))
+        && data.get('type', 'service') in ['service', 'tfp']
+        && data.get('sessionTag', '') is string && data.get('sessionTag', '').size() <= 150
+        && data.get('location', '') is string && data.get('location', '').size() <= 150
+        && data.get('socialNetwork', 'facebook') in ['facebook', 'instagram', 'tiktok', 'other']
         && (!('rating' in data) || (data.rating is number && data.rating >= 1 && data.rating <= 5))
-        && (!('date' in data) || (data.date is string && data.date.size() <= 30))
-        && (!('reviewLink' in data) || isSafeOptionalUrl(data.reviewLink))
-        && (!('status' in data) || (data.status is string && data.status in ['pending', 'published', 'hidden', 'rejected']))
-        && (!('publicationStatus' in data) || (data.publicationStatus is string && data.publicationStatus in ['pending', 'published', 'unpublished', 'rejected']))
-        && (!('verificationStatus' in data) || (data.verificationStatus is string && data.verificationStatus in ['unverified', 'pending_email', 'verified', 'rejected']))
-        && (!('verificationMethod' in data) || (data.verificationMethod is string && data.verificationMethod in ['none', 'invitation_token', 'booking_email', 'email_confirmation', 'manual_admin']))
-        && (!('consentToPublish' in data) || data.consentToPublish is bool)
-        && (!('featured' in data) || data.featured is bool)
+        && data.get('date', '') is string && data.get('date', '').size() <= 30
+        && isSafeOptionalUrl(data.get('reviewLink', ''))
+        && data.get('status', 'pending') in ['pending', 'published', 'hidden', 'rejected']
+        && data.get('publicationStatus', 'pending') in ['pending', 'published', 'unpublished', 'rejected']
+        && data.get('verificationStatus', 'unverified') in ['unverified', 'pending_email', 'verified', 'rejected']
+        && data.get('verificationMethod', 'none') in ['none', 'invitation_token', 'booking_email', 'email_confirmation', 'manual_admin']
+        && data.get('consentToPublish', false) is bool
+        && data.get('featured', false) is bool
         && (!('featuredOrder' in data) || (data.featuredOrder is number && data.featuredOrder >= 0 && data.featuredOrder <= 1000))
-        && (!('photoConsent' in data) || data.photoConsent is bool)
-        && (!('photos' in data) || (
-          data.photos is list
-          && data.photos.size() <= 4
-          && (data.photos.size() == 0 || isValidReviewPhotoUrl(data.photos[0]))
-          && (data.photos.size() <= 1 || isValidReviewPhotoUrl(data.photos[1]))
-          && (data.photos.size() <= 2 || isValidReviewPhotoUrl(data.photos[2]))
-          && (data.photos.size() <= 3 || isValidReviewPhotoUrl(data.photos[3]))
-        ))
-        && (!('orderId' in data) || (data.orderId is string && data.orderId.size() <= 128))
-        && (!('token' in data) || (data.token is string && data.token.size() <= 120))
-        && (!('submittedAt' in data) || data.submittedAt is timestamp)
-        && (!('approvedAt' in data) || data.approvedAt is timestamp)
-        && (!('createdAt' in data) || data.createdAt is timestamp)
-        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+        && data.get('photoConsent', false) is bool
+        && isValidReviewPhotos(data.get('photos', []))
+        && data.get('orderId', '') is string && data.get('orderId', '').size() <= 128
+        && data.get('token', '') is string && data.get('token', '').size() <= 120
+        && data.get('submittedAt', request.time) is timestamp
+        && data.get('approvedAt', request.time) is timestamp
+        && data.get('createdAt', request.time) is timestamp
+        && data.get('updatedAt', request.time) is timestamp;
     }
 
     function isValidReviewVerification(data) {
@@ -233,50 +232,51 @@ service cloud.firestore {
     }
 
     function isValidExternalLink(item) {
-      return item is map
-        && item.keys().hasAll(['label', 'url'])
-        && item.keys().hasOnly(['label', 'url'])
+      return item.keys().hasOnly(['label', 'url'])
         && item.label is string && item.label.size() > 0 && item.label.size() <= 80
-        && item.url is string && item.url.size() > 8 && item.url.size() <= 500 && item.url.matches('^https?://.*');
+        && item.url is string && item.url.size() <= 500 && item.url.matches('^https?://.+');
     }
 
+    function isValidExternalLinks(links) {
+      let count = links.size();
+      return links is list
+        && count <= 5
+        && (count < 1 || isValidExternalLink(links[0]))
+        && (count < 2 || isValidExternalLink(links[1]))
+        && (count < 3 || isValidExternalLink(links[2]))
+        && (count < 4 || isValidExternalLink(links[3]))
+        && (count < 5 || isValidExternalLink(links[4]));
+    }
+
+    // Vienai uzklausai Firestore skiria iki 1000 israisku, todel neprivalomi laukai tikrinami per get() su numatyta reiksme
     function isValidReviewToken(data) {
-      return data.keys().hasAll(['token', 'clientName', 'type', 'used'])
-        && data.keys().hasOnly([
+      return data.keys().hasOnly([
           'token', 'clientName', 'type', 'sessionTag', 'location', 'socialNetwork', 'sessionDate',
           'orderId', 'orderCollection', 'language', 'galleryUrl', 'reviewLink',
           'externalLinks', 'personalNote', 'allowClientPhotos', 'expiresAt', 'used', 'reviewId',
           'createdAt', 'usedAt', 'updatedAt'
         ])
-        && data.token is string && data.token.size() >= 8 && data.token.size() <= 128 && data.token.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.token is string && data.token.matches('^[a-zA-Z0-9_\\-]{8,128}$')
         && data.clientName is string && data.clientName.size() > 0 && data.clientName.size() <= 100
-        && data.type is string && data.type in ['service', 'tfp']
+        && data.type in ['service', 'tfp']
         && data.used is bool
-        && (!('sessionTag' in data) || (data.sessionTag is string && data.sessionTag.size() <= 150))
-        && (!('location' in data) || (data.location is string && data.location.size() <= 150))
-        && (!('socialNetwork' in data) || (data.socialNetwork is string && data.socialNetwork in ['facebook', 'instagram', 'tiktok', 'other']))
-        && (!('sessionDate' in data) || (data.sessionDate is string && data.sessionDate.size() <= 50))
-        && (!('orderId' in data) || (data.orderId is string && data.orderId.size() <= 128))
-        && (!('orderCollection' in data) || (data.orderCollection is string && data.orderCollection in ['service_requests', 'tfp_requests', 'manual']))
-        && (!('language' in data) || (data.language is string && data.language in ['lt', 'en', 'pl', 'ru', 'kr']))
-        && (!('galleryUrl' in data) || isSafeOptionalUrl(data.galleryUrl))
-        && (!('reviewLink' in data) || isSafeOptionalUrl(data.reviewLink))
-        && (!('externalLinks' in data) || (
-          data.externalLinks is list
-          && data.externalLinks.size() <= 5
-          && (data.externalLinks.size() == 0 || isValidExternalLink(data.externalLinks[0]))
-          && (data.externalLinks.size() <= 1 || isValidExternalLink(data.externalLinks[1]))
-          && (data.externalLinks.size() <= 2 || isValidExternalLink(data.externalLinks[2]))
-          && (data.externalLinks.size() <= 3 || isValidExternalLink(data.externalLinks[3]))
-          && (data.externalLinks.size() <= 4 || isValidExternalLink(data.externalLinks[4]))
-        ))
-        && (!('personalNote' in data) || (data.personalNote is string && data.personalNote.size() <= 600))
-        && (!('allowClientPhotos' in data) || data.allowClientPhotos is bool)
-        && (!('expiresAt' in data) || data.expiresAt is timestamp)
-        && (!('reviewId' in data) || (data.reviewId is string && data.reviewId.size() <= 128))
-        && (!('createdAt' in data) || data.createdAt is timestamp)
-        && (!('usedAt' in data) || data.usedAt is timestamp)
-        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+        && data.get('sessionTag', '') is string && data.get('sessionTag', '').size() <= 150
+        && data.get('location', '') is string && data.get('location', '').size() <= 150
+        && data.get('socialNetwork', 'other') in ['facebook', 'instagram', 'tiktok', 'other']
+        && data.get('sessionDate', '') is string && data.get('sessionDate', '').size() <= 50
+        && data.get('orderId', '') is string && data.get('orderId', '').size() <= 128
+        && data.get('orderCollection', 'manual') in ['service_requests', 'tfp_requests', 'manual']
+        && data.get('language', 'lt') in ['lt', 'en', 'pl', 'ru', 'kr']
+        && isSafeOptionalUrl(data.get('galleryUrl', ''))
+        && isSafeOptionalUrl(data.get('reviewLink', ''))
+        && isValidExternalLinks(data.get('externalLinks', []))
+        && data.get('personalNote', '') is string && data.get('personalNote', '').size() <= 600
+        && data.get('allowClientPhotos', true) is bool
+        && data.get('expiresAt', request.time) is timestamp
+        && data.get('reviewId', '') is string && data.get('reviewId', '').size() <= 128
+        && data.get('createdAt', request.time) is timestamp
+        && data.get('usedAt', request.time) is timestamp
+        && data.get('updatedAt', request.time) is timestamp;
     }
 
     function isValidSetting(data) {
@@ -524,44 +524,38 @@ service cloud.firestore {
     }
 
     // 4. Klientu atsiliepimai (viesai matomi tik patvirtinti; pateikimas: admin, galiojantis tokenas, arba viesas laukiantis patvirtinimo su atskiru privaciu review_verifications irasu)
+    // Kvietimo dokumentas nuskaitomas viena karta i kintamaji (zr. 1000 israisku limita auksciau)
+    function isInvitedReview(review, reviewId) {
+      let invite = get(/databases/$(database)/documents/review_tokens/$(review.token)).data;
+      let redeemed = getAfter(/databases/$(database)/documents/review_tokens/$(review.token)).data;
+      return review.visible == false
+        && isValidId(review.token)
+        && !review.keys().hasAny(['featured', 'featuredOrder', 'approvedAt', 'updatedAt'])
+        && review.get('status', 'pending') == 'pending'
+        && review.get('publicationStatus', 'pending') == 'pending'
+        && review.get('verificationStatus', 'verified') == 'verified'
+        && review.get('verificationMethod', 'invitation_token') == 'invitation_token'
+        && invite.used == false
+        && (!('expiresAt' in invite) || request.time < invite.expiresAt)
+        && review.type == invite.type
+        && redeemed.used == true
+        && redeemed.reviewId == reviewId
+        && (!('photos' in review) || review.photos.size() == 0 || (
+          review.get('photoConsent', false) == true
+          && invite.get('allowClientPhotos', true) == true
+          && isValidClientReviewPhotos(review.photos, review.token)
+        ));
+    }
+
     match /reviews/{reviewId} {
       allow create: if isValidId(reviewId)
         && isValidReview(incoming())
         && (!incoming().visible || !incoming().keys().hasAny(['token','orderId']))
         && (
+          // A) Vienkartinio pakvietimo nuorodos kelias (automatiškai patvirtintas per tokeną, vis tiek laukia admin publikavimo)
+          ('token' in incoming() && isInvitedReview(incoming(), reviewId)) ||
           isOwnerEmail() ||
           hasPermission('Atsiliepimai') ||
-          (
-            // A) Vienkartinio pakvietimo nuorodos kelias (automatiškai patvirtintas per tokeną, vis tiek laukia admin publikavimo)
-            incoming().visible == false
-            && !incoming().keys().hasAny(['featured', 'featuredOrder', 'approvedAt', 'updatedAt'])
-            && (!('status' in incoming()) || incoming().status == 'pending')
-            && (!('publicationStatus' in incoming()) || incoming().publicationStatus == 'pending')
-            && (!('verificationStatus' in incoming()) || incoming().verificationStatus == 'verified')
-            && (!('verificationMethod' in incoming()) || incoming().verificationMethod == 'invitation_token')
-            && ('token' in incoming())
-            && isValidId(incoming().token)
-            && exists(/databases/$(database)/documents/review_tokens/$(incoming().token))
-            && get(/databases/$(database)/documents/review_tokens/$(incoming().token)).data.used == false
-            && (!('expiresAt' in get(/databases/$(database)/documents/review_tokens/$(incoming().token)).data)
-                || request.time < get(/databases/$(database)/documents/review_tokens/$(incoming().token)).data.expiresAt)
-            && incoming().type == get(/databases/$(database)/documents/review_tokens/$(incoming().token)).data.type
-            && getAfter(/databases/$(database)/documents/review_tokens/$(incoming().token)).data.used == true
-            && getAfter(/databases/$(database)/documents/review_tokens/$(incoming().token)).data.reviewId == reviewId
-            && (
-              !('photos' in incoming())
-              || incoming().photos.size() == 0
-              || (
-                incoming().photos.size() <= 3
-                && ('photoConsent' in incoming()) && incoming().photoConsent == true
-                && (!('allowClientPhotos' in get(/databases/$(database)/documents/review_tokens/$(incoming().token)).data)
-                    || get(/databases/$(database)/documents/review_tokens/$(incoming().token)).data.allowClientPhotos == true)
-                && isValidClientReviewPhotoUrl(incoming().photos[0], incoming().token)
-                && (incoming().photos.size() <= 1 || isValidClientReviewPhotoUrl(incoming().photos[1], incoming().token))
-                && (incoming().photos.size() <= 2 || isValidClientReviewPhotoUrl(incoming().photos[2], incoming().token))
-              )
-            )
-          ) ||
           (
             // B) Viesos formos kelias (niekada nepublikuojamas ir nepatvirtinamas automatiskai; privatus el. pastas rasomas atskirai i review_verifications)
             incoming().visible == false
@@ -626,20 +620,15 @@ service cloud.firestore {
       allow get: if isValidId(tokenId);
       allow list: if isOwnerEmail() || hasPermission('Atsiliepimai') || hasPermission('Užsakymai');
       allow create: if isValidId(tokenId)
-        && isTeamMember()
-        && (isOwnerEmail() || hasPermission('Atsiliepimai') || hasPermission('Užsakymai'))
+        && (hasPermission('Atsiliepimai') || hasPermission('Užsakymai'))
         && isValidReviewToken(incoming())
         && incoming().token == tokenId
         && incoming().used == false
         && (!('createdAt' in incoming()) || incoming().createdAt == request.time);
       allow update: if isValidId(tokenId)
-        && isValidReviewToken(incoming())
-        && incoming().token == existing().token
-        && (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt)
         && (
-          isOwnerEmail() ||
-          hasPermission('Atsiliepimai') ||
           (
+            // Klientas panaudoja kvietima: gali pasikeisti tik sie laukai, todel viso dokumento tikrinti nereikia
             existing().used == false
             && (!('expiresAt' in existing()) || request.time < existing().expiresAt)
             && incoming().used == true
@@ -649,6 +638,12 @@ service cloud.firestore {
             && isValidId(incoming().reviewId)
             && existsAfter(/databases/$(database)/documents/reviews/$(incoming().reviewId))
             && getAfter(/databases/$(database)/documents/reviews/$(incoming().reviewId)).data.token == tokenId
+          ) ||
+          (
+            hasPermission('Atsiliepimai')
+            && isValidReviewToken(incoming())
+            && incoming().token == existing().token
+            && (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt)
           )
         );
       allow delete: if isValidId(tokenId)

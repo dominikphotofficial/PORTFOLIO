@@ -13,6 +13,7 @@ import {
     writeBatch,
     serverTimestamp
 } from 'https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js';
+import { subscribeReviewsVisibility } from '/reviews-manager.js';
 import { escapeReviewText, safeReviewLink } from '/review-render-utils.js';
 import {
     isReviewTokenExpired,
@@ -20,6 +21,7 @@ import {
     applyReviewTokenExtras,
     getClientReviewExtrasState,
     uploadClientReviewPhotos,
+    commitInvitedReview,
     resetClientReviewPhotos,
     normalizeReviewSocialUrl
 } from '/review-token-extras.js?v=20261222b';
@@ -71,6 +73,10 @@ const COPY = {
         googleReadyCta: 'Palikti atsiliepimą „Google“',
         googleReadyDesc: 'Norite pasidalinti patirtimi ir „Google“ paieškoje? Galite tai padaryti savarankiškai mūsų oficialioje paskyroje.',
         googleUnsetDesc: 'Norite palikti nepriklausomą atsiliepimą „Google“ paskyroje? Parašykite mums arba raskite „DP.PORTFOLIO“ „Google“ paieškoje – nuoroda bus pridėta netrukus.',
+        readMore: 'Skaityti daugiau',
+        readLess: 'Suskleisti',
+        copyLink: 'Kopijuoti nuorodą',
+        copied: 'Nukopijuota',
         close: 'Uždaryti',
         prev: 'Ankstesnė',
         next: 'Kita',
@@ -112,6 +118,10 @@ const COPY = {
         googleReadyCta: 'Leave a review on Google',
         googleReadyDesc: 'Would you like to share your experience on Google as well? You can independently leave a review on our Google Business Profile.',
         googleUnsetDesc: 'Want to leave an independent review on Google? Reach out anytime or search for “DP.PORTFOLIO” on Google — the direct link will be posted here soon.',
+        readMore: 'Read more',
+        readLess: 'Show less',
+        copyLink: 'Copy link',
+        copied: 'Copied',
         close: 'Close',
         prev: 'Previous',
         next: 'Next',
@@ -126,7 +136,13 @@ const STAR_SVG_FILLED = '<svg viewBox="0 0 24 24" width="15" height="15" fill="c
 const STAR_SVG_EMPTY = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
 const VERIFIED_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
 
+let publishedDocs = [];
 let allPublished = [];
+let reviewsLoaded = false;
+let visibility = null;
+let sharedReviewHandled = false;
+const sharedReviewId = (new URLSearchParams(window.location.search).get('review') || '').trim();
+const expandedReviews = new Set();
 let activeFilter = 'all';
 let visibleCount = PAGE_SIZE;
 let activeTokenDoc = null;
@@ -188,7 +204,7 @@ function updateSummary(reviews) {
         sum += star;
     }
     const avg = sum / total;
-    if (avgEl) avgEl.textContent = avg.toFixed(1);
+    if (avgEl) avgEl.textContent = avg.toLocaleString(t.intl, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     if (starsEl) starsEl.innerHTML = renderStarsHtml(Math.round(avg));
 
     if (distEl) {
@@ -221,10 +237,47 @@ function getFilteredReviews() {
     return allPublished;
 }
 
+// Shows reviews only once both the list and the admin's visibility setting are known
+function refreshReviews() {
+    if (!reviewsLoaded || !visibility) return;
+    allPublished = visibility.visible
+        ? sortReviews(publishedDocs.filter(r => r && r.visible === true && visibility.types[r.type === 'tfp' ? 'tfp' : 'service']))
+        : [];
+    const available = {
+        all: true,
+        verified: allPublished.some(r => r.verificationStatus === 'verified') && allPublished.some(r => r.verificationStatus !== 'verified'),
+        service: allPublished.some(r => r.type !== 'tfp') && allPublished.some(r => r.type === 'tfp')
+    };
+    available.tfp = available.service;
+    if (!available[activeFilter]) activeFilter = 'all';
+    document.querySelectorAll('[data-rv-filter]').forEach((btn) => {
+        const key = btn.getAttribute('data-rv-filter');
+        btn.hidden = !available[key];
+        btn.classList.toggle('is-active', key === activeFilter);
+        btn.setAttribute('aria-pressed', key === activeFilter ? 'true' : 'false');
+    });
+    const toolbar = document.querySelector('.rv-toolbar');
+    if (toolbar) toolbar.hidden = !available.verified && !available.service;
+    const summaryBox = document.querySelector('.rv-summary-box');
+    if (summaryBox) summaryBox.hidden = allPublished.length === 0;
+
+    const sharedIndex = sharedReviewHandled ? -1 : allPublished.findIndex(r => r.id === sharedReviewId);
+    if (sharedIndex >= 0) visibleCount = Math.max(visibleCount, sharedIndex + 1);
+    updateSummary(allPublished);
+    renderReviews();
+    if (sharedIndex >= 0) {
+        sharedReviewHandled = true;
+        const card = document.querySelector(`[data-review-id="${CSS.escape(sharedReviewId)}"]`);
+        card?.classList.add('is-shared');
+        card?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+}
+
 // Lightbox for optional review photos
 let lbPhotos = [];
 let lbIndex = 0;
 let lbOverlay = null;
+let lbReturnFocus = null;
 
 function ensureLightbox() {
     if (lbOverlay) return lbOverlay;
@@ -250,6 +303,12 @@ function ensureLightbox() {
     document.addEventListener('keydown', (e) => {
         if (!lbOverlay || lbOverlay.hidden) return;
         if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'Tab') {
+            e.preventDefault();
+            const items = Array.from(lbOverlay.querySelectorAll('button:not([hidden])'));
+            const step = e.shiftKey ? -1 : 1;
+            items[(items.indexOf(document.activeElement) + step + items.length) % items.length]?.focus();
+        }
         if (e.key === 'ArrowLeft') stepLightbox(-1);
         if (e.key === 'ArrowRight') stepLightbox(1);
     });
@@ -263,7 +322,9 @@ function openLightbox(photos, idx, authorName) {
     lbIndex = Math.max(0, Math.min(lbPhotos.length - 1, idx));
     const el = ensureLightbox();
     updateLightbox();
+    lbReturnFocus = document.activeElement;
     el.hidden = false;
+    el.querySelector('.rv-lb-close').focus({ preventScroll: true });
     document.body.style.overflow = 'hidden';
 }
 
@@ -289,6 +350,8 @@ function closeLightbox() {
     if (!lbOverlay) return;
     lbOverlay.hidden = true;
     document.body.style.overflow = '';
+    lbReturnFocus?.focus?.({ preventScroll: true });
+    lbReturnFocus = null;
 }
 
 function sanitizePhotos(raw) {
@@ -318,6 +381,7 @@ function renderReviews() {
     for (const review of slice) {
         const card = document.createElement('article');
         card.className = 'rv-card';
+        card.dataset.reviewId = review.id || '';
 
         const displayName = String(review.clientName || 'Client').trim();
         const isVerified = review.verificationStatus === 'verified';
@@ -334,25 +398,41 @@ function renderReviews() {
         if (locationText) metaBits.push(locationText);
 
         card.innerHTML = `
-            <header class="rv-card-head">
+            <div class="rv-card-head">
                 <div class="rv-card-identity">
                     <h3 class="rv-card-author">${escapeReviewText(displayName)}</h3>
                     ${dateText ? `<time class="rv-card-date">${escapeReviewText(dateText)}</time>` : ''}
                 </div>
                 ${renderStarsHtml(review.rating)}
-            </header>
+            </div>
             <div class="rv-card-tags">
                 ${isVerified ? `<span class="rv-verified-badge">${VERIFIED_SVG}<span>${escapeReviewText(t.verifiedBadge)}</span></span>` : ''}
                 <span class="rv-meta-line">${escapeReviewText(metaBits.join(' · '))}</span>
             </div>
             <blockquote class="rv-card-text"></blockquote>
-            ${photos.length ? '<div class="rv-card-photos"></div>' : ''}
-            ${safeUrl ? `<footer class="rv-card-foot"><a href="${escapeReviewText(safeUrl)}" target="_blank" rel="noopener noreferrer" class="rv-profile-link">${escapeReviewText(t.profileLabel[review.socialNetwork] || t.profileLabel.other)} &nearr;</a></footer>` : ''}
+            <button type="button" class="rv-card-link rv-card-more" hidden></button>
+            ${photos.length ? `<div class="rv-card-photos" data-count="${photos.length}"></div>` : ''}
+            <div class="rv-card-foot">
+                ${safeUrl ? `<a href="${escapeReviewText(safeUrl)}" target="_blank" rel="noopener noreferrer" class="rv-profile-link">${escapeReviewText(t.profileLabel[review.socialNetwork] || t.profileLabel.other)} &nearr;</a>` : '<span></span>'}
+                <button type="button" class="rv-card-link rv-card-copy">${escapeReviewText(t.copyLink)}</button>
+            </div>
         `;
 
         // Use textContent so exact original client wording is preserved verbatim without HTML injection
         const quoteEl = card.querySelector('.rv-card-text');
         if (quoteEl) quoteEl.textContent = String(review.comment || '').trim();
+
+        card.querySelector('.rv-card-copy').addEventListener('click', async (e) => {
+            const btn = e.currentTarget;
+            const url = `${window.location.origin}${window.location.pathname}?review=${encodeURIComponent(review.id || '')}`;
+            try {
+                await navigator.clipboard.writeText(url);
+                btn.textContent = t.copied;
+                setTimeout(() => { btn.textContent = t.copyLink; }, 2200);
+            } catch {
+                window.prompt(t.copyLink, url);
+            }
+        });
 
         const photosWrap = card.querySelector('.rv-card-photos');
         if (photosWrap && photos.length) {
@@ -373,6 +453,21 @@ function renderReviews() {
         }
 
         grid.appendChild(card);
+
+        // Long texts are folded so one review does not stretch the page
+        const moreBtn = card.querySelector('.rv-card-more');
+        const applyFold = () => {
+            const expanded = expandedReviews.has(review.id);
+            quoteEl.classList.toggle('is-folded', !expanded);
+            moreBtn.textContent = expanded ? t.readLess : t.readMore;
+            moreBtn.setAttribute('aria-expanded', String(expanded));
+        };
+        applyFold();
+        moreBtn.hidden = !expandedReviews.has(review.id) && quoteEl.scrollHeight <= quoteEl.clientHeight + 4;
+        moreBtn.addEventListener('click', () => {
+            if (!expandedReviews.delete(review.id)) expandedReviews.add(review.id);
+            applyFold();
+        });
     }
 
     const remaining = filtered.length - slice.length;
@@ -402,15 +497,17 @@ function loadPublishedReviews() {
         if (settledFromFirestore) return;
         try {
             const res = await fetch('/api/reviews');
-            if (!res.ok) return;
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
             if (!settledFromFirestore && Array.isArray(data)) {
-                allPublished = sortReviews(data.filter(r => r && r.visible === true));
-                updateSummary(allPublished);
-                renderReviews();
+                publishedDocs = data;
+                reviewsLoaded = true;
+                refreshReviews();
             }
         } catch {
             if (!settledFromFirestore && grid && allPublished.length === 0) {
+                const countEl = document.getElementById('rv-total-count');
+                if (countEl) countEl.textContent = '';
                 grid.innerHTML = `<p class="rv-empty">${escapeReviewText(t.loadError)}</p>`;
             }
         }
@@ -424,9 +521,9 @@ function loadPublishedReviews() {
             snap.forEach((docSnap) => {
                 items.push({ id: docSnap.id, ...docSnap.data() });
             });
-            allPublished = sortReviews(items);
-            updateSummary(allPublished);
-            renderReviews();
+            publishedDocs = items;
+            reviewsLoaded = true;
+            refreshReviews();
         }, (err) => {
             console.warn('Firestore reviews listener fallback:', err);
             fallbackFetch();
@@ -435,7 +532,7 @@ function loadPublishedReviews() {
         fallbackFetch();
     }
 
-    setTimeout(fallbackFetch, 2500);
+    setTimeout(fallbackFetch, 8000);
 }
 
 function loadGoogleBusinessSetting() {
@@ -702,8 +799,6 @@ function initFormSubmit() {
                 }
                 submitBtn.textContent = t.submitting;
 
-                const reviewRef = doc(collection(db, 'reviews'));
-                const tokenRef = doc(db, 'review_tokens', verifiedTokenId);
                 const resolvedSocial = extras.socialNetwork || activeTokenDoc.socialNetwork || 'other';
                 const reviewPayload = {
                     clientName: clientName.slice(0, 100),
@@ -733,22 +828,16 @@ function initFormSubmit() {
                     reviewPayload.orderId = String(activeTokenDoc.orderId).slice(0, 128);
                 }
 
-                const batch = writeBatch(db);
-                batch.set(reviewRef, reviewPayload);
-                batch.update(tokenRef, {
-                    used: true,
-                    usedAt: serverTimestamp(),
-                    reviewId: reviewRef.id
-                });
-                await batch.commit();
+                const saved = await commitInvitedReview(verifiedTokenId, reviewPayload);
 
                 resetClientReviewPhotos();
                 localStorage.setItem(COOLDOWN_KEY, String(Date.now()));
                 verifiedTokenId = null;
                 activeTokenDoc = null;
                 form.reset();
-                initStarPicker();
-                showFormFeedback(t.successToken, false);
+                form.classList.add('is-done');
+                document.getElementById('rv-token-banner')?.setAttribute('hidden', '');
+                showFormFeedback(saved.warning || t.successToken, false);
             } else {
                 // Path B: Public unverified submission (strictly separated PII in review_verifications)
                 const reviewRef = doc(collection(db, 'reviews'));
@@ -804,10 +893,7 @@ function initFormSubmit() {
 
                 localStorage.setItem(COOLDOWN_KEY, String(Date.now()));
                 form.reset();
-                const ratingEl = document.getElementById('rv-rating');
-                if (ratingEl) ratingEl.value = '5';
-                initStarPicker();
-                initCharCounter();
+                form.classList.add('is-done');
                 showFormFeedback(t.successPending, false);
             }
         } catch (err) {
@@ -816,7 +902,7 @@ function initFormSubmit() {
             let msg = err?.userMessage || t.errGeneric;
             if (!err?.userMessage) {
                 if (code.startsWith('storage/')) msg = t.errStorage;
-                else if (code === 'permission-denied' || code === 'failed-precondition') msg = t.errTokenPermission;
+                else if (verifiedTokenId && (code === 'permission-denied' || code === 'failed-precondition')) msg = t.errTokenPermission;
             }
             showFormFeedback(msg, true);
         } finally {
@@ -832,5 +918,9 @@ initCharCounter();
 initFormToggle();
 initFormSubmit();
 initInvitationToken();
+subscribeReviewsVisibility((visible, types) => {
+    visibility = { visible: visible !== false, types: types || { service: true, tfp: true } };
+    refreshReviews();
+});
 loadPublishedReviews();
 loadGoogleBusinessSetting();

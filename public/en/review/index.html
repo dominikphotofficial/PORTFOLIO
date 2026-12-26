@@ -247,7 +247,7 @@
 
                 <div style="margin-bottom: var(--sp-4);">
                     <label class="form-label" for="rev-link">Link to your Instagram / Profile (Optional)</label>
-                    <input type="url" id="rev-link" class="form-input-control" placeholder="https://instagram.com/your_profile">
+                    <input type="text" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="500" id="rev-link" class="form-input-control" placeholder="https://instagram.com/your_profile">
                 </div>
 
                 <button type="submit" id="submit-review-btn" class="btn-primary" style="width: 100%;">
@@ -311,8 +311,8 @@
 
         import { db } from '/firebase-config.js';
         import { escapeReviewText } from '/review-render-utils.js';
-        import { isReviewTokenExpired, getExpiredBannerHtml, applyReviewTokenExtras, getClientReviewExtrasState, uploadClientReviewPhotos, resetClientReviewPhotos, normalizeReviewSocialUrl } from '/review-token-extras.js?v=20261222b';
-        import { collection, doc, getDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
+        import { isReviewTokenExpired, getExpiredBannerHtml, applyReviewTokenExtras, getClientReviewExtrasState, uploadClientReviewPhotos, commitInvitedReview, resetClientReviewPhotos, normalizeReviewSocialUrl } from '/review-token-extras.js?v=20261222b';
+        import { doc, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
 
         const dateInput = document.getElementById('rev-date');
         if (dateInput) {
@@ -508,16 +508,7 @@
                     reviewPayload.orderId = String(verifiedTokenDoc.orderId).slice(0, 128);
                 }
 
-                const reviewRef = doc(collection(db, "reviews"));
-                const tokenRef = doc(db, "review_tokens", verifiedTokenId);
-                const batch = writeBatch(db);
-                batch.set(reviewRef, reviewPayload);
-                batch.update(tokenRef, {
-                    used: true,
-                    reviewId: reviewRef.id,
-                    usedAt: serverTimestamp()
-                });
-                await batch.commit();
+                const saved = await commitInvitedReview(verifiedTokenId, reviewPayload);
 
                 try {
                     await fetch('/api/reviews', {
@@ -525,7 +516,7 @@
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
                             ...reviewPayload,
-                            id: reviewRef.id,
+                            id: saved.id,
                             token: verifiedTokenId
                         })
                     });
@@ -534,6 +525,7 @@
                 resetClientReviewPhotos();
                 form.style.display = 'none';
                 if (tokenBanner) tokenBanner.style.display = 'none';
+                if (saved.warning) successPanel.querySelector('p').textContent = saved.warning;
                 successPanel.style.display = 'block';
                 window.scrollTo({ top: successPanel.offsetTop - 100, behavior: 'smooth' });
             } catch(err) {
