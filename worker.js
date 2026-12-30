@@ -34,6 +34,35 @@ function mapLegacyAlias(pathname) {
     return null;
 }
 
+// Addresses of the old Google Sites version that search engines still request
+const OLD_SITE_PAGES = {
+    '/apie-mus': '/about/',
+    '/biografija': '/biography/',
+    '/kontaktai': '/contacts/',
+    '/technine-pagalba': '/contacts/',
+    '/privatumo-politika': '/privacy-policy/'
+};
+const OLD_SITE_EVENTS = [
+    ['cirkliskis', 'cirkliskis'],
+    ['vdu-botanikos-sodas', 'vdu-sodas'],
+    ['m-k-petrausku-namai', 'petrausku-namai'],
+    ['moletu-observatorija', 'moletu-observatorija'],
+    ['valdovu-rumai', 'valdovu-rumai'],
+    ['sirvetos-region', 'sirvetos-parkas']
+];
+
+function mapOldSitePage(pathname) {
+    const path = pathname.toLowerCase().replace(/[-/]+$/, '');
+    if (Object.hasOwn(OLD_SITE_PAGES, path)) return OLD_SITE_PAGES[path];
+    if (path.startsWith('/ivykiai/')) {
+        const event = OLD_SITE_EVENTS.find(([oldSlug]) => path.startsWith(`/ivykiai/${oldSlug}`));
+        if (event) return `/albums/${event[1]}/`;
+    }
+    // Album addresses are lowercase: /albums/Gandras/ -> /albums/gandras/
+    if (/^\/(?:(?:en|pl|ru|kr)\/)?albums\/[a-z0-9-]+\/?$/i.test(pathname) && /[A-Z]/.test(pathname)) return `${path}/`;
+    return null;
+}
+
 const site = {
     async fetch(request, env) {
         const url = new URL(request.url);
@@ -78,7 +107,7 @@ const site = {
         }
 
         // 5. Redirect legacy shorthand aliases (301)
-        const aliasTarget = mapLegacyAlias(pathname);
+        const aliasTarget = mapLegacyAlias(pathname) || mapOldSitePage(pathname);
         if (aliasTarget) {
             return Response.redirect(`${url.origin}${aliasTarget}${url.search}`, 301);
         }
