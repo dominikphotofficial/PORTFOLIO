@@ -275,6 +275,7 @@
             </a>
             <nav class="header-desktop-nav" aria-label="Pagrindinė navigacija">
                 <a href="#work-showcase" class="header-nav-link">Darbai</a>
+                <a href="/fotosesijos/" class="header-nav-link">Fotosesijos</a>
                 <a href="/services/" class="header-nav-link">Paslaugos</a>
                 <a href="/tfp-booking/" class="header-nav-link">TFP</a>
                 <a href="/biography/" class="header-nav-link">Biografija</a>
@@ -300,11 +301,12 @@
                 </div>
                 <nav class="mobile-nav">
                     <a href="/" class="nav-link active"><span class="nav-num">01</span><span class="nav-label-text">Darbai</span></a>
-                    <a href="/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">TFP Registracija</span></a>
-                    <a href="/services/" class="nav-link"><span class="nav-num">03</span><span class="nav-label-text">Paslaugos</span></a>
-                    <a href="/biography/" class="nav-link"><span class="nav-num">04</span><span class="nav-label-text">Biografija</span></a>
-                    <a href="/about/" class="nav-link"><span class="nav-num">05</span><span class="nav-label-text">Apie</span></a>
-                    <a href="/contacts/" class="nav-link"><span class="nav-num">06</span><span class="nav-label-text">Kontaktai</span></a>
+                    <a href="/fotosesijos/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">Fotosesijos</span></a>
+                    <a href="/tfp-booking/" class="nav-link"><span class="nav-num">03</span><span class="nav-label-text">TFP Registracija</span></a>
+                    <a href="/services/" class="nav-link"><span class="nav-num">04</span><span class="nav-label-text">Paslaugos</span></a>
+                    <a href="/biography/" class="nav-link"><span class="nav-num">05</span><span class="nav-label-text">Biografija</span></a>
+                    <a href="/about/" class="nav-link"><span class="nav-num">06</span><span class="nav-label-text">Apie</span></a>
+                    <a href="/contacts/" class="nav-link"><span class="nav-num">07</span><span class="nav-label-text">Kontaktai</span></a>
                     <a href="/faq/" class="nav-link nav-secondary"><span class="nav-label-text">DUK</span></a>
                     <a href="/privacy-policy/" class="nav-link nav-secondary"><span class="nav-label-text">Privatumo Politika</span></a>
                     <a href="/terms-of-service/" class="nav-link nav-secondary"><span class="nav-label-text">Paslaugų Sąlygos</span></a>
@@ -445,6 +447,44 @@
 
     <main class="container">
         <section id="custom-albums" class="page-section" hidden><h2>Autoriniai albumai</h2><div class="album-grid-columns"></div></section>
+
+        <!-- Photo sessions rail -->
+        <section class="session-rail" id="fotosesijos" aria-labelledby="fotosesijos-title">
+            <div class="session-rail-head">
+                <div>
+                    <h2 id="fotosesijos-title">Įkvėpimas jūsų fotosesijai</h2>
+                    <p>Pasirinkite, kas jums artima.</p>
+                </div>
+                <a href="/fotosesijos/" class="btn-secondary">Visos fotosesijos</a>
+            </div>
+            <div class="session-rail-track">
+                <a href="/fotosesijos/#mama-ir-sunus" class="session-card">
+                    <picture>
+                        <source media="(max-width: 767px)" srcset="/assets/fotosesija-mama-ir-sunus-01-m.webp" type="image/webp">
+                        <source srcset="/assets/fotosesija-mama-ir-sunus-01.webp" type="image/webp">
+                        <img src="/assets/fotosesija-mama-ir-sunus-01.jpg" width="1000" height="1500" loading="lazy" decoding="async" alt="Mama ir sūnus eina miško taku susikibę už rankų" style="object-position: 50% 60%;">
+                    </picture>
+                    <span class="session-card-title">Mama ir sūnus</span>
+                </a>
+                <a href="/fotosesijos/#portretai" class="session-card">
+                    <picture>
+                        <source media="(max-width: 767px)" srcset="/assets/fotosesija-portretai-01-m.webp" type="image/webp">
+                        <source srcset="/assets/fotosesija-portretai-01.webp" type="image/webp">
+                        <img src="/assets/fotosesija-portretai-01.jpg" width="1000" height="1500" loading="lazy" decoding="async" alt="Moteris raudona suknele sėdi ant upės kranto" style="object-position: 50% 60%;">
+                    </picture>
+                    <span class="session-card-title">Portretai</span>
+                </a>
+                <a href="/fotosesijos/#su-zirgais" class="session-card">
+                    <picture>
+                        <source media="(max-width: 767px)" srcset="/assets/fotosesija-su-zirgais-01-m.webp" type="image/webp">
+                        <source srcset="/assets/fotosesija-su-zirgais-01.webp" type="image/webp">
+                        <img src="/assets/fotosesija-su-zirgais-01.jpg" width="1000" height="1500" loading="lazy" decoding="async" alt="Raitelė šuoliuoja ant juodo žirgo" style="object-position: 50% 50%;">
+                    </picture>
+                    <span class="session-card-title">Su žirgais</span>
+                </a>
+            </div>
+        </section>
+        <!-- /Photo sessions rail -->
 
         <!-- 1. What is Different + Services Overview -->
         <div class="film-promo-board fade-in-up" id="services-overview">
@@ -999,6 +1039,7 @@
                 <div class="footer-nav-col">
                     <span class="footer-col-label">Navigacija</span>
                     <a href="/">Darbai</a>
+                    <a href="/fotosesijos/">Fotosesijos</a>
                     <a href="/tfp-booking/">TFP Registracija</a>
                     <a href="/services/">Paslaugos</a>
                     <a href="/reviews/">Atsiliepimai</a>

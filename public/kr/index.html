@@ -276,6 +276,7 @@
             </a>
             <nav class="header-desktop-nav" aria-label="주 메뉴">
                 <a href="#work-showcase" class="header-nav-link">작업물</a>
+                <a href="/kr/fotosesijos/" class="header-nav-link">촬영 사례</a>
                 <a href="/kr/services/" class="header-nav-link">서비스</a>
                 <a href="/kr/tfp-booking/" class="header-nav-link">TFP</a>
                 <a href="/kr/biography/" class="header-nav-link">프로필</a>
@@ -301,11 +302,12 @@
                 </div>
                 <nav class="mobile-nav">
                     <a href="/kr/" class="nav-link active"><span class="nav-num">01</span><span class="nav-label-text">작업물</span></a>
-                    <a href="/kr/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">TFP 신청</span></a>
-                    <a href="/kr/services/" class="nav-link"><span class="nav-num">03</span><span class="nav-label-text">서비스</span></a>
-                    <a href="/kr/biography/" class="nav-link"><span class="nav-num">04</span><span class="nav-label-text">프로필</span></a>
-                    <a href="/kr/about/" class="nav-link"><span class="nav-num">05</span><span class="nav-label-text">소개</span></a>
-                    <a href="/kr/contacts/" class="nav-link"><span class="nav-num">06</span><span class="nav-label-text">문의</span></a>
+                    <a href="/kr/fotosesijos/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">촬영 사례</span></a>
+                    <a href="/kr/tfp-booking/" class="nav-link"><span class="nav-num">03</span><span class="nav-label-text">TFP 신청</span></a>
+                    <a href="/kr/services/" class="nav-link"><span class="nav-num">04</span><span class="nav-label-text">서비스</span></a>
+                    <a href="/kr/biography/" class="nav-link"><span class="nav-num">05</span><span class="nav-label-text">프로필</span></a>
+                    <a href="/kr/about/" class="nav-link"><span class="nav-num">06</span><span class="nav-label-text">소개</span></a>
+                    <a href="/kr/contacts/" class="nav-link"><span class="nav-num">07</span><span class="nav-label-text">문의</span></a>
                     <a href="/kr/faq/" class="nav-link nav-secondary"><span class="nav-label-text">자주 묻는 질문</span></a>
                     <a href="/kr/privacy-policy/" class="nav-link nav-secondary"><span class="nav-label-text">개인정보 처리방침</span></a>
                     <a href="/kr/terms-of-service/" class="nav-link nav-secondary"><span class="nav-label-text">이용약관</span></a>
@@ -446,6 +448,44 @@
 
     <main class="container">
         <section id="custom-albums" class="page-section" hidden><h2>오리지널 앨범</h2><div class="album-grid-columns"></div></section>
+
+        <!-- Photo sessions rail -->
+        <section class="session-rail" id="fotosesijos" aria-labelledby="fotosesijos-title">
+            <div class="session-rail-head">
+                <div>
+                    <h2 id="fotosesijos-title">촬영에 영감을 주는 사진</h2>
+                    <p>마음에 드는 촬영을 골라 보세요.</p>
+                </div>
+                <a href="/kr/fotosesijos/" class="btn-secondary">모든 촬영 보기</a>
+            </div>
+            <div class="session-rail-track">
+                <a href="/kr/fotosesijos/#mama-ir-sunus" class="session-card">
+                    <picture>
+                        <source media="(max-width: 767px)" srcset="/assets/fotosesija-mama-ir-sunus-01-m.webp" type="image/webp">
+                        <source srcset="/assets/fotosesija-mama-ir-sunus-01.webp" type="image/webp">
+                        <img src="/assets/fotosesija-mama-ir-sunus-01.jpg" width="1000" height="1500" loading="lazy" decoding="async" alt="손을 잡고 숲길을 걷는 엄마와 아들" style="object-position: 50% 60%;">
+                    </picture>
+                    <span class="session-card-title">엄마와 아들</span>
+                </a>
+                <a href="/kr/fotosesijos/#portretai" class="session-card">
+                    <picture>
+                        <source media="(max-width: 767px)" srcset="/assets/fotosesija-portretai-01-m.webp" type="image/webp">
+                        <source srcset="/assets/fotosesija-portretai-01.webp" type="image/webp">
+                        <img src="/assets/fotosesija-portretai-01.jpg" width="1000" height="1500" loading="lazy" decoding="async" alt="강둑에 앉아 있는 빨간 원피스 차림의 여성" style="object-position: 50% 60%;">
+                    </picture>
+                    <span class="session-card-title">인물 사진</span>
+                </a>
+                <a href="/kr/fotosesijos/#su-zirgais" class="session-card">
+                    <picture>
+                        <source media="(max-width: 767px)" srcset="/assets/fotosesija-su-zirgais-01-m.webp" type="image/webp">
+                        <source srcset="/assets/fotosesija-su-zirgais-01.webp" type="image/webp">
+                        <img src="/assets/fotosesija-su-zirgais-01.jpg" width="1000" height="1500" loading="lazy" decoding="async" alt="검은 말을 타고 달리는 기수" style="object-position: 50% 50%;">
+                    </picture>
+                    <span class="session-card-title">말과 함께</span>
+                </a>
+            </div>
+        </section>
+        <!-- /Photo sessions rail -->
 
         <!-- 1. What is Different + Services Overview -->
         <div class="film-promo-board fade-in-up" id="services-overview">
@@ -1000,6 +1040,7 @@
                 <div class="footer-nav-col">
                     <span class="footer-col-label">내비게이션</span>
                     <a href="/kr/">작업물</a>
+                    <a href="/kr/fotosesijos/">촬영 사례</a>
                     <a href="/kr/tfp-booking/">TFP 신청</a>
                     <a href="/kr/services/">서비스</a>
                     <a href="/kr/biography/">프로필</a>

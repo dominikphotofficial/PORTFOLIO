@@ -276,6 +276,7 @@
             </a>
             <nav class="header-desktop-nav" aria-label="Основная навигация">
                 <a href="#work-showcase" class="header-nav-link">Работы</a>
+                <a href="/ru/fotosesijos/" class="header-nav-link">Фотосессии</a>
                 <a href="/ru/services/" class="header-nav-link">Услуги</a>
                 <a href="/ru/tfp-booking/" class="header-nav-link">TFP</a>
                 <a href="/ru/biography/" class="header-nav-link">Биография</a>
@@ -301,11 +302,12 @@
                 </div>
                 <nav class="mobile-nav">
                     <a href="/ru/" class="nav-link active"><span class="nav-num">01</span><span class="nav-label-text">Работы</span></a>
-                    <a href="/ru/tfp-booking/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">TFP Заявка</span></a>
-                    <a href="/ru/services/" class="nav-link"><span class="nav-num">03</span><span class="nav-label-text">Услуги</span></a>
-                    <a href="/ru/biography/" class="nav-link"><span class="nav-num">04</span><span class="nav-label-text">Биография</span></a>
-                    <a href="/ru/about/" class="nav-link"><span class="nav-num">05</span><span class="nav-label-text">О проекте</span></a>
-                    <a href="/ru/contacts/" class="nav-link"><span class="nav-num">06</span><span class="nav-label-text">Контакты</span></a>
+                    <a href="/ru/fotosesijos/" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">Фотосессии</span></a>
+                    <a href="/ru/tfp-booking/" class="nav-link"><span class="nav-num">03</span><span class="nav-label-text">TFP Заявка</span></a>
+                    <a href="/ru/services/" class="nav-link"><span class="nav-num">04</span><span class="nav-label-text">Услуги</span></a>
+                    <a href="/ru/biography/" class="nav-link"><span class="nav-num">05</span><span class="nav-label-text">Биография</span></a>
+                    <a href="/ru/about/" class="nav-link"><span class="nav-num">06</span><span class="nav-label-text">О проекте</span></a>
+                    <a href="/ru/contacts/" class="nav-link"><span class="nav-num">07</span><span class="nav-label-text">Контакты</span></a>
                     <a href="/ru/faq/" class="nav-link nav-secondary"><span class="nav-label-text">Частые вопросы</span></a>
                     <a href="/ru/privacy-policy/" class="nav-link nav-secondary"><span class="nav-label-text">Политика конфиденциальности</span></a>
                     <a href="/ru/terms-of-service/" class="nav-link nav-secondary"><span class="nav-label-text">Условия оказания услуг</span></a>
@@ -446,6 +448,44 @@
 
     <main class="container">
         <section id="custom-albums" class="page-section" hidden><h2>Авторские альбомы</h2><div class="album-grid-columns"></div></section>
+
+        <!-- Photo sessions rail -->
+        <section class="session-rail" id="fotosesijos" aria-labelledby="fotosesijos-title">
+            <div class="session-rail-head">
+                <div>
+                    <h2 id="fotosesijos-title">Вдохновение для вашей фотосессии</h2>
+                    <p>Выбирайте, что вам ближе.</p>
+                </div>
+                <a href="/ru/fotosesijos/" class="btn-secondary">Все фотосессии</a>
+            </div>
+            <div class="session-rail-track">
+                <a href="/ru/fotosesijos/#mama-ir-sunus" class="session-card">
+                    <picture>
+                        <source media="(max-width: 767px)" srcset="/assets/fotosesija-mama-ir-sunus-01-m.webp" type="image/webp">
+                        <source srcset="/assets/fotosesija-mama-ir-sunus-01.webp" type="image/webp">
+                        <img src="/assets/fotosesija-mama-ir-sunus-01.jpg" width="1000" height="1500" loading="lazy" decoding="async" alt="Мама и сын идут по лесной дорожке, держась за руки" style="object-position: 50% 60%;">
+                    </picture>
+                    <span class="session-card-title">Мама и сын</span>
+                </a>
+                <a href="/ru/fotosesijos/#portretai" class="session-card">
+                    <picture>
+                        <source media="(max-width: 767px)" srcset="/assets/fotosesija-portretai-01-m.webp" type="image/webp">
+                        <source srcset="/assets/fotosesija-portretai-01.webp" type="image/webp">
+                        <img src="/assets/fotosesija-portretai-01.jpg" width="1000" height="1500" loading="lazy" decoding="async" alt="Женщина в красном платье сидит на берегу реки" style="object-position: 50% 60%;">
+                    </picture>
+                    <span class="session-card-title">Портреты</span>
+                </a>
+                <a href="/ru/fotosesijos/#su-zirgais" class="session-card">
+                    <picture>
+                        <source media="(max-width: 767px)" srcset="/assets/fotosesija-su-zirgais-01-m.webp" type="image/webp">
+                        <source srcset="/assets/fotosesija-su-zirgais-01.webp" type="image/webp">
+                        <img src="/assets/fotosesija-su-zirgais-01.jpg" width="1000" height="1500" loading="lazy" decoding="async" alt="Всадница скачет на чёрной лошади" style="object-position: 50% 50%;">
+                    </picture>
+                    <span class="session-card-title">С лошадьми</span>
+                </a>
+            </div>
+        </section>
+        <!-- /Photo sessions rail -->
 
         <!-- 1. What is Different + Services Overview -->
         <div class="film-promo-board fade-in-up" id="services-overview">
@@ -1000,6 +1040,7 @@
                 <div class="footer-nav-col">
                     <span class="footer-col-label">Навигация</span>
                     <a href="/ru/">Работы</a>
+                    <a href="/ru/fotosesijos/">Фотосессии</a>
                     <a href="/ru/tfp-booking/">TFP Заявка</a>
                     <a href="/ru/services/">Услуги</a>
                     <a href="/ru/biography/">Биография</a>

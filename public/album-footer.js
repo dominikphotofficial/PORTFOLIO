@@ -10,6 +10,7 @@
             navLabel: 'Navigacija',
             infoLabel: 'Informacija',
             works: 'Darbai',
+            sessions: 'Fotosesijos',
             tfp: 'TFP Registracija',
             services: 'Paslaugos',
             biography: 'Biografija',
@@ -26,6 +27,7 @@
             navLabel: 'Navigation',
             infoLabel: 'Information',
             works: 'Works',
+            sessions: 'Photoshoots',
             tfp: 'TFP Booking',
             services: 'Services',
             biography: 'Biography',
@@ -42,6 +44,7 @@
             navLabel: 'Nawigacja',
             infoLabel: 'Informacje',
             works: 'Prace',
+            sessions: 'Sesje zdjęciowe',
             tfp: 'Rejestracja TFP',
             services: 'Usługi',
             biography: 'Biografia',
@@ -58,6 +61,7 @@
             navLabel: 'Навигация',
             infoLabel: 'Информация',
             works: 'Работы',
+            sessions: 'Фотосессии',
             tfp: 'Запись TFP',
             services: 'Услуги',
             biography: 'Биография',
@@ -74,6 +78,7 @@
             navLabel: '메뉴',
             infoLabel: '정보',
             works: '포트폴리오',
+            sessions: '촬영 사례',
             tfp: 'TFP 신청',
             services: '서비스 및 요금',
             biography: '소개 / 약력',
@@ -131,6 +136,7 @@
                     <div class="footer-nav-col">
                         <span class="footer-col-label">${c.navLabel}</span>
                         <a href="${langBase}">${c.works}</a>
+                        <a href="${langBase}fotosesijos/">${c.sessions}</a>
                         <a href="${langBase}tfp-booking/">${c.tfp}</a>
                         <a href="${langBase}services/">${c.services}</a>
                         <a href="${langBase}biography/">${c.biography}</a>
