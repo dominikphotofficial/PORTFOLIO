@@ -254,6 +254,15 @@ Every album page applies two classes to `<body>`: `has-hero` plus one of four `.
 - **Structure**: Top 3-column `.footer-editorial-grid` (`DP` brand mark + `Portfolio` label + tagline + `info@dominikphotofficial.lt` left; `Navigacija` column center; `Informacija` column right), bottom `.footer-min-bottom` with copyright notice left and `.footer-min-langs` switcher right.
 - **Key CSS**: `background: var(--bg-soft); border-top: 1px solid var(--border); padding-top: var(--sp-6); padding-bottom: var(--sp-5);`. Links have minimum `36px–44px` hit areas and hover to `var(--accent)`. Zero background logo watermark.
 
+### 3.11 Photo Sessions (`/fotosesijos/` and the home page rail)
+
+- **Page**: `.sessions-intro`, then one `.session-post` per photo session, then the `.session-booking` form (`#uzsakymas`). Same route in every language: `/fotosesijos/`, `/en/fotosesijos/`, `/pl/fotosesijos/`, `/ru/fotosesijos/`, `/kr/fotosesijos/`.
+- **Swipe strip (`.session-strip`)**: native horizontal scroll with snap. Phones show 4:5 crops with the next photo peeking in; from `900px` photos keep their own proportions at equal height and run off the right edge. Slides also carry `.gallery-item`, so `script.js` opens them in the lightbox.
+- **`/fotosesijos.js`**: photo counter, arrows and the form. The form writes to the same `service_requests` collection as `/services/`. Texts shown by the script live in its `COPY` object.
+- **Home rail (`.session-rail`)**: five `.session-card` links to `/fotosesijos/#<session>`.
+- **Photos**: `/assets/fotosesija-<session>-NN.jpg` (lightbox), `.webp` (desktop) and `-m.webp` (4:5 crop for phones, 960 × 1200). Location data is stripped.
+- **New session**: add a `.session-post`, a `.session-card` on the home page and an `<option>` in `#session-type` in all five languages.
+
 ---
 
 ## 4. Animation Rules
