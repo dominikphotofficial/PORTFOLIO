@@ -1,0 +1,154 @@
+/* Wania Honcharuk | Warszawa. Loaded on this page only.
+   Colours come from the night series: green-black shadows, the rose glow of the metro glass. */
+html { background-color: #070b09; }
+
+body.page-wania {
+  --bg: #070b09;
+  --bg-soft: #0b110e;
+  --text: #ece8e1;
+  --text-muted: #a9aea7;
+  --text-faint: #7f867f;
+  --border: #212a25;
+  --series-tint: #070b09;
+  --series-accent: #dba79b;
+  --series-motion: 700ms;
+  color-scheme: dark;
+}
+
+/* The menu and the cookie notice keep the look of the rest of the site */
+.page-wania .nav-overlay,
+.page-wania .cookie-consent-bar {
+  --bg: #ffffff;
+  --bg-soft: #fafaf8;
+  --text: #1a1a1a;
+  --text-muted: #6b6b6b;
+  --text-faint: #9a9a9a;
+  --border: #e8e8e8;
+  --series-accent: var(--accent);
+  color: var(--text);
+  color-scheme: light;
+}
+
+.page-wania .logo-mark { background-color: #ffffff; border-color: #ffffff; }
+
+/* Opening: the photograph is shown whole, never under text */
+.wania-hero { display: grid; }
+
+.wania-hero-photo { margin: 0; border-radius: 0; content-visibility: visible; }
+.wania-hero-photo img { aspect-ratio: 3 / 4; object-fit: cover; }
+
+.wania-hero-text {
+  order: 1;
+  padding: var(--sp-2) var(--gutter) var(--sp-5);
+}
+
+.page-wania .wania-hero .album-back-link { color: var(--text-muted); margin: 0; }
+.page-wania .wania-hero .album-back-link:hover { color: var(--text); }
+
+.wania-title { line-height: 1; }
+.wania-title-author { display: block; font-size: var(--fs-lg); font-weight: var(--fw-medium); color: var(--text); }
+.wania-title-sep { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.wania-title-city {
+  display: block;
+  margin: var(--sp-2) 0 0 -0.05em;
+  font-size: clamp(3.25rem, 16.5vw, 7rem);
+  letter-spacing: -0.03em;
+  color: var(--series-accent);
+}
+.wania-hero-meta { margin-top: var(--sp-4); max-width: 46ch; color: var(--text-muted); line-height: var(--lh); }
+
+@media (min-width: 900px) {
+  .wania-hero {
+    grid-template-columns: minmax(0, 1fr) min(52vw, 75svh);
+    min-height: 100svh;
+  }
+  .wania-hero-text {
+    order: 0;
+    align-self: end;
+    padding: 96px var(--sp-5) var(--sp-6) max(var(--gutter), calc((100vw - var(--maxw)) / 2 + var(--gutter)));
+  }
+  .wania-hero-photo { height: 100svh; min-height: 560px; }
+  .wania-hero-photo img { height: 100%; aspect-ratio: auto; }
+  .page-wania .wania-hero .album-back-link { margin-bottom: var(--sp-3); }
+  .wania-title-author { font-size: 1.75rem; }
+  .wania-title-city { font-size: clamp(4rem, 7.4vw, 7.5rem); }
+}
+
+.wania-section { padding-top: clamp(72px, 11vw, 144px); }
+
+.wania-head {
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding: 0 var(--gutter) var(--sp-5);
+}
+.page-wania .wania-section h2 { font-size: clamp(2rem, 4.6vw, 3.5rem); letter-spacing: -0.02em; line-height: 1.08; }
+.wania-head p { margin-top: var(--sp-3); color: var(--text-muted); line-height: var(--lh); }
+
+/* Night series: a fixed order of large, small and equal frames */
+.wania-night,
+.wania-first {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.page-wania .gallery-item { background-color: var(--bg-soft); }
+.wania-night .gallery-item { grid-column: span 2; margin: 0; align-self: start; content-visibility: visible; }
+.wania-night .w-half-m { grid-column: span 1; }
+.wania-night .gallery-item img { aspect-ratio: 3 / 4; object-fit: cover; }
+
+@media (min-width: 700px) {
+  .wania-night,
+  .wania-first { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 20px); }
+  .wania-night .w-wide { grid-column: span 7; }
+  .wania-night .w-narrow { grid-column: span 5; }
+  .wania-night .w-third { grid-column: span 4; }
+  .wania-night .w-half { grid-column: span 6; }
+  .wania-night .w-low { align-self: end; }
+}
+
+/* First series: ten upright frames, then four almost square ones */
+.wania-first .gallery-item { margin: 0; align-self: start; content-visibility: visible; }
+.wania-first .w-half { grid-column: span 2; }
+
+@media (min-width: 700px) {
+  .wania-first .w-third { grid-column: span 4; }
+  .wania-first .w-quarter { grid-column: span 3; }
+  .wania-first .w-half { grid-column: span 6; }
+}
+
+.wania-voice {
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.page-wania .vania-story-quote {
+  max-width: 46ch;
+  font-family: var(--font);
+  margin-top: var(--sp-4);
+  font-size: clamp(1.1rem, 1.8vw, 1.4rem);
+  font-style: normal;
+  line-height: 1.6;
+}
+.page-wania .vania-story-caption { margin-top: var(--sp-4); color: var(--series-accent); }
+
+.wania-first-intro {
+  display: grid;
+  gap: var(--sp-4);
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding: 0 var(--gutter) var(--sp-5);
+}
+.wania-first-intro .gallery-item { margin: 0; align-self: start; content-visibility: visible; }
+.wania-first-copy { display: grid; align-content: start; gap: var(--sp-3); max-width: 62ch; color: var(--text-muted); line-height: var(--lh); }
+
+@media (min-width: 900px) {
+  .wania-first-intro { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--sp-5); }
+}
+
+.page-wania .next-album-strip:hover { background-color: #101813; }
+.page-wania .gallery-item img:focus-visible { outline: 2px solid var(--series-accent); outline-offset: -4px; }
+.page-wania .footer-min-langs a.active { color: var(--series-accent); }
+.page-wania .album-info-section { margin-top: clamp(56px, 8vw, 96px); }
